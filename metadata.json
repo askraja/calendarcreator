@@ -1,0 +1,6 @@
+{
+  "name": "Sri Vaishnava Panchangam",
+  "description": "macOS Desktop Vedic & Tamil solar almanac for Sri Vaishnavites with high-precision astronomical calculations, Sankalpam recitation, and Tarabalam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

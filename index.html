@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sri Vaishnava Panchangam</title>
+    <meta name="description" content="macOS Desktop Vedic & Tamil solar almanac for Sri Vaishnavites with high-precision astronomical calculations, Sankalpam recitation, and Tarabalam." />
+    <meta name="author" content="Raja Krishnasamy" />
+    <meta name="copyright" content="Raja Krishnasamy" />
+    <meta name="version" content="2026.09.20" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Panchangam" />
+    <meta name="theme-color" content="#FAF7F2" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta property="og:title" content="Sri Vaishnava Panchangam" />
+    <meta property="og:description" content="macOS Desktop Vedic & Tamil solar almanac for Sri Vaishnavites with high-precision astronomical calculations, Sankalpam recitation, and Tarabalam." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
+

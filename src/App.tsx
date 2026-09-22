@@ -1,0 +1,154 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import { WindowChrome } from './components/WindowChrome';
+import { DailyView } from './components/DailyView';
+import { MonthlyCalendarView } from './components/MonthlyCalendarView';
+import { TarabalamView } from './components/TarabalamView';
+import { YearCalendarView } from './components/YearCalendarView';
+import { FestivalsView } from './components/FestivalsView';
+import { SNDGView } from './components/SNDGView';
+import { TarpanamView } from './components/TarpanamView';
+import { DmgInstallerModal } from './components/DmgInstallerModal';
+import { AboutModal } from './components/AboutModal';
+import { DEFAULT_LOCATION } from './utils/locations';
+import { LocationPreset } from './types/panchangam';
+import { LanguageProvider } from './context/LanguageContext';
+
+export default function App() {
+  const [currentLocation, setCurrentLocation] = useState<LocationPreset>(DEFAULT_LOCATION);
+  const [activeTab, setActiveTab] = useState<string>('daily');
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [isDmgModalOpen, setIsDmgModalOpen] = useState<boolean>(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Listen to native Electron menu 'About' trigger if available
+    if (typeof window !== 'undefined' && (window as any).electronAPI?.onOpenAbout) {
+      (window as any).electronAPI.onOpenAbout(() => {
+        setIsAboutModalOpen(true);
+      });
+    }
+  }, []);
+
+  const handleSelectDayFromOtherViews = (date: Date) => {
+    setSelectedDate(date);
+    setActiveTab('daily');
+  };
+
+  return (
+    <LanguageProvider>
+      <div className="min-h-screen bg-[#FAF7F2] text-[#2C2723] flex flex-col selection:bg-[#D97757]/20 selection:text-[#C15F3D]">
+        {/* Native macOS Window Header & Location Preset Bar */}
+        <WindowChrome
+          currentLocation={currentLocation}
+          onSelectLocation={setCurrentLocation}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onOpenDmgModal={() => setIsDmgModalOpen(true)}
+          onOpenAbout={() => setIsAboutModalOpen(true)}
+        />
+
+        {/* Main View Container */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          {activeTab === 'daily' && (
+            <DailyView
+              currentLocation={currentLocation}
+              selectedDate={selectedDate}
+              onChangeDate={setSelectedDate}
+            />
+          )}
+
+          {activeTab === 'monthly' && (
+            <MonthlyCalendarView
+              currentLocation={currentLocation}
+              onSelectDay={handleSelectDayFromOtherViews}
+            />
+          )}
+
+          {activeTab === 'festivals' && (
+            <FestivalsView
+              onSelectDate={handleSelectDayFromOtherViews}
+              currentLocation={currentLocation}
+            />
+          )}
+
+          {activeTab === 'sndg' && (
+            <SNDGView
+              onSelectDate={handleSelectDayFromOtherViews}
+              currentLocation={currentLocation}
+            />
+          )}
+
+          {activeTab === 'tarabalam' && (
+            <TarabalamView
+              currentLocation={currentLocation}
+              onSelectDay={handleSelectDayFromOtherViews}
+            />
+          )}
+
+          {activeTab === 'tarpanam' && (
+            <TarpanamView
+              onSelectDate={handleSelectDayFromOtherViews}
+              currentLocation={currentLocation}
+            />
+          )}
+
+          {activeTab === 'year' && (
+            <YearCalendarView
+              currentLocation={currentLocation}
+              onSelectDay={handleSelectDayFromOtherViews}
+            />
+          )}
+        </main>
+
+        {/* macOS .dmg Installer Modal */}
+        <DmgInstallerModal
+          isOpen={isDmgModalOpen}
+          onClose={() => setIsDmgModalOpen(false)}
+        />
+
+        {/* macOS Desktop About Popup Window */}
+        <AboutModal
+          isOpen={isAboutModalOpen}
+          onClose={() => setIsAboutModalOpen(false)}
+        />
+
+        {/* Footer */}
+        <footer className="py-4 px-4 border-t border-[#EFE9E0] text-center text-xs text-[#7A7168] bg-white/60 font-serif space-y-1.5">
+          <div>
+            Sri Vaishnava Panchangam • Sauramana Solar Calendar • Anchored to 60-Year Samvatsara Cycle
+          </div>
+          <div className="text-[11px] text-[#8C827A] flex flex-wrap items-center justify-center gap-2 font-sans">
+            <button
+              onClick={() => setIsAboutModalOpen(true)}
+              className="hover:text-[#C15F3D] hover:underline cursor-pointer transition-colors"
+              title="View App Version details"
+            >
+              <span>App Version: <strong className="text-[#4A433D]">2026.09.20</strong></span>
+            </button>
+            <span>•</span>
+            <button
+              onClick={() => setIsAboutModalOpen(true)}
+              className="hover:text-[#C15F3D] hover:underline cursor-pointer transition-colors"
+              title="View Copyright and License details"
+            >
+              <span>App Copyright © 2026 <strong className="text-[#4A433D]">Raja Krishnasamy</strong>. All rights reserved.</span>
+            </button>
+            <span>•</span>
+            <button
+              onClick={() => setIsAboutModalOpen(true)}
+              className="px-2 py-0.5 rounded bg-[#EDE6DC] hover:bg-[#E2D9CE] text-[#70675E] hover:text-[#2C2723] border border-[#DDD5C9] text-[10px] font-semibold transition-colors cursor-pointer"
+              title="Open About, Credits and Shastric Traditions dialog"
+            >
+              About & Credits
+            </button>
+          </div>
+        </footer>
+      </div>
+    </LanguageProvider>
+  );
+}
