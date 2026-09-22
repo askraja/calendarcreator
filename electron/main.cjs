@@ -84,6 +84,17 @@ function stopBackendService() {
 }
 
 function createMainWindow() {
+  const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
+  const hasIcon = fs.existsSync(iconPath);
+
+  if (process.platform === 'darwin' && app.dock && hasIcon) {
+    try {
+      app.dock.setIcon(iconPath);
+    } catch (e) {
+      // ignore
+    }
+  }
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 860,
@@ -91,6 +102,7 @@ function createMainWindow() {
     minHeight: 660,
     title: 'Sri Vaishnava Panchangam',
     backgroundColor: '#FAF7F2',
+    icon: hasIcon ? iconPath : undefined,
     show: false, // Wait until ready-to-show for smooth rendering
     // Native macOS integrated window styling
     titleBarStyle: 'hiddenInset',

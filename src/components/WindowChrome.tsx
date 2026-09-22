@@ -5,6 +5,7 @@ import { LocationPreset } from '../types/panchangam';
 import { LOCATION_PRESETS } from '../utils/locations';
 import { useLanguage, SUPPORTED_LANGUAGES, SupportedLanguage } from '../context/LanguageContext';
 import { TITLE_BAR_SUBTITLES, NAV_TABS } from '../utils/language';
+import thirumanLogoSrc from '../assets/ThirumanLogo.jpg';
 
 interface WindowChromeProps {
   currentLocation: LocationPreset;
@@ -147,7 +148,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
             <div className="flex items-center justify-center overflow-hidden">
               {!logoError ? (
                 <img
-                  src="/ThirumanLogo.jpg"
+                  src={thirumanLogoSrc}
                   alt="Shri Vaishnava Panchangam Logo"
                   className="w-40 h-8 sm:w-56 sm:h-10 object-contain shrink-0"
                   onError={() => setLogoError(true)}
@@ -272,19 +273,6 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
 
         {/* Ephemeris Mode Info Badge & Copyright */}
         <div className="hidden lg:flex items-center gap-3 absolute right-4 text-xs text-[#7A7168]">
-          <div className="flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <a
-              href="https://ssd.jpl.nasa.gov/planets/eph_export.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#C15F3D] hover:underline transition-colors cursor-pointer"
-              title="NASA JPL Planetary and Lunar Ephemerides"
-            >
-              NASA JPL Data / Swiss Ephemeris Lahiri Ayanamsa
-            </a>
-          </div>
-          <span className="text-[#D0C7BC]">|</span>
           <button
             onClick={onOpenAbout}
             className="text-[11px] text-[#8C827A] hover:text-[#C15F3D] hover:underline transition-colors cursor-pointer"

@@ -11,10 +11,12 @@
   "files": [
     "dist/**/*",
     "electron/**/*",
+    "build/**/*",
     "package.json"
   ],
   "mac": {
     "category": "public.app-category.reference",
+    "icon": "build/icon.icns",
     "target": [
       {
         "target": "dmg",
@@ -29,8 +31,15 @@
     "hardenedRuntime": false,
     "gatekeeperAssess": false
   },
+  "win": {
+    "icon": "build/icon.ico"
+  },
+  "linux": {
+    "icon": "build/icon.png"
+  },
   "dmg": {
     "title": "${productName} ${version}",
+    "icon": "build/icon.icns",
     "contents": [
       {
         "x": 130,
