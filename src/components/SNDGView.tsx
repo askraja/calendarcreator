@@ -106,11 +106,11 @@ export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocatio
                 Sri Vaishnava Sampradaya
               </span>
               <span className="text-xs text-[#8C827A] font-serif">
-                SNDG (Sri Nathamuni Desikan Goshti)
+                SNDG
               </span>
             </div>
             <h2 className="text-base font-bold text-[#2C2723] mt-1">
-              SNDG Critical Dates & Acharya Thirunakshathirams ({selectedYear})
+              Seattle 4000 Divyaprabandha Ghoshti ({selectedYear})
             </h2>
             <p className="text-xs text-[#8C827A] font-serif">
               Observances for Thiruvonam, 12 Azhvars, Poorvacharyas, and Pontiffs of Andavan Ashramam, Ahobila Mutt, and Parakala Mutt.

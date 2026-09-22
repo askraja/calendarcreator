@@ -53,7 +53,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
   return (
     <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DFD5] shadow-xs">
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[#EFE9E0]">
+      <div className="flex items-center justify-between px-4 py-1 border-b border-[#EFE9E0]">
         <div className="flex items-center gap-2">
           <h1 className="text-sm font-semibold text-[#2C2723] tracking-tight flex items-baseline">
             <span>Vaishnava Calendar</span>
@@ -69,7 +69,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
           <PWAInstallButton />
 
           {/* Language Selector Dropdown */}
-          <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-2 py-1 shadow-2xs text-xs text-[#2C2723]">
+          <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-1.5 py-0.5 shadow-2xs text-xs text-[#2C2723]">
             <Languages className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
             <select
               value={language}
@@ -86,7 +86,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
           </div>
 
           {/* Location Dropdown */}
-          <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-2 py-1 shadow-2xs text-xs text-[#2C2723]">
+          <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-1.5 py-0.5 shadow-2xs text-xs text-[#2C2723]">
             <MapPin className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
             <select
               value={currentLocation.id.startsWith('custom') ? 'custom' : currentLocation.id}
@@ -146,22 +146,22 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
       </div>
 
       {/* Segmented Navigation Tab Bar (macOS Native Appearance) */}
-      <div className="px-4 py-2 flex items-center justify-between overflow-x-auto scrollbar-none">
-        <div className="inline-flex p-1 bg-[#EDE6DC] rounded-lg gap-1 border border-[#DFD7CC]/80">
+      <div className="px-4 py-1 flex items-center justify-between overflow-x-auto scrollbar-none">
+        <div className="inline-flex p-0.5 bg-[#EDE6DC] rounded-lg gap-0.5 border border-[#DFD7CC]/80">
           {NAV_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                className={`flex flex-col items-center justify-center px-2 py-0.5 rounded-md text-[11px] font-medium transition-all duration-150 whitespace-nowrap cursor-pointer ${
                   isActive
                     ? 'bg-white text-[#C15F3D] shadow-xs font-semibold'
                     : 'text-[#5C554E] hover:text-[#2C2723] hover:bg-white/40'
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className="text-[10px] text-[#8C827A] font-normal leading-tight font-serif">
+                <span className="text-[9px] text-[#8C827A] font-normal leading-none font-serif">
                   {tab.translations[language]}
                 </span>
               </button>
