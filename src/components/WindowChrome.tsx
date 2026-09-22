@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Globe, MapPin, Sliders, Volume2, Sparkles, Languages } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 import { LocationPreset } from '../types/panchangam';
 import { LOCATION_PRESETS } from '../utils/locations';
 import { useLanguage, SUPPORTED_LANGUAGES, SupportedLanguage } from '../context/LanguageContext';
@@ -84,6 +85,9 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
 
         {/* Location & Language Controls */}
         <div className="flex items-center gap-2">
+          {/* In-app PWA install trigger for Google Pixel 9 & smartphones */}
+          <PWAInstallButton />
+
           {/* Language Selector Dropdown */}
           <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-2 py-1 shadow-2xs text-xs text-[#2C2723]">
             <Languages className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
