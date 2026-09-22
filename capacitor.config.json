@@ -1,0 +1,8 @@
+{
+  "appId": "com.srivaishnava.panchangam",
+  "appName": "Shri Vaishnava Panchangam",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

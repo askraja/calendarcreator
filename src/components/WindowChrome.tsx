@@ -15,6 +15,93 @@ interface WindowChromeProps {
   onOpenAbout?: () => void;
 }
 
+// Elegant SVG component representing the sacred Shri Vaishnava Thiruman (Namam) flanked by Sudarshana Chakra and Panchajanya Shankha
+function ThirumanIcon({ className = "w-16 h-7" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+      <defs>
+        {/* Shimmering Metallic Gold Gradient */}
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFF2D4" />
+          <stop offset="40%" stopColor="#E5A93B" />
+          <stop offset="70%" stopColor="#C17A1C" />
+          <stop offset="100%" stopColor="#8C4F0D" />
+        </linearGradient>
+        {/* Luminous Gold-Yellow Gradient for central Srichurnam */}
+        <linearGradient id="yellowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFAA" />
+          <stop offset="40%" stopColor="#FFEA30" />
+          <stop offset="100%" stopColor="#DCA000" />
+        </linearGradient>
+        {/* Soft Pink Lotus Base Gradient */}
+        <linearGradient id="lotusGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFD2E5" />
+          <stop offset="100%" stopColor="#E05B8C" />
+        </linearGradient>
+      </defs>
+
+      {/* UNIFIED BASE ALTAR PLATFORM (Extends full width to anchor the components) */}
+      <rect x="4" y="25" width="112" height="2" fill="url(#goldGrad)" rx="0.5" />
+      <path d="M 6,27 L 114,27 L 110,31 L 10,31 Z" fill="url(#goldGrad)" opacity="0.9" />
+
+      {/* LEFT: SUDARSHANA CHAKRA (Bigger to fill the background) */}
+      <g transform="translate(20, 15) scale(1.4)">
+        {/* Green leaf garland decoration */}
+        <path d="M-8,6 Q-4,9 0,8 Q4,9 8,6 Q4,4 0,5 Q-4,4 -8,6 Z" fill="#84A95B" opacity="0.7" />
+        {/* Pedestal Base */}
+        <path d="M-6.5,5 L6.5,5 L5,7.5 L-5,7.5 Z" fill="url(#goldGrad)" />
+        {/* Outer ring */}
+        <circle cx="0" cy="0" r="8.2" stroke="url(#goldGrad)" strokeWidth="1" fill="#FAF7F2" />
+        <circle cx="0" cy="0" r="5.6" stroke="url(#goldGrad)" strokeWidth="0.7" fill="none" />
+        {/* Flame pointers */}
+        <path d="M0,-8.2 L0,-10 M0,8.2 L0,10 M-8.2,0 L-10.2,0 M8.2,0 L10.2,0" stroke="url(#goldGrad)" strokeWidth="0.8" strokeLinecap="round" />
+        <path d="M-5.8,-5.8 L-7.8,-7.8 M5.8,-5.8 L7.8,-7.8 M-5.8,5.8 L-7.8,7.8 M5.8,5.8 L7.8,7.8" stroke="url(#goldGrad)" strokeWidth="0.8" strokeLinecap="round" />
+        {/* Hub & Spokes */}
+        <circle cx="0" cy="0" r="1.5" fill="url(#goldGrad)" />
+        <path d="M0,0 L0,-5.6 M0,0 L0,5.6 M0,0 L-5.6,0 M0,0 L5.6,0 M0,0 L-4,-4 M0,0 L4,-4 M0,0 L-4,4 M0,0 L4,4" stroke="url(#goldGrad)" strokeWidth="0.5" />
+      </g>
+
+      {/* CENTER: VADAGALAI THIRUMAN (NAMAM) */}
+      <g transform="translate(60, 16) scale(1.3)">
+        {/* Lotus Base */}
+        <path d="M-12,7 C-12,12 12,12 12,7 C8,9 -8,9 -12,7 Z" fill="url(#lotusGrad)" />
+        {/* Lotus Petals */}
+        <path d="M-10,7 Q-11,10 -8,11 Q-5,8 -10,7 Z" fill="url(#lotusGrad)" />
+        <path d="M10,7 Q11,10 8,11 Q5,8 10,7 Z" fill="url(#lotusGrad)" />
+        <path d="M-4,7 Q0,11 4,7 Q0,8 -4,7 Z" fill="url(#lotusGrad)" />
+
+        {/* Elegant U-shape White Namam with lesser top divergence (Rounded U-shaped bottom base, no Y stem) */}
+        <path d="M -7.5,-11 L -7.5,1.5 C -7.5,4.8 -4,6 0,6 C 4,6 7.5,4.8 7.5,1.5 L 7.5,-11 L 5.5,-11 L 5.5,1.5 C 5.5,3.2 3.2,4 0,4 C -3.2,4 -5.5,3.2 -5.5,1.5 L -5.5,-11 Z" fill="#FFFFFF" filter="drop-shadow(0px 1px 1.5px rgba(0,0,0,0.35))" />
+        {/* Bright luminous white highlighting overlay */}
+        <path d="M -7.0,-11 L -7.0,1.5 C -7.0,4.2 -3.5,5.2 0,5.2 C 3.5,5.2 7.0,4.2 7.0,1.5 L 7.0,-11 L 6.0,-11 L 6.0,1.5 C 6.0,2.6 3.0,3.2 0,3.2 C -3.0,3.2 -6.0,2.6 -6.0,1.5 L -6.0,-11 Z" fill="#FFFFFF" opacity="0.9" />
+
+        {/* Tall Bright Yellow Srichurnam (Detached, completely suspended in the center of the U, tallest at top) */}
+        <path d="M -0.8, 2.5 C -0.8, 2.5 -0.7, -3 0, -14.5 C 0.7, -3 0.8, 2.5 0.8, 2.5 Z" fill="url(#yellowGrad)" />
+        {/* Golden outer outline to make the yellow center Srichurnam shine */}
+        <path d="M -0.8, 2.5 C -0.8, 2.5 -0.7, -3 0, -14.5 C 0.7, -3 0.8, 2.5 0.8, 2.5 Z" stroke="url(#goldGrad)" strokeWidth="0.4" fill="none" />
+      </g>
+
+      {/* RIGHT: PANCHAJANYA SHANKHA (CONCH) (Bigger to fill the background) */}
+      <g transform="translate(100, 15) scale(1.4)">
+        {/* Green leaf garland decoration */}
+        <path d="M-8,6 Q-4,9 0,8 Q4,9 8,6 Q4,4 0,5 Q-4,4 -8,6 Z" fill="#84A95B" opacity="0.7" />
+        {/* Pedestal Base */}
+        <path d="M-6.5,5 L6.5,5 L5,7.5 L-5,7.5 Z" fill="url(#goldGrad)" />
+        {/* Fiery Conch Outline and Ribs */}
+        <path d="M-5,-1 C-8,-4 -3.5,-8.5 1.5,-8 C6.5,-7.5 8.5,-3 7,1.5 C5.5,5.5 1.5,7.5 1.5,7.5 C1.5,7.5 -0.5,5 -1.5,3.5 Q-4,2 -5,-1 Z" fill="#FAF7F2" stroke="url(#goldGrad)" strokeWidth="1" />
+        {/* Spirals / Internal curves of Shankha */}
+        <path d="M0.5,-8 C3.5,-8 6,-5.5 4.5,-2 C3,1.5 -1,2.5 -1.5,3.5" stroke="url(#goldGrad)" strokeWidth="0.7" fill="none" />
+        <path d="M-3,-3.5 C-1.5,-3.5 1,-2 1,0.5 C1,2.5 -1.5,3.5 -1.5,3.5" stroke="url(#goldGrad)" strokeWidth="0.7" fill="none" />
+        <path d="M-5,-1 C-3,-1 -1,0.5 -1,2" stroke="url(#goldGrad)" strokeWidth="0.7" fill="none" />
+        {/* Top opening tip */}
+        <path d="M1.5,-8 L2,-10.5 M-1,-8 L-2,-10" stroke="url(#goldGrad)" strokeWidth="0.8" strokeLinecap="round" />
+        {/* Flame pointers */}
+        <path d="M7,1.5 L9,2.5 M4.5,5.5 L6.5,7 M-6,-2.5 L-8,-3.5" stroke="url(#goldGrad)" strokeWidth="1" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 export const WindowChrome: React.FC<WindowChromeProps> = ({
   currentLocation,
   onSelectLocation,
@@ -29,6 +116,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
   const [customLat, setCustomLat] = useState('47.6062');
   const [customLon, setCustomLon] = useState('-122.3321');
   const [customTz, setCustomTz] = useState('America/Los_Angeles');
+  const [logoError, setLogoError] = useState(false);
 
   const handleApplyCustomLoc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,101 +140,114 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
 
   return (
     <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DFD5] shadow-xs">
-      {/* Top Header Bar */}
-      <div className="flex items-center justify-between px-4 py-1 border-b border-[#EFE9E0]">
-        <div className="flex items-center gap-2">
-          <h1 className="text-sm font-semibold text-[#2C2723] tracking-tight flex items-baseline">
-            <span>Vaishnava Calendar</span>
-            <span className="text-[#8C827A] font-normal font-serif italic text-[11px] ml-1.5 hidden sm:inline">
-              {TITLE_BAR_SUBTITLES[language]}
-            </span>
-          </h1>
+      {/* Centered Top Title Bar */}
+      <div className="flex flex-col items-center justify-center text-center px-4 pt-4 pb-2.5 border-b border-[#EFE9E0]">
+        <h1 className="flex flex-col items-center tracking-tight">
+          <span className="text-[15px] sm:text-base font-bold text-[#2C2723] flex items-center justify-center gap-2.5">
+            <div className="flex items-center justify-center overflow-hidden">
+              {!logoError ? (
+                <img
+                  src="/ThirumanLogo.jpg"
+                  alt="Shri Vaishnava Panchangam Logo"
+                  className="w-40 h-8 sm:w-56 sm:h-10 object-contain shrink-0"
+                  onError={() => setLogoError(true)}
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <ThirumanIcon className="w-18 h-7 sm:w-22 sm:h-8 shrink-0" />
+              )}
+            </div>
+            <span>Shri Vaishnava Panchangam</span>
+          </span>
+          <span className="text-[#8C827A] font-normal font-serif italic text-xs mt-0.5">
+            {TITLE_BAR_SUBTITLES[language]}
+          </span>
+        </h1>
+      </div>
+
+      {/* Selector Controls Row below Title Bar */}
+      <div className="flex items-center justify-center gap-2 px-4 py-1.5 border-b border-[#EFE9E0] bg-[#FAF8F5]/50 overflow-x-auto scrollbar-none">
+        {/* In-app PWA install trigger for Google Pixel 9 & smartphones */}
+        <PWAInstallButton />
+
+        {/* Language Selector Dropdown */}
+        <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-1.5 py-0.5 shadow-2xs text-xs text-[#2C2723]">
+          <Languages className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
+            className="bg-transparent border-none text-xs font-medium text-[#2C2723] focus:outline-hidden cursor-pointer"
+            title="Choose Display Language"
+          >
+            {SUPPORTED_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Location & Language Controls */}
-        <div className="flex items-center gap-2">
-          {/* In-app PWA install trigger for Google Pixel 9 & smartphones */}
-          <PWAInstallButton />
+        {/* Location Dropdown */}
+        <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-1.5 py-0.5 shadow-2xs text-xs text-[#2C2723]">
+          <MapPin className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
+          <select
+            value={currentLocation.id.startsWith('custom') ? 'custom' : currentLocation.id}
+            onChange={(e) => {
+              if (e.target.value === 'custom') {
+                setShowCustomLocModal(true);
+              } else {
+                const found = LOCATION_PRESETS.find((l) => l.id === e.target.value);
+                if (found) onSelectLocation(found);
+              }
+            }}
+            className="bg-transparent border-none text-xs font-medium text-[#2C2723] focus:outline-hidden cursor-pointer max-w-[140px] sm:max-w-none"
+            title="Change Panchangam Location"
+          >
+            <optgroup label="Default Location">
+              <option value="seattle">Seattle, USA (Default)</option>
+            </optgroup>
+            <optgroup label="India (Holy & Tech Hubs)">
+              <option value="chennai">Chennai, Tamil Nadu</option>
+              <option value="srirangam">Srirangam (Divya Desam)</option>
+              <option value="kanchipuram">Kanchipuram (Hasthigiri)</option>
+              <option value="tirupati">Tirupati (Seven Hills)</option>
+              <option value="bengaluru">Bengaluru, Karnataka</option>
+              <option value="new_delhi">New Delhi, NCR</option>
+              <option value="mumbai">Mumbai, Maharashtra</option>
+              <option value="hyderabad">Hyderabad, Telangana</option>
+              <option value="kolkata">Kolkata, West Bengal</option>
+            </optgroup>
+            <optgroup label="United States">
+              <option value="sf_bay">San Francisco / Bay Area</option>
+              <option value="los_angeles">Los Angeles, CA</option>
+              <option value="new_york">New York, NY</option>
+              <option value="dallas">Dallas, TX</option>
+              <option value="chicago">Chicago, IL</option>
+              <option value="atlanta">Atlanta, GA</option>
+              <option value="washington_dc">Washington DC</option>
+              <option value="boston">Boston, MA</option>
+            </optgroup>
+            <optgroup label="Global">
+              <option value="london">London, UK</option>
+              <option value="singapore">Singapore</option>
+              <option value="sydney">Sydney, Australia</option>
+              <option value="toronto">Toronto, Canada</option>
+            </optgroup>
+            <option value="custom">⚙️ Custom Lat / Lon / Timezone...</option>
+          </select>
 
-          {/* Language Selector Dropdown */}
-          <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-1.5 py-0.5 shadow-2xs text-xs text-[#2C2723]">
-            <Languages className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-              className="bg-transparent border-none text-xs font-medium text-[#2C2723] focus:outline-hidden cursor-pointer"
-              title="Choose Display Language"
-            >
-              {SUPPORTED_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Location Dropdown */}
-          <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-1.5 py-0.5 shadow-2xs text-xs text-[#2C2723]">
-            <MapPin className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
-            <select
-              value={currentLocation.id.startsWith('custom') ? 'custom' : currentLocation.id}
-              onChange={(e) => {
-                if (e.target.value === 'custom') {
-                  setShowCustomLocModal(true);
-                } else {
-                  const found = LOCATION_PRESETS.find((l) => l.id === e.target.value);
-                  if (found) onSelectLocation(found);
-                }
-              }}
-              className="bg-transparent border-none text-xs font-medium text-[#2C2723] focus:outline-hidden cursor-pointer max-w-[140px] sm:max-w-none"
-              title="Change Panchangam Location"
-            >
-              <optgroup label="Default Location">
-                <option value="seattle">Seattle, USA (Default)</option>
-              </optgroup>
-              <optgroup label="India (Holy & Tech Hubs)">
-                <option value="chennai">Chennai, Tamil Nadu</option>
-                <option value="srirangam">Srirangam (Divya Desam)</option>
-                <option value="kanchipuram">Kanchipuram (Hasthigiri)</option>
-                <option value="tirupati">Tirupati (Seven Hills)</option>
-                <option value="bengaluru">Bengaluru, Karnataka</option>
-                <option value="new_delhi">New Delhi, NCR</option>
-                <option value="mumbai">Mumbai, Maharashtra</option>
-                <option value="hyderabad">Hyderabad, Telangana</option>
-                <option value="kolkata">Kolkata, West Bengal</option>
-              </optgroup>
-              <optgroup label="United States">
-                <option value="sf_bay">San Francisco / Bay Area</option>
-                <option value="los_angeles">Los Angeles, CA</option>
-                <option value="new_york">New York, NY</option>
-                <option value="dallas">Dallas, TX</option>
-                <option value="chicago">Chicago, IL</option>
-                <option value="atlanta">Atlanta, GA</option>
-                <option value="washington_dc">Washington DC</option>
-                <option value="boston">Boston, MA</option>
-              </optgroup>
-              <optgroup label="Global">
-                <option value="london">London, UK</option>
-                <option value="singapore">Singapore</option>
-                <option value="sydney">Sydney, Australia</option>
-                <option value="toronto">Toronto, Canada</option>
-              </optgroup>
-              <option value="custom">⚙️ Custom Lat / Lon / Timezone...</option>
-            </select>
-
-            <button
-              onClick={() => setShowCustomLocModal(true)}
-              className="ml-1 p-0.5 text-[#8C827A] hover:text-[#C15F3D] hover:bg-[#F3EFEA] rounded transition-colors"
-              title="Custom Coordinates"
-            >
-              <Sliders className="w-3 h-3" />
-            </button>
-          </div>
+          <button
+            onClick={() => setShowCustomLocModal(true)}
+            className="ml-1 p-0.5 text-[#8C827A] hover:text-[#C15F3D] hover:bg-[#F3EFEA] rounded transition-colors"
+            title="Custom Coordinates"
+          >
+            <Sliders className="w-3 h-3" />
+          </button>
         </div>
       </div>
 
       {/* Segmented Navigation Tab Bar (macOS Native Appearance) */}
-      <div className="px-4 py-1 flex items-center justify-between overflow-x-auto scrollbar-none">
+      <div className="px-4 py-1 flex items-center justify-center relative overflow-x-auto scrollbar-none">
         <div className="inline-flex p-0.5 bg-[#EDE6DC] rounded-lg gap-0.5 border border-[#DFD7CC]/80">
           {NAV_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -170,7 +271,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
         </div>
 
         {/* Ephemeris Mode Info Badge & Copyright */}
-        <div className="hidden lg:flex items-center gap-3 pl-4 text-xs text-[#7A7168]">
+        <div className="hidden lg:flex items-center gap-3 absolute right-4 text-xs text-[#7A7168]">
           <div className="flex items-center gap-1.5">
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <a
