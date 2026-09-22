@@ -1070,7 +1070,7 @@ export const TARPANAM_SUBTABS_LOCALIZED: Record<string, Record<SupportedLanguage
     bn: '২. সংক্রান্তি তর্পণ',
   },
   shraddham: {
-    en: '3. Shraddham Calculator',
+    en: '3. Shraardham Calculator',
     ta: '3. ச்ராத்த திதி கணிப்பான்',
     sa: '३. श्राद्ध-तिथि-गणकम्',
     te: '3. శ్రాద్ధ తిథి గణన',
@@ -1690,7 +1690,7 @@ export const VIEW_UI_LABELS: Record<string, Record<SupportedLanguage, string>> =
     bn: 'শাস্ত্রীয় নিয়ম ও আচরণ:',
   },
   aparahnaTimings: {
-    en: 'Aparahna Timings (Shraddham Kaalam):',
+    en: 'Aparahna Timings (Shraardham Kaalam):',
     ta: 'அபராஹ்ண காலம் (ச்ராத்த வேளை):',
     sa: 'अपराह्ण-वेला (श्राद्धकालः):',
     te: 'అపరాహ్ణ సమయము (శ్రాద్ధ కాలము):',

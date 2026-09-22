@@ -102,10 +102,10 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
               Pitru Karyam & Tarpanam
             </span>
             <h2 className="text-base font-bold text-[#2C2723] mt-1">
-              Tarpanam & Shraddham Almanac ({selectedYear})
+              Tarpanam & Shraardham Almanac ({selectedYear})
             </h2>
             <p className="text-xs text-[#8C827A] font-serif">
-              Comprehensive guide for Amavasya, Maasa Pirappu, Mahalaya Paksha, Grahana, and Annual Shraddham (Aparahna Vyapini).
+              Comprehensive guide for Amavasya, Maasa Pirappu, Mahalaya Paksha, Grahana, and Annual Shraardham (Aparahna Vyapini).
             </p>
           </div>
 
@@ -300,7 +300,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
               <div className="flex items-center gap-2 pb-2 border-b border-[#EFE9E0]">
                 <Calculator className="w-4 h-4 text-[#D97757]" />
                 <h3 className="text-sm font-bold text-[#2C2723]">
-                  Annual Shraddham Calculator
+                  Annual Shraardham Calculator
                 </h3>
               </div>
 
@@ -345,16 +345,16 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
               <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#EDE5DA] text-xs text-[#5C554E] space-y-1">
                 <span className="font-bold text-[#C15F3D] block">Vedic Selection Rule:</span>
                 <p className="text-[11px] font-serif leading-relaxed">
-                  In Sauramana tradition, the annual Shraddham is performed on the day when the thithi prevails during <strong>Aparahna Vyapini</strong> (afternoon) in the respective Solar Month.
+                  In Sauramana tradition, the annual Shraardham is performed on the day when the thithi prevails during <strong>Aparahna Vyapini</strong> (afternoon) in the respective Solar Month.
                 </p>
               </div>
             </div>
 
-            {/* Calculated Result Card & Vedic Shraddham Guidelines */}
+            {/* Calculated Result Card & Vedic Shraardham Guidelines */}
             <div className="lg:col-span-2 space-y-4">
               <div className="bg-linear-to-r from-[#FAF3ED] to-white rounded-xl p-5 shadow-xs border border-[#EADBCE]">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#C15F3D] block">
-                  Calculated Shraddham Day for {selectedYear}:
+                  Calculated Shraardham Day for {selectedYear}:
                 </span>
                 <h3 className="text-base font-bold text-[#2C2723] mt-1">
                   {calculatedShraddhamResult.dateFormatted}
@@ -401,7 +401,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
               {/* Strict Aparahna Kalam Rules */}
               <div className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9] space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#2C2723]">
-                  Fundamental Shastric Rules of Shraddham
+                  Fundamental Shastric Rules of Shraardham
                 </h4>
 
                 <div className="space-y-2 text-xs text-[#5C554E]">
@@ -415,7 +415,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
                   <div className="flex gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#D97757] shrink-0 mt-0.5" />
                     <p>
-                      <strong>Aparahna Supremacy:</strong> Shraddham MUST be performed on the day when the tithi exists during the 4th portion (Aparahna). If the tithi spans two days, the day having maximum Aparahna overlap is selected.
+                      <strong>Aparahna Supremacy:</strong> Shraardham MUST be performed on the day when the tithi exists during the 4th portion (Aparahna). If the tithi spans two days, the day having maximum Aparahna overlap is selected.
                     </p>
                   </div>
 

@@ -179,7 +179,7 @@ Sampradayam: Sri Vaishnava (Vadakalai & Thengalai)`;
                     <span>Features Included</span>
                   </div>
                   <p>
-                    Daily 5-limbed Panchangam, high-precision Sankalpam recitation generator, Tarabalam/Chandrabalam checker, Annual Sauramana Solar calendar, Vaishnavite festival calendar, Thirunakshatram schedules, and Tarpanam/Shraddham calculators.
+                    Daily 5-limbed Panchangam, high-precision Sankalpam recitation generator, Tarabalam/Chandrabalam checker, Annual Sauramana Solar calendar, Vaishnavite festival calendar, Thirunakshatram schedules, and Tarpanam/Shraardham calculators.
                   </p>
                 </div>
               </div>

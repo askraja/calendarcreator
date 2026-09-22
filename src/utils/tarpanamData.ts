@@ -413,7 +413,7 @@ export function getMahalayaPakshaDays(
             significance = 'Mahalaya Paksha begins. Maternal grandfather/grandmother tarpanam.';
           } else if (tNum === 4) {
             specialTitle = 'MAHA BHARANI';
-            significance = 'Maha Bharani Day — Performing tarpanam today equals Gaya Shraddham in merit.';
+            significance = 'Maha Bharani Day — Performing tarpanam today equals Gaya Shraardham in merit.';
           } else if (tNum === 8) {
             specialTitle = 'MADHYASHTAMI';
             significance = 'Madhyashtami — Highly critical day in Mahalaya for all paternal & maternal pitrus.';
