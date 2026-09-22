@@ -52,35 +52,15 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
 
   return (
     <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DFD5] shadow-xs">
-      {/* Top macOS Window Header Bar */}
+      {/* Top Header Bar */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-[#EFE9E0]">
-        {/* macOS Traffic Lights */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center space-x-2 mr-3" aria-label="macOS Window Controls">
-            <span className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E] hover:opacity-80 transition-opacity cursor-pointer shadow-2xs inline-block" title="Close" />
-            <span className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123] hover:opacity-80 transition-opacity cursor-pointer shadow-2xs inline-block" title="Minimize" />
-            <span className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29] hover:opacity-80 transition-opacity cursor-pointer shadow-2xs inline-block" title="Full Screen" />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
-              macOS Desktop
+          <h1 className="text-sm font-semibold text-[#2C2723] tracking-tight flex items-baseline">
+            <span>Vaishnava Calendar</span>
+            <span className="text-[#8C827A] font-normal font-serif italic text-[11px] ml-1.5 hidden sm:inline">
+              {TITLE_BAR_SUBTITLES[language]}
             </span>
-            <button
-              onClick={onOpenAbout}
-              className="px-2 py-0.5 rounded text-[10px] font-medium tracking-wide bg-[#EDE6DC] hover:bg-[#E2D9CE] text-[#70675E] hover:text-[#2C2723] border border-[#DDD5C9] transition-colors cursor-pointer inline-flex items-center gap-1"
-              title="Open About Window (Credits, Version & Copyright)"
-            >
-              <span>v2026.09.20</span>
-              <span className="text-[9px] text-[#A65335] font-semibold uppercase">About</span>
-            </button>
-            <h1 className="text-xs font-semibold text-[#2C2723] tracking-tight flex items-baseline">
-              <span>Sri Vaishnava Panchangam</span>
-              <span className="text-[#8C827A] font-normal font-serif italic text-[11px] ml-1.5 hidden sm:inline">
-                {TITLE_BAR_SUBTITLES[language]}
-              </span>
-            </h1>
-          </div>
+          </h1>
         </div>
 
         {/* Location & Language Controls */}

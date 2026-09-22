@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.srivaishnava.panchangam',
-  appName: 'Sri Vaishnava Panchangam',
+  appName: 'Vaishnava Calendar',
   webDir: 'dist',
   server: {
     androidScheme: 'https'
