@@ -8,11 +8,14 @@
     "output": "release",
     "buildResources": "build"
   },
+  "npmRebuild": false,
+  "nodeGypRebuild": false,
   "files": [
     "dist/**/*",
     "electron/**/*",
     "build/**/*",
-    "package.json"
+    "package.json",
+    "!**/node_modules/**/*"
   ],
   "mac": {
     "category": "public.app-category.reference",
@@ -29,7 +32,8 @@
     ],
     "minimumSystemVersion": "10.15.0",
     "hardenedRuntime": false,
-    "gatekeeperAssess": false
+    "gatekeeperAssess": false,
+    "x64ArchFiles": "**/*.node"
   },
   "win": {
     "icon": "build/icon.ico"
