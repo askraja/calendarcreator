@@ -140,7 +140,10 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DFD5] shadow-xs">
+    <header 
+      className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DFD5] shadow-xs"
+      style={{ paddingTop: 'max(0.45in, calc(env(safe-area-inset-top, 0px) + 0.2in))' }}
+    >
       {/* Centered Top Title Bar */}
       <div className="flex flex-col items-center justify-center text-center px-4 pt-4 pb-2.5 border-b border-[#EFE9E0]">
         <h1 className="flex flex-col items-center tracking-tight">

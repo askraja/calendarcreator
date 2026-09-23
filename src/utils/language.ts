@@ -57,10 +57,10 @@ export const NAV_TABS: LocalizedNavTab[] = [
   },
   {
     id: 'festivals',
-    label: 'Festival Days',
+    label: 'Festivals',
     translations: {
       ta: 'திருவிழா நாட்கள்',
-      en: 'Festival Days',
+      en: 'Festivals',
       sa: 'उत्सव-दिनानि',
       te: 'పండుగ దినములు',
       kn: 'ಹಬ್ಬದ ದಿನಗಳು',
