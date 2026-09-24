@@ -55,7 +55,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
         {/* 1. Samvatsaram */}
         <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">

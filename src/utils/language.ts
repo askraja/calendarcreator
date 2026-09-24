@@ -1,5 +1,5 @@
 import { SupportedLanguage } from '../context/LanguageContext';
-import { SAMVATSARAS } from './panchangamData';
+import { SAMVATSARAS, NAKSHATRAS } from './panchangamData';
 
 export interface LocalizedNavTab {
   id: string;
@@ -499,11 +499,19 @@ export const MUHURTHAM_TERMS: Record<string, { label: string; translations: Reco
 };
 
 // Helper lookup functions
-export const getLocalizedNakshatra = (index: number, lang: SupportedLanguage): string => {
-  const normIndex = ((index - 1) % 27) + 1;
+export const getLocalizedNakshatra = (index: number | undefined | null, lang: SupportedLanguage): string => {
+  if (index === undefined || index === null || isNaN(Number(index))) {
+    return lang === 'ta' ? 'அஸ்வினி' : 'Ashwini';
+  }
+  const num = Number(index);
+  // Support both 1-indexed (1..27) and 0-indexed (0..26)
+  const normIndex = num === 0 ? 1 : (((num - 1) % 27 + 27) % 27) + 1;
   const item = NAKSHATRAS_LOCALIZED[normIndex];
-  if (!item) return '';
-  return item[lang] || item.ta || item.en;
+  if (!item) {
+    const def = NAKSHATRAS[normIndex - 1];
+    return def ? (lang === 'ta' ? def.tamil : def.sanskrit) : 'Ashwini';
+  }
+  return item[lang] || item.ta || item.en || 'Ashwini';
 };
 
 export const getLocalizedSolarMonth = (index: number, lang: SupportedLanguage): { name: string; short: string; en: string; sanskrit: string } => {

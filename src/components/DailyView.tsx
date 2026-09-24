@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -58,23 +58,23 @@ export const DailyView: React.FC<DailyViewProps> = ({
   onChangeDate,
 }) => {
   const { language } = useLanguage();
-  const [panchangam, setPanchangam] = useState<DailyPanchangamData | null>(null);
+  const validSelectedDate = (!selectedDate || isNaN(selectedDate.getTime())) ? new Date() : selectedDate;
+
+  const panchangam = useMemo(() => {
+    return calculateDailyPanchangam(validSelectedDate, currentLocation);
+  }, [validSelectedDate, currentLocation]);
+
   const [isReciting, setIsReciting] = useState(false);
   const [cancelSpeech, setCancelSpeech] = useState<(() => void) | null>(null);
 
-  useEffect(() => {
-    const data = calculateDailyPanchangam(selectedDate, currentLocation);
-    setPanchangam(data);
-  }, [selectedDate, currentLocation]);
-
   const handlePrevDay = () => {
-    const prev = new Date(selectedDate);
+    const prev = new Date(validSelectedDate);
     prev.setDate(prev.getDate() - 1);
     onChangeDate(prev);
   };
 
   const handleNextDay = () => {
-    const next = new Date(selectedDate);
+    const next = new Date(validSelectedDate);
     next.setDate(next.getDate() + 1);
     onChangeDate(next);
   };
@@ -109,15 +109,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
     setCancelSpeech(() => cancelFn);
   };
 
-  if (!panchangam) {
-    return (
-      <div className="p-8 text-center text-[#5C554E]">
-        Calculating astronomical ephemeris...
-      </div>
-    );
-  }
-
-  const formattedGregorianDate = selectedDate.toLocaleDateString('en-US', {
+  const formattedGregorianDate = validSelectedDate.toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
