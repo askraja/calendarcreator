@@ -17,11 +17,12 @@ import { AboutModal } from './components/AboutModal';
 import { DEFAULT_LOCATION } from './utils/locations';
 import { LocationPreset } from './types/panchangam';
 import { LanguageProvider } from './context/LanguageContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
   const [currentLocation, setCurrentLocation] = useState<LocationPreset>(DEFAULT_LOCATION);
   const [activeTab, setActiveTab] = useState<string>('daily');
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [isDmgModalOpen, setIsDmgModalOpen] = useState<boolean>(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState<boolean>(false);
 
@@ -54,55 +55,69 @@ export default function App() {
 
         {/* Main View Container */}
         <main className="flex-1 pt-1.5 sm:pt-4 lg:pt-6 pb-6 sm:pb-8 px-2.5 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">
-          {activeTab === 'daily' && (
-            <DailyView
-              currentLocation={currentLocation}
-              selectedDate={selectedDate}
-              onChangeDate={setSelectedDate}
-            />
-          )}
+          <ErrorBoundary onResetDate={() => setSelectedDate(new Date())}>
+            {activeTab === 'daily' && (
+              <DailyView
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+              />
+            )}
 
-          {activeTab === 'monthly' && (
-            <MonthlyCalendarView
-              currentLocation={currentLocation}
-              onSelectDay={handleSelectDayFromOtherViews}
-            />
-          )}
+            {activeTab === 'monthly' && (
+              <MonthlyCalendarView
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+                onSelectDay={handleSelectDayFromOtherViews}
+              />
+            )}
 
-          {activeTab === 'festivals' && (
-            <FestivalsView
-              onSelectDate={handleSelectDayFromOtherViews}
-              currentLocation={currentLocation}
-            />
-          )}
+            {activeTab === 'festivals' && (
+              <FestivalsView
+                onSelectDate={handleSelectDayFromOtherViews}
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+              />
+            )}
 
-          {activeTab === 'sndg' && (
-            <SNDGView
-              onSelectDate={handleSelectDayFromOtherViews}
-              currentLocation={currentLocation}
-            />
-          )}
+            {activeTab === 'sndg' && (
+              <SNDGView
+                onSelectDate={handleSelectDayFromOtherViews}
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+              />
+            )}
 
-          {activeTab === 'tarabalam' && (
-            <TarabalamView
-              currentLocation={currentLocation}
-              onSelectDay={handleSelectDayFromOtherViews}
-            />
-          )}
+            {activeTab === 'tarabalam' && (
+              <TarabalamView
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+                onSelectDay={handleSelectDayFromOtherViews}
+              />
+            )}
 
-          {activeTab === 'tarpanam' && (
-            <TarpanamView
-              onSelectDate={handleSelectDayFromOtherViews}
-              currentLocation={currentLocation}
-            />
-          )}
+            {activeTab === 'tarpanam' && (
+              <TarpanamView
+                onSelectDate={handleSelectDayFromOtherViews}
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+              />
+            )}
 
-          {activeTab === 'year' && (
-            <YearCalendarView
-              currentLocation={currentLocation}
-              onSelectDay={handleSelectDayFromOtherViews}
-            />
-          )}
+            {activeTab === 'year' && (
+              <YearCalendarView
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+                onSelectDay={handleSelectDayFromOtherViews}
+              />
+            )}
+          </ErrorBoundary>
         </main>
 
         {/* macOS .dmg Installer Modal */}

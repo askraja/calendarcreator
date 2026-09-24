@@ -1,8 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Sparkles } from 'lucide-react';
 import { LocationPreset, DailyPanchangamData } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { useLanguage } from '../context/LanguageContext';
+import { CoreElementsBanner } from './CoreElementsBanner';
+import { getYearOptions } from '../utils/panchangamData';
 import {
   getLocalizedVara,
   getLocalizedSolarMonth,
@@ -18,40 +20,62 @@ import {
 
 interface MonthlyCalendarViewProps {
   currentLocation: LocationPreset;
+  selectedDate: Date;
+  onChangeDate: (date: Date) => void;
   onSelectDay: (date: Date) => void;
 }
 
 export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
   currentLocation,
+  selectedDate,
+  onChangeDate,
   onSelectDay,
 }) => {
   const { language } = useLanguage();
   const today = new Date();
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth()); // 0-11
+
+  // Ensure selectedDate is valid
+  const validSelectedDate = (!selectedDate || isNaN(selectedDate.getTime()))
+    ? today
+    : selectedDate;
+
+  const currentYear = validSelectedDate.getFullYear();
+  const currentMonth = validSelectedDate.getMonth(); // 0-11
+  const currentDay = validSelectedDate.getDate();
 
   const handlePrevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear((prev) => prev - 1);
-    } else {
-      setCurrentMonth((prev) => prev - 1);
-    }
+    const prevMonthIdx = currentMonth === 0 ? 11 : currentMonth - 1;
+    const prevYearVal = currentMonth === 0 ? currentYear - 1 : currentYear;
+    const maxDays = new Date(prevYearVal, prevMonthIdx + 1, 0).getDate();
+    onChangeDate?.(new Date(prevYearVal, prevMonthIdx, Math.min(currentDay, maxDays)));
   };
 
   const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear((prev) => prev + 1);
-    } else {
-      setCurrentMonth((prev) => prev + 1);
-    }
+    const nextMonthIdx = currentMonth === 11 ? 0 : currentMonth + 1;
+    const nextYearVal = currentMonth === 11 ? currentYear + 1 : currentYear;
+    const maxDays = new Date(nextYearVal, nextMonthIdx + 1, 0).getDate();
+    onChangeDate?.(new Date(nextYearVal, nextMonthIdx, Math.min(currentDay, maxDays)));
   };
 
   const handleResetCurrentMonth = () => {
-    setCurrentYear(today.getFullYear());
-    setCurrentMonth(today.getMonth());
+    onChangeDate?.(new Date());
   };
+
+  const handleMonthSelect = (newM: number) => {
+    const maxDays = new Date(currentYear, newM + 1, 0).getDate();
+    onChangeDate?.(new Date(currentYear, newM, Math.min(currentDay, maxDays)));
+  };
+
+  const handleYearSelect = (newYear: number) => {
+    const safeYr = isNaN(newYear) || newYear < 1000 || newYear > 3000 ? new Date().getFullYear() : newYear;
+    const maxDays = new Date(safeYr, currentMonth + 1, 0).getDate();
+    onChangeDate?.(new Date(safeYr, currentMonth, Math.min(currentDay, maxDays)));
+  };
+
+  // Pre-calculate full panchangam for the currently selected day to display in the banner
+  const selectedDayPanchangam = useMemo(() => {
+    return calculateDailyPanchangam(validSelectedDate, currentLocation);
+  }, [validSelectedDate, currentLocation]);
 
   // Generate all days for this Gregorian month
   const monthData = useMemo(() => {
@@ -133,8 +157,8 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
             <CalendarIcon className="w-4 h-4 text-[#D97757]" />
             <select
               value={currentMonth}
-              onChange={(e) => setCurrentMonth(Number(e.target.value))}
-              className="text-xs font-semibold text-[#2C2723] border border-[#DDD5C9] rounded-md px-2 py-1 cursor-pointer"
+              onChange={(e) => handleMonthSelect(Number(e.target.value))}
+              className="text-xs font-semibold text-[#2C2723] border border-[#DDD5C9] bg-white rounded-md px-2 py-1 cursor-pointer"
             >
               {[
                 'January', 'February', 'March', 'April', 'May', 'June',
@@ -143,12 +167,18 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 <option key={i} value={i}>{name}</option>
               ))}
             </select>
-            <input
-              type="number"
+            <select
               value={currentYear}
-              onChange={(e) => setCurrentYear(Number(e.target.value))}
-              className="w-20 text-xs font-semibold text-[#2C2723] border border-[#DDD5C9] rounded-md px-2 py-1 cursor-pointer"
-            />
+              onChange={(e) => handleYearSelect(Number(e.target.value))}
+              className="text-xs font-bold text-[#2C2723] border border-[#DDD5C9] bg-white rounded-md px-2 py-1 cursor-pointer focus:border-[#D97757] focus:outline-hidden"
+              title="Select Year"
+            >
+              {getYearOptions(currentYear).map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -157,6 +187,13 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           Calculated for <span className="font-semibold text-[#2C2723]">{currentLocation.name}</span>
         </div>
       </div>
+
+      {/* Selected Day Core Panchangam Elements Banner */}
+      <CoreElementsBanner
+        panchangam={selectedDayPanchangam}
+        selectedDate={validSelectedDate}
+        titleSuffix="Selected Day Panchangam"
+      />
 
       {/* Spanning Month Header (Strictly Sauramana Solar Months & Samvatsara) */}
       <div className="bg-linear-to-r from-[#FAF3ED] via-white to-[#FAF3ED] rounded-xl p-4 shadow-xs border border-[#EADBCE]">
@@ -231,13 +268,24 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
               today.getFullYear() === currentYear &&
               today.getMonth() === currentMonth &&
               today.getDate() === dayNum;
+            const isSelected =
+              validSelectedDate.getFullYear() === currentYear &&
+              validSelectedDate.getMonth() === currentMonth &&
+              validSelectedDate.getDate() === dayNum;
 
             return (
               <div
                 key={pDay.date}
-                onClick={() => onSelectDay(dateObj)}
+                onClick={() => {
+                  onChangeDate(dateObj);
+                  onSelectDay(dateObj);
+                }}
                 className={`min-h-[155px] p-2 border-r border-[#E2D9CC] last:border-r-0 hover:bg-[#FDFBF7] transition-all cursor-pointer flex flex-col justify-between ${
-                  isToday ? 'bg-[#FFF6EF] ring-2 ring-[#B84E29] ring-inset' : ''
+                  isSelected
+                    ? 'bg-[#FAF3ED] ring-2 ring-[#D97757] ring-inset shadow-xs'
+                    : isToday
+                    ? 'bg-[#FFF6EF] ring-2 ring-[#B84E29]/60 ring-inset'
+                    : ''
                 }`}
               >
                 {/* Top Row: Day Number, Short Solar Maasam, Special Badges */}
@@ -246,7 +294,9 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`text-sm font-bold ${
-                          isToday
+                          isSelected
+                            ? 'w-6 h-6 rounded-full bg-[#D97757] text-white flex items-center justify-center text-xs shadow-xs'
+                            : isToday
                             ? 'w-6 h-6 rounded-full bg-[#B84E29] text-white flex items-center justify-center text-xs shadow-xs'
                             : 'text-[#1F1B18]'
                         }`}

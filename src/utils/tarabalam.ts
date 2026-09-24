@@ -412,10 +412,11 @@ export function calculateWeekTimeline(
   natalRashi: number,
   location: LocationPreset
 ): DayTimelineData[] {
+  const safeDate = (!selectedDate || isNaN(selectedDate.getTime())) ? new Date() : selectedDate;
   // Start from Sunday of the selected week
-  const dayOfWeek = selectedDate.getDay(); // 0 = Sunday
-  const startSunday = new Date(selectedDate);
-  startSunday.setDate(selectedDate.getDate() - dayOfWeek);
+  const dayOfWeek = safeDate.getDay(); // 0 = Sunday
+  const startSunday = new Date(safeDate);
+  startSunday.setDate(safeDate.getDate() - dayOfWeek);
 
   const weekData: DayTimelineData[] = [];
   for (let i = 0; i < 7; i++) {
@@ -460,8 +461,10 @@ export function calculateMonthWeeksTimeline(
   natalRashi: number,
   location: LocationPreset
 ): MonthTimelineResult {
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
+  const safeMonth = isNaN(month) || month < 0 || month > 11 ? new Date().getMonth() : month;
+  const firstDay = new Date(safeYear, safeMonth, 1);
+  const lastDay = new Date(safeYear, safeMonth + 1, 0);
   const daysInMonth = lastDay.getDate();
 
   // 1. Calculate all days belonging to this month
@@ -469,7 +472,7 @@ export function calculateMonthWeeksTimeline(
   const monthDays: DayTimelineData[] = [];
 
   for (let d = 1; d <= daysInMonth; d++) {
-    const dayData = calculateDayTimeline(year, month + 1, d, natalNakshatra, natalRashi, location);
+    const dayData = calculateDayTimeline(safeYear, safeMonth + 1, d, natalNakshatra, natalRashi, location);
     monthDaysMap.set(d, dayData);
     monthDays.push(dayData);
   }
@@ -489,7 +492,7 @@ export function calculateMonthWeeksTimeline(
 
     for (let i = 0; i < 7; i++) {
       const dDate = new Date(curr);
-      const isCur = dDate.getMonth() === month && dDate.getFullYear() === year;
+      const isCur = dDate.getMonth() === safeMonth && dDate.getFullYear() === safeYear;
       let dayData: DayTimelineData;
       if (isCur && monthDaysMap.has(dDate.getDate())) {
         dayData = monthDaysMap.get(dDate.getDate())!;

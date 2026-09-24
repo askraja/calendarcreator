@@ -276,3 +276,17 @@ export const RASHIS: RashiDef[] = [
   { index: 10, sanskrit: 'Kumbha (Aquarius)', tamil: 'கும்பம்', lord: 'Shani (Saturn)' },
   { index: 11, sanskrit: 'Meena (Pisces)', tamil: 'மீனம்', lord: 'Guru (Jupiter)' }
 ];
+
+export const MIN_PANCHANGAM_YEAR = 1950;
+export const MAX_PANCHANGAM_YEAR = 2075;
+
+export function getYearOptions(selectedYear?: number): number[] {
+  const years: number[] = [];
+  const start = selectedYear && selectedYear < MIN_PANCHANGAM_YEAR ? selectedYear : MIN_PANCHANGAM_YEAR;
+  const end = selectedYear && selectedYear > MAX_PANCHANGAM_YEAR ? selectedYear : MAX_PANCHANGAM_YEAR;
+  for (let y = start; y <= end; y++) {
+    years.push(y);
+  }
+  return years;
+}
+

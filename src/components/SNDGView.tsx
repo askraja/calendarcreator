@@ -1,6 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Sparkles, Calendar, BookOpen, Star, Info, Heart, Building2, Search, Filter, Compass, UserCheck, ArrowRight } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
+import { calculateDailyPanchangam } from '../utils/astronomy';
+import { CoreElementsBanner } from './CoreElementsBanner';
 import {
   AZHVARS,
   KEY_ACHARYAS,
@@ -13,6 +15,7 @@ import {
 } from '../utils/sndgData';
 import { LOCATION_PRESETS } from '../utils/locations';
 import { useLanguage } from '../context/LanguageContext';
+import { getYearOptions } from '../utils/panchangamData';
 import {
   SNDG_SUBTABS_LOCALIZED,
   getBilingualUI,
@@ -32,13 +35,43 @@ import {
 interface SNDGViewProps {
   onSelectDate: (date: Date) => void;
   currentLocation?: LocationPreset;
+  selectedDate?: Date;
+  onChangeDate?: (date: Date) => void;
 }
 
-export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocation = LOCATION_PRESETS[0] }) => {
+export const SNDGView: React.FC<SNDGViewProps> = ({
+  onSelectDate,
+  currentLocation = LOCATION_PRESETS[0],
+  selectedDate = new Date(),
+  onChangeDate,
+}) => {
   const { language } = useLanguage();
-  const currentYear = new Date().getFullYear();
-  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const validSelectedDate = (!selectedDate || isNaN(selectedDate.getTime())) ? new Date() : selectedDate;
+  const initialYear = validSelectedDate.getFullYear();
+  const [selectedYear, setSelectedYear] = useState(initialYear);
   const [activeSubtab, setActiveSubtab] = useState<'thiruvonam' | 'azhvars' | 'acharyas' | 'pontiffs'>('pontiffs');
+
+  useEffect(() => {
+    setSelectedYear(validSelectedDate.getFullYear());
+  }, [validSelectedDate.getFullYear()]);
+
+  const handleYearChange = (newYear: number) => {
+    const safeYr = isNaN(newYear) || newYear < 1000 || newYear > 3000 ? new Date().getFullYear() : newYear;
+    setSelectedYear(safeYr);
+    const maxDays = new Date(safeYr, validSelectedDate.getMonth() + 1, 0).getDate();
+    const safeDay = Math.min(validSelectedDate.getDate(), maxDays);
+    onChangeDate?.(new Date(safeYr, validSelectedDate.getMonth(), safeDay));
+  };
+
+  const handleDaySelect = (d: Date) => {
+    onChangeDate?.(d);
+    onSelectDate(d);
+  };
+
+  // Pre-calculate full panchangam for the currently selected day to display in the banner
+  const selectedDayPanchangam = useMemo(() => {
+    return calculateDailyPanchangam(validSelectedDate, currentLocation);
+  }, [validSelectedDate, currentLocation]);
   
   // Pontiff sub-filters
   const [selectedMuttFilter, setSelectedMuttFilter] = useState<'all' | MuttInstitution>('all');
@@ -117,14 +150,20 @@ export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocatio
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <label className="text-xs font-semibold text-[#5C554E]">Year:</label>
-            <input
-              type="number"
+            <select
               value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="w-20 text-xs font-bold text-[#2C2723] border border-[#DDD5C9] rounded-md px-2 py-1 bg-[#FAF8F5] focus:outline-none focus:border-[#D97757]"
-            />
+              onChange={(e) => handleYearChange(Number(e.target.value))}
+              className="text-xs font-bold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2.5 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
+              title="Select Year"
+            >
+              {getYearOptions(selectedYear).map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -195,6 +234,13 @@ export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocatio
           </button>
         </div>
       </div>
+
+      {/* Selected Day Core Panchangam Elements Banner */}
+      <CoreElementsBanner
+        panchangam={selectedDayPanchangam}
+        selectedDate={validSelectedDate}
+        titleSuffix="SNDG & Acharyas"
+      />
 
       {/* Subtab 4: Mutt & Ashramam Pontiffs Subsection */}
       {activeSubtab === 'pontiffs' && (
@@ -440,7 +486,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocatio
                         {item.pontiff.muttNameEnglish}
                       </span>
                       <button
-                        onClick={() => onSelectDate(item.date)}
+                        onClick={() => handleDaySelect(item.date)}
                         className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer flex items-center gap-1 transition-colors"
                       >
                         <span>View Day</span>
@@ -512,7 +558,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocatio
                         </td>
                         <td className="py-3 px-4 text-right">
                           <button
-                            onClick={() => onSelectDate(dateObj)}
+                            onClick={() => handleDaySelect(dateObj)}
                             className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer"
                           >
                             View Day
@@ -635,7 +681,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocatio
                       {VIEW_UI_LABELS.amsham[language] || VIEW_UI_LABELS.amsham.en}: <strong className="text-[#2C2723]">{azhvar.deityAmsham}</strong>
                     </span>
                     <button
-                      onClick={() => onSelectDate(date)}
+                      onClick={() => handleDaySelect(date)}
                       className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer"
                     >
                       View Day
@@ -750,7 +796,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({ onSelectDate, currentLocatio
 
                     <div className="flex justify-end pt-1">
                       <button
-                        onClick={() => onSelectDate(date)}
+                        onClick={() => handleDaySelect(date)}
                         className="px-3 py-1 text-xs font-semibold text-white bg-[#D97757] hover:bg-[#C15F3D] rounded-md shadow-2xs cursor-pointer"
                       >
                         {VIEW_UI_LABELS.viewPanchangam[language] || VIEW_UI_LABELS.viewPanchangam.en} →

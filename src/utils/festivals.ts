@@ -11,13 +11,14 @@ export function calculateVaishnavaFestivals(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): VaishnavaFestival[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   // Pre-calculate all days of the year for quick filtering
   const yearDays: { date: Date; dateStr: string; p: ReturnType<typeof calculateDailyPanchangam> }[] = [];
   
   // Also calculate preceding 15 days of December (year-1) and succeeding 15 days of January (year+1)
   // to smoothly resolve boundary festivals like Pagal Pathu and Hanumath Jayanthi
-  const startDate = new Date(year, 0, 1);
-  const endDate = new Date(year, 11, 31);
+  const startDate = new Date(safeYear, 0, 1);
+  const endDate = new Date(safeYear, 11, 31);
   
   const cur = new Date(startDate);
   while (cur <= endDate) {

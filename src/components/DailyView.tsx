@@ -20,6 +20,8 @@ import { DailyPanchangamData, LocationPreset } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { speakSankalpam } from '../utils/sankalpamSpeech';
 import { useLanguage } from '../context/LanguageContext';
+import { SafeDatePicker } from './SafeDatePicker';
+import { CoreElementsBanner } from './CoreElementsBanner';
 import {
   getLocalizedSamvatsara,
   getLocalizedAyanam,
@@ -126,43 +128,11 @@ export const DailyView: React.FC<DailyViewProps> = ({
     <div className="max-w-6xl mx-auto space-y-3 sm:space-y-5 pb-12">
       {/* Date Navigation & Controls Bar */}
       <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <button
-            onClick={handlePrevDay}
-            className="p-1 sm:p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
-            title="Previous Day"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleToday}
-            className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors cursor-pointer"
-          >
-            Today
-          </button>
-          <button
-            onClick={handleNextDay}
-            className="p-1 sm:p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
-            title="Next Day"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-
-          <div className="ml-1 sm:ml-2 flex items-center gap-1.5 sm:gap-2">
-            <CalendarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#D97757]" />
-            <input
-              type="date"
-              value={panchangam.date}
-              onChange={(e) => {
-                if (e.target.value) {
-                  const [y, m, d] = e.target.value.split('-').map(Number);
-                  onChangeDate(new Date(y, m - 1, d));
-                }
-              }}
-              className="text-xs font-medium text-[#2C2723] border border-[#DDD5C9] rounded-md px-2 py-0.5 sm:px-2.5 sm:py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
-            />
-          </div>
-        </div>
+        <SafeDatePicker
+          selectedDate={selectedDate}
+          onChangeDate={onChangeDate}
+          showQuickJump={true}
+        />
 
         <div className="text-right">
           <h2 className="text-xs sm:text-sm font-semibold text-[#2C2723] tracking-tight">
@@ -174,171 +144,12 @@ export const DailyView: React.FC<DailyViewProps> = ({
         </div>
       </div>
 
-      {/* MANDATORY HEADER ROW: Samvatsaram, Ayanam, Rithu, Maasam, Paksham, Tithi, Nakshatram */}
-      <div className="bg-linear-to-r from-[#FAF3ED] via-[#FDFBF7] to-[#FAF3ED] rounded-xl p-4 shadow-xs border border-[#E9DFD3]">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C15F3D] mb-2 flex items-center justify-between">
-          <span className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            Core Panchangam Elements ({language === 'ta' ? 'பஞ்சாங்க அங்கம்' : (language === 'sa' ? 'पञ्चाङ्गाङ्गम्' : (language === 'te' ? 'పంచాంగ అంగములు' : (language === 'kn' ? 'ಪಂಚಾಂಗ ಅಂಗಗಳು' : (language === 'ml' ? 'പഞ്ചാംഗ അംഗങ്ങൾ' : (language === 'mr' ? 'पंचांग अंगे' : (language === 'bn' ? 'পঞ্চাঙ্গ অঙ্গ' : 'Core Elements'))))))})
-          </span>
-          <span className="text-[10px] text-[#8C827A] font-normal lowercase tracking-normal">
-            Sauramana Solar Tradition
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
-          {/* Samvatsaram */}
-          <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
-            <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
-              Samvatsaram
-            </span>
-            <div className="my-1">
-              <span className="block text-sm font-bold text-[#1F1B18]">
-                {panchangam.samvatsara.nameSanskrit}
-              </span>
-              <span className="block text-xs font-serif font-semibold text-[#A83D1B]">
-                {getLocalizedSamvatsara(panchangam.samvatsara.index, language)}
-              </span>
-            </div>
-            <span className="text-[9px] text-[#5C5248] font-medium">60-Yr Jupiter Cycle</span>
-          </div>
-
-          {/* Ayanam */}
-          <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
-            <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
-              Ayanam
-            </span>
-            <div className="my-1">
-              <span className="block text-sm font-bold text-[#1F1B18]">
-                {panchangam.ayanam.nameSanskrit}
-              </span>
-              <span className="block text-xs font-serif font-semibold text-[#A83D1B]">
-                {getLocalizedAyanam(panchangam.ayanam.nameSanskrit as any, language)}
-              </span>
-            </div>
-            <span className="text-[9px] text-[#5C5248] font-medium">
-              {panchangam.ayanam.nameSanskrit === 'Uttarayana' ? 'Northward Solar Transit' : 'Southward Solar Transit'}
-            </span>
-          </div>
-
-          {/* Rithu */}
-          <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
-            <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
-              Rithu (Season)
-            </span>
-            <div className="my-1">
-              <span className="block text-sm font-bold text-[#1F1B18]">
-                {panchangam.rithu.nameSanskrit}
-              </span>
-              <span className="block text-xs font-serif font-semibold text-[#A83D1B]">
-                {getLocalizedRithu(panchangam.rithu.nameSanskrit, language)}
-              </span>
-            </div>
-            <span className="text-[9px] text-[#5C5248] font-medium">Solar Rithu</span>
-          </div>
-
-          {/* Maasam (STRICTLY Sauramana Solar Month) */}
-          <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border-2 border-[#B84E29]/60 flex flex-col justify-between shadow-2xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase text-[#A83D1B] tracking-wider">
-                Maasam ({language === 'ta' ? 'மாதம்' : (language === 'sa' ? 'मासः' : (language === 'te' ? 'మాసము' : (language === 'kn' ? 'ಮಾಸ' : (language === 'ml' ? 'മാസം' : (language === 'mr' ? 'महिना' : (language === 'bn' ? 'মাস' : 'Month'))))))})
-              </span>
-              <span className="text-[9px] px-1.5 py-0.2 bg-[#A83D1B]/15 text-[#8B3216] rounded font-bold">
-                Solar
-              </span>
-            </div>
-            <div className="my-1">
-              <span className="block text-sm font-bold text-[#1F1B18]">
-                {panchangam.solarMonth.nameSanskrit} ({panchangam.solarMonth.dayOfMonth})
-              </span>
-              <span className="block text-xs font-serif text-[#A83D1B] font-bold">
-                {getLocalizedSolarMonth(panchangam.solarMonth.index, language).name} ({panchangam.solarMonth.dayOfMonth})
-              </span>
-            </div>
-            <span className="text-[9px] text-[#5C5248] font-medium">Sun in {panchangam.solarMonth.solarSignName}</span>
-          </div>
-
-          {/* Paksham */}
-          <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
-            <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
-              Paksham
-            </span>
-            <div className="my-1">
-              <span className="block text-sm font-bold text-[#1F1B18]">
-                {panchangam.tithi.paksha} Paksha
-              </span>
-              <span className="block text-xs font-serif font-semibold text-[#A83D1B]">
-                {language === 'ta'
-                  ? panchangam.tithi.pakshaTamil
-                  : panchangam.tithi.paksha === 'Shukla'
-                  ? language === 'sa'
-                    ? 'शुक्लपक्षः'
-                    : language === 'te'
-                    ? 'శుక్లపక్షము'
-                    : language === 'kn'
-                    ? 'ಶುಕ್ಲಪಕ್ಷ'
-                    : language === 'ml'
-                    ? 'ശുക്ലപക്ഷം'
-                    : language === 'mr'
-                    ? 'शुक्लपक्ष'
-                    : language === 'bn'
-                    ? 'শুক্লপক্ষ'
-                    : 'Waxing Moon'
-                  : language === 'sa'
-                  ? 'कृष्णपक्षः'
-                  : language === 'te'
-                  ? 'కృష్ణపక్షము'
-                  : language === 'kn'
-                    ? 'ಕೃಷ್ಣಪಕ್ಷ'
-                    : language === 'ml'
-                    ? 'കൃഷ്ണപക്ഷം'
-                    : language === 'mr'
-                    ? 'कृष्णपक्ष'
-                    : language === 'bn'
-                    ? 'কৃষ্ণপক্ষ'
-                    : 'Waning Moon'}
-              </span>
-            </div>
-            <span className="text-[9px] text-[#5C5248] font-medium">
-              {panchangam.tithi.paksha === 'Shukla' ? 'Waxing Moon' : 'Waning Moon'}
-            </span>
-          </div>
-
-          {/* Tithi */}
-          <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
-            <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
-              Tithi ({language === 'ta' ? 'திதி' : (language === 'sa' ? 'तिथिः' : (language === 'te' ? 'తిథి' : (language === 'kn' ? 'ತಿಥಿ' : (language === 'ml' ? 'തിഥി' : (language === 'mr' ? 'तिथी' : (language === 'bn' ? 'তিথি' : 'Tithi'))))))})
-            </span>
-            <div className="my-1">
-              <span className="block text-sm font-bold text-[#1F1B18]">
-                {panchangam.tithi.nameSanskrit}
-              </span>
-              <span className="block text-xs font-serif font-semibold text-[#A83D1B]">
-                {getLocalizedTithiName(panchangam.tithi.index, language)}
-              </span>
-            </div>
-            <span className="text-[9px] text-[#5C5248] font-medium">until {panchangam.tithi.endTime}</span>
-          </div>
-
-          {/* Nakshatram */}
-          <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
-            <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
-              Nakshatram ({language === 'ta' ? 'நட்சத்திரம்' : (language === 'sa' ? 'नक्षत्रम्' : (language === 'te' ? 'నక్షత్రము' : (language === 'kn' ? 'ನಕ್ಷತ್ರ' : (language === 'ml' ? 'നക്ഷത്രം' : (language === 'mr' ? 'नक्षत्र' : (language === 'bn' ? 'নক্ষত্র' : 'Star'))))))})
-            </span>
-            <div className="my-1">
-              <span className="block text-sm font-bold text-[#1F1B18]">
-                {panchangam.nakshatra.nameSanskrit}
-              </span>
-              <span className="block text-xs font-serif font-semibold text-[#A83D1B]">
-                {getLocalizedNakshatra(panchangam.nakshatra.index, language)}
-              </span>
-            </div>
-            <span className="text-[9px] text-[#5C5248] font-medium">
-              {panchangam.nakshatra.pada ? `Pada ${panchangam.nakshatra.pada} • ` : ''}until {panchangam.nakshatra.endTime}
-            </span>
-          </div>
-        </div>
-      </div>
+      {/* MANDATORY CORE PANCHANGAM ELEMENTS BANNER */}
+      <CoreElementsBanner
+        panchangam={panchangam}
+        selectedDate={selectedDate}
+        titleSuffix="Sauramana Solar Tradition"
+      />
 
       {/* SANKALPAM PLAYER & RECITATION BANNER */}
       <div className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9] relative overflow-hidden">

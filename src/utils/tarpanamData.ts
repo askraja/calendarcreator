@@ -83,6 +83,10 @@ export function findShraddhamDay(
   targetTithiIndex: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): ShraddhamResult {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
+  const safeSolarMonth = isNaN(solarMonthIndex) || solarMonthIndex < 0 || solarMonthIndex > 11 ? 0 : solarMonthIndex;
+  const safeTithi = isNaN(targetTithiIndex) || targetTithiIndex < 1 || targetTithiIndex > 30 ? 1 : targetTithiIndex;
+
   const candidates: {
     date: Date;
     dateStr: string;
@@ -94,8 +98,8 @@ export function findShraddhamDay(
     kutapaKalam: string;
   }[] = [];
 
-  const start = new Date(year, 0, 1);
-  const end = new Date(year, 11, 31);
+  const start = new Date(safeYear, 0, 1);
+  const end = new Date(safeYear, 11, 31);
 
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const p = calculateDailyPanchangam(d, location);
@@ -223,9 +227,10 @@ export function getAmavasyaListForYear(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): AmavasyaRecord[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const amavasyas: AmavasyaRecord[] = [];
-  const start = new Date(year, 0, 1);
-  const end = new Date(year, 11, 31);
+  const start = new Date(safeYear, 0, 1);
+  const end = new Date(safeYear, 11, 31);
 
   // Keep track of visited solar months or avoid duplicate consecutive days for same amavasya
   let lastAddedDate: Date | null = null;
@@ -298,9 +303,10 @@ export function getMaasaPirappuList(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): MaasaPirappuRecord[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const records: MaasaPirappuRecord[] = [];
-  const start = new Date(year, 0, 1);
-  const end = new Date(year, 11, 31);
+  const start = new Date(safeYear, 0, 1);
+  const end = new Date(safeYear, 11, 31);
 
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const p = calculateDailyPanchangam(d, location);
@@ -360,12 +366,13 @@ export function getMahalayaPakshaDays(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): MahalayaDayRecord[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const records: MahalayaDayRecord[] = [];
 
   // Mahalaya Paksha is the Krishna Paksha culminating in the Purattasi (or Kanya) Amavasya
   // Search September and October
-  const start = new Date(year, 8, 15);
-  const end = new Date(year, 9, 31);
+  const start = new Date(safeYear, 8, 15);
+  const end = new Date(safeYear, 9, 31);
 
   // Find the Mahalaya Amavasya date first
   let amavasyaDate: Date | null = null;
@@ -458,6 +465,7 @@ export function getMahalayaPakshaDays(
 }
 
 export function getEclipseList(year: number): EclipseRecord[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   // Comprehensive Astronomical Catalog of Solar & Lunar Eclipses
   const ECLIPSE_CATALOG: Record<number, EclipseRecord[]> = {
     2024: [
@@ -646,8 +654,8 @@ export function getEclipseList(year: number): EclipseRecord[] {
     ]
   };
 
-  if (ECLIPSE_CATALOG[year]) {
-    return ECLIPSE_CATALOG[year];
+  if (ECLIPSE_CATALOG[safeYear]) {
+    return ECLIPSE_CATALOG[safeYear];
   }
 
   // Generative Astronomical approximation for any year (minimum 2 solar + 2 lunar eclipses)
@@ -662,11 +670,11 @@ export function getEclipseList(year: number): EclipseRecord[] {
   return baseEclipseDates.map((b, idx) => {
     const mm = b.month.toString().padStart(2, '0');
     const dd = b.day.toString().padStart(2, '0');
-    const dateStr = `${year}-${mm}-${dd}`;
+    const dateStr = `${safeYear}-${mm}-${dd}`;
     const isSolar = b.type.includes('Solar');
 
     return {
-      id: `eclipse_${year}_${idx + 1}`,
+      id: `eclipse_${safeYear}_${idx + 1}`,
       type: b.type,
       date: dateStr,
       visibleRegions: isSolar ? 'North/South America, Europe, Antarctica' : 'Asia, Australia, Europe, Africa, Americas',

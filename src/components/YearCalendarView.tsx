@@ -1,8 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, RotateCcw } from 'lucide-react';
 import { LocationPreset, DailyPanchangamData } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { useLanguage } from '../context/LanguageContext';
+import { CoreElementsBanner } from './CoreElementsBanner';
+import { getYearOptions } from '../utils/panchangamData';
 import {
   getLocalizedVara,
   getLocalizedSolarMonth,
@@ -15,16 +17,37 @@ import {
 
 interface YearCalendarViewProps {
   currentLocation: LocationPreset;
+  selectedDate: Date;
+  onChangeDate: (date: Date) => void;
   onSelectDay: (date: Date) => void;
 }
 
 export const YearCalendarView: React.FC<YearCalendarViewProps> = ({
   currentLocation,
+  selectedDate,
+  onChangeDate,
   onSelectDay,
 }) => {
   const { language } = useLanguage();
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const today = new Date();
+
+  const validSelectedDate = (!selectedDate || isNaN(selectedDate.getTime()))
+    ? today
+    : selectedDate;
+
+  const selectedYear = validSelectedDate.getFullYear();
+
+  const handleYearChange = (newYear: number) => {
+    const safeYr = isNaN(newYear) || newYear < 1000 || newYear > 3000 ? new Date().getFullYear() : newYear;
+    const maxDays = new Date(safeYr, validSelectedDate.getMonth() + 1, 0).getDate();
+    const safeDay = Math.min(validSelectedDate.getDate(), maxDays);
+    onChangeDate?.(new Date(safeYr, validSelectedDate.getMonth(), safeDay));
+  };
+
+  // Pre-calculate full panchangam for the currently selected day to display in the banner
+  const selectedDayPanchangam = useMemo(() => {
+    return calculateDailyPanchangam(validSelectedDate, currentLocation);
+  }, [validSelectedDate, currentLocation]);
 
   // Top header calculation: spanning Samvatsaras across the entire year (Ugadi/Chithirai transition)
   const yearHeaderData = useMemo(() => {
@@ -90,38 +113,69 @@ export const YearCalendarView: React.FC<YearCalendarViewProps> = ({
     });
   }, [selectedYear, currentLocation, language]);
 
+  const yearOptions = getYearOptions(selectedYear);
+
   return (
-    <div className="max-w-7xl mx-auto space-y-5 pb-16">
+    <div className="max-w-7xl mx-auto space-y-4 pb-16">
       {/* Year Navigation & Controls */}
       <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
-            onClick={() => setSelectedYear((y) => y - 1)}
-            className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] cursor-pointer"
+            onClick={() => handleYearChange(selectedYear - 1)}
+            className="p-1.5 rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] cursor-pointer"
+            title="Previous Year"
+            type="button"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-base font-bold text-[#2C2723] px-2">
-            Gregorian Year {selectedYear}
-          </span>
+
           <button
-            onClick={() => setSelectedYear((y) => y + 1)}
-            className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] cursor-pointer"
+            onClick={() => onChangeDate(new Date())}
+            className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#F7F3EE] text-[#2C2723] cursor-pointer flex items-center gap-1"
+            type="button"
+            title="Current Year / Today"
+          >
+            <RotateCcw className="w-3 h-3 text-[#D97757]" />
+            <span>Today</span>
+          </button>
+
+          <button
+            onClick={() => handleYearChange(selectedYear + 1)}
+            className="p-1.5 rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] cursor-pointer"
+            title="Next Year"
+            type="button"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => setSelectedYear(today.getFullYear())}
-            className="ml-2 px-2.5 py-1 text-xs font-semibold rounded border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#2C2723] cursor-pointer"
-          >
-            {language === 'ta' ? 'நடப்பு வருடம்' : (language === 'te' ? 'ప్రస్తుత సంవత్సరం' : (language === 'kn' ? 'ಪ್ರಸ್ತುತ ವರ್ಷ' : (language === 'sa' ? 'वर्तमानवर्षम्' : (language === 'ml' ? 'ഈ വർഷം' : (language === 'mr' ? 'चालू वर्ष' : (language === 'bn' ? 'বর্তমান বছর' : 'Current Year'))))))}
-          </button>
+
+          <div className="flex items-center gap-1.5 ml-2">
+            <span className="text-xs font-bold text-[#5C554E]">Year:</span>
+            <select
+              value={selectedYear}
+              onChange={(e) => handleYearChange(Number(e.target.value))}
+              className="text-xs font-bold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2.5 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
+              title="Select Year"
+            >
+              {yearOptions.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="text-right text-xs text-[#8C827A]">
           Ephemeris: <span className="font-semibold text-[#2C2723]">{currentLocation.name}</span>
         </div>
       </div>
+
+      {/* Selected Date Core Panchangam Elements Banner */}
+      <CoreElementsBanner
+        panchangam={selectedDayPanchangam}
+        selectedDate={validSelectedDate}
+        titleSuffix="Selected Day Panchangam"
+      />
 
       {/* Top Header for Year Calendar:
           1. Shows straddled Samvatsara (separated by ' / ' across the Ugadi/Chithirai transition)
@@ -197,13 +251,24 @@ export const YearCalendarView: React.FC<YearCalendarViewProps> = ({
                   today.getFullYear() === selectedYear &&
                   today.getMonth() === m.monthIdx &&
                   today.getDate() === dayNum;
+                const isSelected =
+                  validSelectedDate.getFullYear() === selectedYear &&
+                  validSelectedDate.getMonth() === m.monthIdx &&
+                  validSelectedDate.getDate() === dayNum;
 
                 return (
                   <div
                     key={pDay.date}
-                    onClick={() => onSelectDay(dateObj)}
+                    onClick={() => {
+                      onChangeDate(dateObj);
+                      onSelectDay(dateObj);
+                    }}
                     className={`min-h-[135px] p-2 border-r border-[#EFE9E0] last:border-r-0 hover:bg-[#FDFBF7] transition-all cursor-pointer flex flex-col justify-between ${
-                      isToday ? 'bg-[#FFF9F5] ring-2 ring-[#D97757] ring-inset' : ''
+                      isSelected
+                        ? 'bg-[#FAF3ED] ring-2 ring-[#D97757] ring-inset shadow-xs'
+                        : isToday
+                        ? 'bg-[#FFF9F5] ring-2 ring-[#D97757]/60 ring-inset'
+                        : ''
                     }`}
                   >
                     <div>
@@ -212,8 +277,10 @@ export const YearCalendarView: React.FC<YearCalendarViewProps> = ({
                         <div className="flex items-center gap-1">
                           <span
                             className={`text-xs font-bold ${
-                              isToday
+                              isSelected
                                 ? 'w-5 h-5 rounded-full bg-[#D97757] text-white flex items-center justify-center text-[10px]'
+                                : isToday
+                                ? 'w-5 h-5 rounded-full bg-[#B84E29] text-white flex items-center justify-center text-[10px]'
                                 : 'text-[#2C2723]'
                             }`}
                           >

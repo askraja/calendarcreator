@@ -392,20 +392,25 @@ export function findNakshatraEndTime(
 // Determine Samvatsara index for a given date
 // Anchored to 2026-2027 CE = Parabhava / Pirabhava (Index 39, starting Chithirai 1 / Mesha Sankranti ~April 14, 2026).
 // Vishvavasu (Index 38) ended on April 13, 2026.
-export function getSamvatsaraForDate(year: number, month: number, day: number, sunSiderealLon: number): {
+export function getSamvatsaraForDate(year: number, month: number, day: number, sunSiderealLon?: number): {
   index: number;
   nameSanskrit: string;
   nameTamil: string;
 } {
+  // Safe validation against NaN, undefined, or invalid inputs
+  let y = isNaN(year) || year <= 0 ? 2026 : year;
+  let m = isNaN(month) ? 1 : month;
+  let d = isNaN(day) ? 1 : day;
+
   // Base year 2026: on or after Chithirai 1 (approx April 14), cycleYear = 39 (Parabhava / Pirabhava)
   // Before Chithirai 1 (Jan 1 to April 13), it belongs to previous samvatsara (Vishvavasu, index 38)
-  let cycleYear = year - 2026 + 39;
+  let cycleYear = y - 2026 + 39;
   // If date is before Chithirai 1 (Mesha Sankranti / approx April 14), it belongs to previous samvatsara cycle year
-  if (month < 4 || (month === 4 && day < 14)) {
+  if (m < 4 || (m === 4 && d < 14)) {
     cycleYear -= 1;
   }
   const samvatsaraIdx = ((cycleYear % 60) + 60) % 60;
-  const def = SAMVATSARAS[samvatsaraIdx];
+  const def = SAMVATSARAS[samvatsaraIdx] || SAMVATSARAS[0];
   return {
     index: samvatsaraIdx,
     nameSanskrit: def.sanskrit,
@@ -415,9 +420,10 @@ export function getSamvatsaraForDate(year: number, month: number, day: number, s
 
 // Determine Solar Month (Sauramana Maasam) - STRICTLY from Sun's sidereal longitude
 export function getSolarMonth(sunSiderealLon: number, year: number, month: number, day: number): SolarMonthInfo {
-  const rashiIndex = Math.floor(sunSiderealLon / 30.0) % 12;
-  const def = SOLAR_MONTHS[rashiIndex];
-  const degInSign = sunSiderealLon % 30.0;
+  const safeLon = isNaN(sunSiderealLon) ? 0 : sunSiderealLon;
+  const rashiIndex = ((Math.floor(safeLon / 30.0) % 12) + 12) % 12;
+  const def = SOLAR_MONTHS[rashiIndex] || SOLAR_MONTHS[0];
+  const degInSign = ((safeLon % 30.0) + 30.0) % 30.0;
   const dayOfMonth = Math.floor(degInSign) + 1;
 
   return {
@@ -435,10 +441,21 @@ export function calculateDailyPanchangam(
   date: Date,
   location: LocationPreset
 ): DailyPanchangamData {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1; // 1-12
-  const day = date.getDate();
-  const dayOfWeek = date.getDay(); // 0 = Sunday
+  // Defensive validation: if date is invalid, NaN, or out of range, fallback safely to valid current date
+  let safeDate = (!date || isNaN(date.getTime()))
+    ? new Date()
+    : date;
+
+  if (safeDate.getFullYear() < 100) {
+    safeDate = new Date(2000 + safeDate.getFullYear(), safeDate.getMonth(), safeDate.getDate());
+  } else if (safeDate.getFullYear() < 1000 || safeDate.getFullYear() > 3000) {
+    safeDate = new Date();
+  }
+
+  const year = safeDate.getFullYear();
+  const month = safeDate.getMonth() + 1; // 1-12
+  const day = safeDate.getDate();
+  const dayOfWeek = safeDate.getDay(); // 0 = Sunday
 
   const dateStr = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
   const tzOffsetMinutes = getTimezoneOffsetMinutes(dateStr, location.timezone);
@@ -481,10 +498,12 @@ export function calculateDailyPanchangam(
 
   // Tithi
   const diffDeg = normalizeDeg(moonLon - sunLon);
-  const tithiIndex = Math.floor(diffDeg / 12.0) + 1; // 1 to 30
-  const tithiDef = TITHIS[tithiIndex - 1];
+  const rawTithiIndex = isNaN(diffDeg) ? 1 : Math.floor(diffDeg / 12.0) + 1;
+  const tithiIndex = Math.min(30, Math.max(1, rawTithiIndex)); // 1 to 30
+  const tithiDef = TITHIS[tithiIndex - 1] || TITHIS[0];
   const tithiEnd = findTithiEndTime(year, month, day, tithiIndex, tzOffsetMinutes);
-  const nextTithiDef = TITHIS[tithiEnd.nextIndex - 1];
+  const nextTithiIdx = Math.min(30, Math.max(1, tithiEnd?.nextIndex || (tithiIndex % 30) + 1));
+  const nextTithiDef = TITHIS[nextTithiIdx - 1] || TITHIS[0];
 
   const tithi: TithiInfo = {
     index: tithiIndex,
@@ -492,26 +511,29 @@ export function calculateDailyPanchangam(
     nameTamil: tithiDef.tamil,
     paksha: tithiDef.paksha,
     pakshaTamil: tithiDef.paksha === 'Shukla' ? 'சுக்கில பக்ஷம்' : 'கிருஷ்ண பக்ஷம்',
-    endTime: tithiEnd.endTimeStr,
-    isWholeDay: tithiEnd.endTimeStr === 'Next day',
+    endTime: tithiEnd?.endTimeStr || 'Full day',
+    isWholeDay: tithiEnd?.endTimeStr === 'Next day',
     nextTithiNameSanskrit: nextTithiDef.sanskrit,
     nextTithiNameTamil: nextTithiDef.tamil
   };
 
   // Nakshatra
-  const nakshatraIndex = Math.floor(moonLon / (360.0 / 27.0)) + 1; // 1 to 27
-  const nakshatraDef = NAKSHATRAS[nakshatraIndex - 1];
-  const pada = Math.floor((moonLon % (360.0 / 27.0)) / (360.0 / 108.0)) + 1;
+  const rawNakshatraIndex = isNaN(moonLon) ? 1 : Math.floor(moonLon / (360.0 / 27.0)) + 1;
+  const nakshatraIndex = Math.min(27, Math.max(1, rawNakshatraIndex)); // 1 to 27
+  const nakshatraDef = NAKSHATRAS[nakshatraIndex - 1] || NAKSHATRAS[0];
+  const rawPada = isNaN(moonLon) ? 1 : Math.floor((moonLon % (360.0 / 27.0)) / (360.0 / 108.0)) + 1;
+  const pada = Math.min(4, Math.max(1, rawPada));
   const nakshatraEnd = findNakshatraEndTime(year, month, day, nakshatraIndex, tzOffsetMinutes);
-  const nextNakshatraDef = NAKSHATRAS[nakshatraEnd.nextIndex - 1];
+  const nextNakshatraIdx = Math.min(27, Math.max(1, nakshatraEnd?.nextIndex || (nakshatraIndex % 27) + 1));
+  const nextNakshatraDef = NAKSHATRAS[nextNakshatraIdx - 1] || NAKSHATRAS[0];
 
   const nakshatra: NakshatraInfo = {
     index: nakshatraIndex,
     nameSanskrit: nakshatraDef.sanskrit,
     nameTamil: nakshatraDef.tamil,
     pada,
-    endTime: nakshatraEnd.endTimeStr,
-    isWholeDay: nakshatraEnd.endTimeStr === 'Next day',
+    endTime: nakshatraEnd?.endTimeStr || 'Full day',
+    isWholeDay: nakshatraEnd?.endTimeStr === 'Next day',
     nextNakshatraNameSanskrit: nextNakshatraDef.sanskrit,
     nextNakshatraNameTamil: nextNakshatraDef.tamil,
     rulingDeity: nakshatraDef.deity
@@ -519,8 +541,9 @@ export function calculateDailyPanchangam(
 
   // Yoga
   const yogaSum = normalizeDeg(sunLon + moonLon);
-  const yogaIndex = Math.floor(yogaSum / (360.0 / 27.0)) + 1;
-  const yogaDef = YOGAS[(yogaIndex - 1) % 27];
+  const rawYogaIndex = isNaN(yogaSum) ? 1 : Math.floor(yogaSum / (360.0 / 27.0)) + 1;
+  const yogaIndex = Math.min(27, Math.max(1, rawYogaIndex));
+  const yogaDef = YOGAS[(yogaIndex - 1) % 27] || YOGAS[0];
   const yoga: YogaInfo = {
     index: yogaIndex,
     nameSanskrit: yogaDef.sanskrit,

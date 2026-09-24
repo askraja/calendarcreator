@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Sparkles,
   Calendar,
@@ -15,6 +15,8 @@ import {
   Search,
   Filter
 } from 'lucide-react';
+import { calculateDailyPanchangam } from '../utils/astronomy';
+import { CoreElementsBanner } from './CoreElementsBanner';
 import {
   getAmavasyaListForYear,
   getMaasaPirappuList,
@@ -27,7 +29,7 @@ import {
   EclipseRecord,
   ShraddhamResult
 } from '../utils/tarpanamData';
-import { SOLAR_MONTHS, TITHIS } from '../utils/panchangamData';
+import { SOLAR_MONTHS, TITHIS, getYearOptions } from '../utils/panchangamData';
 import { LocationPreset } from '../types/panchangam';
 import { LOCATION_PRESETS } from '../utils/locations';
 import { useLanguage } from '../context/LanguageContext';
@@ -48,6 +50,8 @@ import {
 interface TarpanamViewProps {
   onSelectDate: (date: Date) => void;
   currentLocation?: LocationPreset;
+  selectedDate?: Date;
+  onChangeDate?: (date: Date) => void;
 }
 
 export interface AggregatedTarpanamItem {
@@ -65,13 +69,41 @@ export interface AggregatedTarpanamItem {
   tag: string;
 }
 
-export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, currentLocation = LOCATION_PRESETS[0] }) => {
+export const TarpanamView: React.FC<TarpanamViewProps> = ({
+  onSelectDate,
+  currentLocation = LOCATION_PRESETS[0],
+  selectedDate = new Date(),
+  onChangeDate,
+}) => {
   const { language } = useLanguage();
-  const currentYear = new Date().getFullYear();
-  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const validSelectedDate = (!selectedDate || isNaN(selectedDate.getTime())) ? new Date() : selectedDate;
+  const initialYear = validSelectedDate.getFullYear();
+  const [selectedYear, setSelectedYear] = useState(initialYear);
   const [activeSubtab, setActiveSubtab] = useState<
     'all_tarpanam' | 'amavasya' | 'maasa_pirappu' | 'mahalaya' | 'eclipse' | 'shraddham'
   >('all_tarpanam');
+
+  useEffect(() => {
+    setSelectedYear(validSelectedDate.getFullYear());
+  }, [validSelectedDate.getFullYear()]);
+
+  const handleYearChange = (newYear: number) => {
+    const safeYr = isNaN(newYear) || newYear < 1000 || newYear > 3000 ? new Date().getFullYear() : newYear;
+    setSelectedYear(safeYr);
+    const maxDays = new Date(safeYr, validSelectedDate.getMonth() + 1, 0).getDate();
+    const safeDay = Math.min(validSelectedDate.getDate(), maxDays);
+    onChangeDate?.(new Date(safeYr, validSelectedDate.getMonth(), safeDay));
+  };
+
+  const handleDaySelect = (d: Date) => {
+    onChangeDate?.(d);
+    onSelectDate(d);
+  };
+
+  // Pre-calculate full panchangam for the currently selected day to display in the banner
+  const selectedDayPanchangam = useMemo(() => {
+    return calculateDailyPanchangam(validSelectedDate, currentLocation);
+  }, [validSelectedDate, currentLocation]);
 
   // Filter state for "All Tarpanam Dates" subtab
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'amavasya' | 'maasa_pirappu' | 'mahalaya' | 'eclipse'>('all');
@@ -252,14 +284,20 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <label className="text-xs font-semibold text-[#5C554E]">Year:</label>
-            <input
-              type="number"
+            <select
               value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="w-20 text-xs font-bold text-[#2C2723] border border-[#DDD5C9] rounded-md px-2 py-1"
-            />
+              onChange={(e) => handleYearChange(Number(e.target.value))}
+              className="text-xs font-bold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2.5 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
+              title="Select Year"
+            >
+              {getYearOptions(selectedYear).map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -287,6 +325,13 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
           })}
         </div>
       </div>
+
+      {/* Selected Day Core Panchangam Elements Banner */}
+      <CoreElementsBanner
+        panchangam={selectedDayPanchangam}
+        selectedDate={validSelectedDate}
+        titleSuffix="Pitru Karyam & Tarpanam"
+      />
 
       {/* SUBTAB 1: ALL TARPANAM DATES (CHRONOLOGICAL AGGREGATION) */}
       {activeSubtab === 'all_tarpanam' && (
@@ -393,7 +438,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({ onSelectDate, curren
               </div>
             ) : (
               filteredAllTarpanamList.map((item, idx) => {
-                const dateObj = item.dateObj;
+                const dateObj = (!item.dateObj || isNaN(item.dateObj.getTime())) ? new Date() : item.dateObj;
                 const monthShort = dateObj.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
                 const dayNum = dateObj.getDate();
                 const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' });

@@ -452,15 +452,16 @@ export function getMonthlyThiruvonamDays(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): ThiruvonamDayRecord[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const records: ThiruvonamDayRecord[] = [];
-  const startDay = new Date(year, 0, 1, 12, 0, 0);
+  const startDay = new Date(safeYear, 0, 1, 12, 0, 0);
 
   let prevRecordedTime = 0;
 
   for (let d = 0; d < 366; d++) {
     const dt = new Date(startDay);
     dt.setDate(startDay.getDate() + d);
-    if (dt.getFullYear() !== year) break;
+    if (dt.getFullYear() !== safeYear) break;
 
     const p = calculateDailyPanchangam(dt, location);
 
@@ -1077,13 +1078,14 @@ export function calculatePontiffAnniversaries(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): PontiffAnniversaryResult[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   // Precompute calendar days for the entire year
   const daysInYear: { date: Date; p: ReturnType<typeof calculateDailyPanchangam> }[] = [];
-  const startDay = new Date(year, 0, 1, 12, 0, 0);
+  const startDay = new Date(safeYear, 0, 1, 12, 0, 0);
   for (let d = 0; d < 366; d++) {
     const dt = new Date(startDay);
     dt.setDate(startDay.getDate() + d);
-    if (dt.getFullYear() !== year) break;
+    if (dt.getFullYear() !== safeYear) break;
     const p = calculateDailyPanchangam(dt, location);
     daysInYear.push({ date: dt, p });
   }
@@ -1145,12 +1147,13 @@ export function calculateAzhvarAnniversaries(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): AzhvarAnniversaryResult[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const daysInYear: { date: Date; p: ReturnType<typeof calculateDailyPanchangam> }[] = [];
-  const startDay = new Date(year, 0, 1, 12, 0, 0);
+  const startDay = new Date(safeYear, 0, 1, 12, 0, 0);
   for (let d = 0; d < 366; d++) {
     const dt = new Date(startDay);
     dt.setDate(startDay.getDate() + d);
-    if (dt.getFullYear() !== year) break;
+    if (dt.getFullYear() !== safeYear) break;
     const p = calculateDailyPanchangam(dt, location);
     daysInYear.push({ date: dt, p });
   }
@@ -1209,12 +1212,13 @@ export function calculateAcharyaAnniversaries(
   year: number,
   location: LocationPreset = LOCATION_PRESETS[0]
 ): AcharyaAnniversaryResult[] {
+  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const daysInYear: { date: Date; p: ReturnType<typeof calculateDailyPanchangam> }[] = [];
-  const startDay = new Date(year, 0, 1, 12, 0, 0);
+  const startDay = new Date(safeYear, 0, 1, 12, 0, 0);
   for (let d = 0; d < 366; d++) {
     const dt = new Date(startDay);
     dt.setDate(startDay.getDate() + d);
-    if (dt.getFullYear() !== year) break;
+    if (dt.getFullYear() !== safeYear) break;
     const p = calculateDailyPanchangam(dt, location);
     daysInYear.push({ date: dt, p });
   }

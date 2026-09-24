@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -22,6 +22,8 @@ import {
   calculateMonthWeeksTimeline,
   MonthWeekTimeline
 } from '../utils/tarabalam';
+import { calculateDailyPanchangam } from '../utils/astronomy';
+import { CoreElementsBanner } from './CoreElementsBanner';
 import { useLanguage } from '../context/LanguageContext';
 import {
   getLocalizedNakshatra,
@@ -38,6 +40,8 @@ import {
 interface TarabalamViewProps {
   currentLocation: LocationPreset;
   onSelectDay: (date: Date) => void;
+  selectedDate?: Date;
+  onChangeDate?: (date: Date) => void;
 }
 
 type TimelineLayer = 'combined' | 'tarabalam' | 'chandrabalam' | 'dual';
@@ -46,16 +50,32 @@ type ViewMode = 'all-weeks' | 'calendar' | 'single-week';
 export const TarabalamView: React.FC<TarabalamViewProps> = ({
   currentLocation,
   onSelectDay,
+  selectedDate: propSelectedDate,
+  onChangeDate,
 }) => {
   const { language } = useLanguage();
   const today = new Date();
-  const [selectedDate, setSelectedDate] = useState<Date>(today);
+  const validSelectedDate = (!propSelectedDate || isNaN(propSelectedDate.getTime())) ? today : propSelectedDate;
+  const [selectedDate, setSelectedDate] = useState<Date>(validSelectedDate);
   const [viewMode, setViewMode] = useState<ViewMode>('all-weeks');
   const [timelineLayer, setTimelineLayer] = useState<TimelineLayer>('combined');
 
   // Month view states
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth()); // 0-11
+  const [currentYear, setCurrentYear] = useState(validSelectedDate.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(validSelectedDate.getMonth()); // 0-11
+
+  useEffect(() => {
+    if (propSelectedDate && !isNaN(propSelectedDate.getTime())) {
+      setSelectedDate(propSelectedDate);
+      setCurrentYear(propSelectedDate.getFullYear());
+      setCurrentMonth(propSelectedDate.getMonth());
+    }
+  }, [propSelectedDate]);
+
+  // Pre-calculate full panchangam for the currently selected day to display in the banner
+  const selectedDayPanchangam = useMemo(() => {
+    return calculateDailyPanchangam(validSelectedDate, currentLocation);
+  }, [validSelectedDate, currentLocation]);
 
   // Natal Star: Default to 22 (Shravana / Thiruvonam)
   const [natalNakshatra, setNatalNakshatra] = useState<number>(22);
@@ -217,6 +237,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
   // Smooth scroll to day detail card
   const handleSelectDayAndScroll = (date: Date, dateStr: string) => {
     setSelectedDate(date);
+    onChangeDate?.(date);
     if (dayFilter !== 'all' && typeof dayFilter === 'number') {
       const targetWeek = monthWeeksData.weeks.find((w) => w.weekNumber === dayFilter);
       const inCurrentWeek = targetWeek?.days.some(d => d.dateStr === dateStr);
@@ -234,21 +255,35 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
 
   // Month navigation
   const handlePrevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear((prev) => prev - 1);
-    } else {
-      setCurrentMonth((prev) => prev - 1);
+    let nextY = currentYear;
+    let nextM = currentMonth - 1;
+    if (nextM < 0) {
+      nextM = 11;
+      nextY -= 1;
     }
+    setCurrentYear(nextY);
+    setCurrentMonth(nextM);
+    const maxDays = new Date(nextY, nextM + 1, 0).getDate();
+    const safeDay = Math.min(validSelectedDate.getDate(), maxDays);
+    const newD = new Date(nextY, nextM, safeDay);
+    setSelectedDate(newD);
+    onChangeDate?.(newD);
   };
 
   const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear((prev) => prev + 1);
-    } else {
-      setCurrentMonth((prev) => prev + 1);
+    let nextY = currentYear;
+    let nextM = currentMonth + 1;
+    if (nextM > 11) {
+      nextM = 0;
+      nextY += 1;
     }
+    setCurrentYear(nextY);
+    setCurrentMonth(nextM);
+    const maxDays = new Date(nextY, nextM + 1, 0).getDate();
+    const safeDay = Math.min(validSelectedDate.getDate(), maxDays);
+    const newD = new Date(nextY, nextM, safeDay);
+    setSelectedDate(newD);
+    onChangeDate?.(newD);
   };
 
   const handleTodayMonth = () => {
@@ -256,6 +291,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
     setCurrentYear(now.getFullYear());
     setCurrentMonth(now.getMonth());
     setSelectedDate(now);
+    onChangeDate?.(now);
   };
 
   // Single Week navigation
@@ -265,6 +301,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
     setSelectedDate(prev);
     setCurrentYear(prev.getFullYear());
     setCurrentMonth(prev.getMonth());
+    onChangeDate?.(prev);
   };
 
   const handleNextWeek = () => {
@@ -273,6 +310,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
     setSelectedDate(next);
     setCurrentYear(next.getFullYear());
     setCurrentMonth(next.getMonth());
+    onChangeDate?.(next);
   };
 
   // Current time position in minutes (0 to 1440)
@@ -528,6 +566,13 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Selected Day Core Panchangam Elements Banner */}
+      <CoreElementsBanner
+        panchangam={selectedDayPanchangam}
+        selectedDate={validSelectedDate}
+        titleSuffix="Tarabalam & Chandrabalam"
+      />
 
       {/* ========================================================================= */}
       {/* 3. PRIMARY MODE: ALL WEEKLY BARS OF THE MONTH FIRST + DAILY DETAILS BELOW */}

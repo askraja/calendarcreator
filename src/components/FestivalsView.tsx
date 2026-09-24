@@ -1,9 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Filter, Calendar, Sparkles, BookOpen, Clock, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { calculateVaishnavaFestivals } from '../utils/festivals';
+import { calculateDailyPanchangam } from '../utils/astronomy';
 import { VaishnavaFestival, LocationPreset } from '../types/panchangam';
 import { LOCATION_PRESETS } from '../utils/locations';
 import { useLanguage } from '../context/LanguageContext';
+import { CoreElementsBanner } from './CoreElementsBanner';
+import { getYearOptions } from '../utils/panchangamData';
 import {
   FESTIVAL_CATEGORIES_LOCALIZED,
   VIEW_UI_LABELS,
@@ -18,17 +21,39 @@ import {
 interface FestivalsViewProps {
   onSelectDate: (date: Date) => void;
   currentLocation?: LocationPreset;
+  selectedDate?: Date;
+  onChangeDate?: (date: Date) => void;
 }
 
 export const FestivalsView: React.FC<FestivalsViewProps> = ({
   onSelectDate,
-  currentLocation = LOCATION_PRESETS[0]
+  currentLocation = LOCATION_PRESETS[0],
+  selectedDate = new Date(),
+  onChangeDate,
 }) => {
   const { language } = useLanguage();
-  const currentYear = new Date().getFullYear();
-  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const validSelectedDate = (!selectedDate || isNaN(selectedDate.getTime())) ? new Date() : selectedDate;
+  const initialYear = validSelectedDate.getFullYear();
+  const [selectedYear, setSelectedYear] = useState(initialYear);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  useEffect(() => {
+    setSelectedYear(validSelectedDate.getFullYear());
+  }, [validSelectedDate.getFullYear()]);
+
+  const handleYearChange = (newYear: number) => {
+    const safeYr = isNaN(newYear) || newYear < 1000 || newYear > 3000 ? new Date().getFullYear() : newYear;
+    setSelectedYear(safeYr);
+    const maxDays = new Date(safeYr, validSelectedDate.getMonth() + 1, 0).getDate();
+    const safeDay = Math.min(validSelectedDate.getDate(), maxDays);
+    onChangeDate?.(new Date(safeYr, validSelectedDate.getMonth(), safeDay));
+  };
+
+  // Pre-calculate full panchangam for the currently selected day to display in the banner
+  const selectedDayPanchangam = useMemo(() => {
+    return calculateDailyPanchangam(validSelectedDate, currentLocation);
+  }, [validSelectedDate, currentLocation]);
 
   const festivals = useMemo(() => {
     return calculateVaishnavaFestivals(selectedYear, currentLocation);
@@ -93,14 +118,20 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <label className="text-xs font-semibold text-[#5C554E]">Year:</label>
-            <input
-              type="number"
+            <select
               value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="w-20 text-xs font-bold text-[#2C2723] border border-[#DDD5C9] rounded-md px-2 py-1 bg-[#FAF8F5] focus:outline-none focus:border-[#D97757]"
-            />
+              onChange={(e) => handleYearChange(Number(e.target.value))}
+              className="text-xs font-bold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2.5 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
+              title="Select Year"
+            >
+              {getYearOptions(selectedYear).map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -145,6 +176,13 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
         </div>
       </div>
 
+      {/* Selected Day Core Panchangam Elements Banner */}
+      <CoreElementsBanner
+        panchangam={selectedDayPanchangam}
+        selectedDate={validSelectedDate}
+        titleSuffix="Vaishnavite Sacred Days"
+      />
+
       {/* Festival Cards Grid */}
       {filteredFestivals.length === 0 ? (
         <div className="bg-white rounded-xl p-8 text-center text-xs text-[#8C827A] border border-[#E8E2D9]">
@@ -153,7 +191,8 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredFestivals.map((fest) => {
-            const dateObj = new Date(fest.date + 'T12:00:00');
+            const rawDate = new Date(fest.date + 'T12:00:00');
+            const dateObj = isNaN(rawDate.getTime()) ? new Date() : rawDate;
             const formattedDate = dateObj.toLocaleDateString('en-US', {
               weekday: 'short',
               month: 'short',
@@ -203,7 +242,10 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                     </div>
 
                     <button
-                      onClick={() => onSelectDate(dateObj)}
+                      onClick={() => {
+                        if (onChangeDate) onChangeDate(dateObj);
+                        onSelectDate(dateObj);
+                      }}
                       className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors shrink-0 cursor-pointer flex items-center gap-1"
                       title="View this day in Daily Panchangam"
                     >
@@ -256,7 +298,10 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
 
                   <div className="mt-2.5 flex items-center justify-end">
                     <button
-                      onClick={() => onSelectDate(dateObj)}
+                      onClick={() => {
+                        if (onChangeDate) onChangeDate(dateObj);
+                        onSelectDate(dateObj);
+                      }}
                       className="text-xs font-semibold text-[#C15F3D] hover:text-[#A84B29] cursor-pointer flex items-center gap-1 transition-colors"
                     >
                       <span>
