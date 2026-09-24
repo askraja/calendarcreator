@@ -43,6 +43,9 @@ function prepareSanskritChantText(text: string): string {
     .replace(/vāsarE/gi, 'vaasaray')
     .replace(/vasare/gi, 'vaasaray')
     .replace(/vãsarE/gi, 'vaasaray')
+    .replace(/nakshatra-yuktāyām/gi, 'nakshatra yuktaayaam')
+    .replace(/nakṣatra-yuktāyām/gi, 'nakshatra yuktaayaam')
+    .replace(/nakshatra-yuktayam/gi, 'nakshatra yuktaayaam')
     .replace(/Śubha-thithow/gi, 'Shubha thithow')
     // Traditional invocations
     .replace(/Hariḥ Oṁ/gi, 'Harih Om...')

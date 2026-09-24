@@ -174,7 +174,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
         </div>
       </div>
 
-      {/* MANDATORY HEADER ROW: Samvatsaram, Ayanam, Rithu, Maasam, Paksham, Tithi */}
+      {/* MANDATORY HEADER ROW: Samvatsaram, Ayanam, Rithu, Maasam, Paksham, Tithi, Nakshatram */}
       <div className="bg-linear-to-r from-[#FAF3ED] via-[#FDFBF7] to-[#FAF3ED] rounded-xl p-4 shadow-xs border border-[#E9DFD3]">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C15F3D] mb-2 flex items-center justify-between">
           <span className="flex items-center gap-1.5">
@@ -186,7 +186,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
           {/* Samvatsaram */}
           <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
             <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
@@ -319,6 +319,24 @@ export const DailyView: React.FC<DailyViewProps> = ({
             </div>
             <span className="text-[9px] text-[#5C5248] font-medium">until {panchangam.tithi.endTime}</span>
           </div>
+
+          {/* Nakshatram */}
+          <div className="bg-white/90 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+            <span className="text-[10px] font-bold uppercase text-[#5C5248] tracking-wider">
+              Nakshatram ({language === 'ta' ? 'நட்சத்திரம்' : (language === 'sa' ? 'नक्षत्रम्' : (language === 'te' ? 'నక్షత్రము' : (language === 'kn' ? 'ನಕ್ಷತ್ರ' : (language === 'ml' ? 'നക്ഷത്രം' : (language === 'mr' ? 'नक्षत्र' : (language === 'bn' ? 'নক্ষত্র' : 'Star'))))))})
+            </span>
+            <div className="my-1">
+              <span className="block text-sm font-bold text-[#1F1B18]">
+                {panchangam.nakshatra.nameSanskrit}
+              </span>
+              <span className="block text-xs font-serif font-semibold text-[#A83D1B]">
+                {getLocalizedNakshatra(panchangam.nakshatra.index, language)}
+              </span>
+            </div>
+            <span className="text-[9px] text-[#5C5248] font-medium">
+              {panchangam.nakshatra.pada ? `Pada ${panchangam.nakshatra.pada} • ` : ''}until {panchangam.nakshatra.endTime}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -368,7 +386,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
         {/* Dynamic Formula Text */}
         <div className="bg-[#FAF7F2] px-3.5 py-2.5 rounded-lg border border-[#D9D0C3] mb-3">
           <p className="text-xs font-mono text-[#4A423B] font-medium">
-            recitation formula: &lt;samvatsaram&gt; nāma samvatsarE, &lt;ayanam&gt; (DakshinaayanE / UttaraayanE), &lt;rithu&gt; rithow, &lt;maasam&gt; maasE, &lt;paksham&gt; pakshE, &lt;tithi&gt;-yam, &lt;vasara&gt; vāsarE, Śubha-thithow ({VIEW_UI_LABELS.shubaThithow[language] || VIEW_UI_LABELS.shubaThithow.en})
+            recitation formula: &lt;samvatsaram&gt; nāma samvatsarE, &lt;ayanam&gt; (DakshinaayanE / UttaraayanE), &lt;rithu&gt; rithow, &lt;maasam&gt; maasE, &lt;paksham&gt; pakshE, &lt;tithi&gt;-yam, &lt;vasara&gt; vāsarE, &lt;nakshatram&gt; nakshatra-yuktāyām, Śubha-thithow ({VIEW_UI_LABELS.shubaThithow[language] || VIEW_UI_LABELS.shubaThithow.en})
           </p>
         </div>
 
@@ -382,7 +400,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
               </span>
             </div>
             <span className="text-[11px] font-semibold text-[#8B3216]">
-              {panchangam.samvatsara.nameSanskrit} • {panchangam.solarMonth.nameSanskrit} ({panchangam.solarMonth.dayOfMonth}) • {getLocalizedVasara(selectedDate.getDay(), language)}
+              {panchangam.samvatsara.nameSanskrit} • {panchangam.solarMonth.nameSanskrit} ({panchangam.solarMonth.dayOfMonth}) • {getLocalizedVasara(selectedDate.getDay(), language)} • {getLocalizedNakshatra(panchangam.nakshatra.index, language)}
             </span>
           </div>
 
@@ -410,6 +428,8 @@ export const DailyView: React.FC<DailyViewProps> = ({
             tithiNameSanskrit: panchangam.tithi.nameSanskrit,
             vasaraIndex: dayOfWeekIdx,
             vasaraNameSanskrit: vasaraNames[dayOfWeekIdx],
+            nakshatraIndex: panchangam.nakshatra.index,
+            nakshatraNameSanskrit: panchangam.nakshatra.nameSanskrit,
           };
           const localizedMeaning = getLocalizedSankalpamMeaning(elements, language);
           const localizedMantra = getTransliteratedMantra(panchangam.sankalpamText.sanskrit, elements, language);

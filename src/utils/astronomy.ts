@@ -25,6 +25,7 @@ import {
 import {
   getLocalizedSankalpamMeaning,
   getTransliteratedMantra,
+  NAKSHATRAS_LOCALIZED,
   SankalpamElements
 } from './language';
 import { SupportedLanguage } from '../context/LanguageContext';
@@ -604,11 +605,15 @@ export function calculateDailyPanchangam(
   const sankalpamVasara = vasaraNames[dayOfWeek % 7];
   const sankalpamVasaraDeva = vasaraDevanagari[dayOfWeek % 7];
 
+  // Nakshatra for Vedic Sankalpam
+  const sankalpamNakshatra = nakshatraDef.sanskrit;
+  const sankalpamNakshatraDeva = NAKSHATRAS_LOCALIZED[nakshatraIndex]?.sa || nakshatraDef.sanskrit;
+
   const ayanamTerm = sankalpamAyanam === 'Dakshinayana' ? 'DakshinaayanE' : 'UttaraayanE';
-  const ttsRecitation = `${sankalpamSamvatsara} nāma samvatsarE, ${ayanamTerm}, ${sankalpamRithu} rithow, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, ${sankalpamVasara} vāsarE, Śubha-thithow.`;
-  const sanskritText = `${samvatsara.nameSanskrit} नाम संवत्सरे, ${ayanam.nameSanskrit === 'Uttarayana' ? 'उत्तरायणे' : 'दक्षिणायने'}, ${rithuDef.sanskrit} ऋतौ, ${sankalpamMaasam} मासे, ${tithi.paksha === 'Shukla' ? 'शुक्ल' : 'कृष्ण'} पक्षे, ${sankalpamTithi}, ${sankalpamVasaraDeva} वासरे, शुभतिथौ।`;
-  const transliteration = `${sankalpamSamvatsara} nāma saṁvatsarE, ${ayanamTerm}, ${sankalpamRithu} ṛthau, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, ${sankalpamVasara} vāsarE, śubha-thithau.`;
-  const tamilMeaning = `${samvatsara.nameTamil} வருடம், ${ayanam.nameTamil}, ${rithu.nameTamil}, ${solarMonth.nameTamil} மாதம், ${tithi.pakshaTamil}, ${tithi.nameTamil} புண்ணிய திதியில்...`;
+  const ttsRecitation = `${sankalpamSamvatsara} nāma samvatsarE, ${ayanamTerm}, ${sankalpamRithu} rithow, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakshatra-yuktāyām, Śubha-thithow.`;
+  const sanskritText = `${samvatsara.nameSanskrit} नाम संवत्सरे, ${ayanam.nameSanskrit === 'Uttarayana' ? 'उत्तरायणे' : 'दक्षिणायने'}, ${rithuDef.sanskrit} ऋतौ, ${sankalpamMaasam} मासे, ${tithi.paksha === 'Shukla' ? 'शुक्ल' : 'कृष्ण'} पक्षे, ${sankalpamTithi}, ${sankalpamVasaraDeva} वासरे, ${sankalpamNakshatraDeva} नक्षत्र-युक्तायां, शुभतिथौ।`;
+  const transliteration = `${sankalpamSamvatsara} nāma saṁvatsarE, ${ayanamTerm}, ${sankalpamRithu} ṛthau, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakṣatra-yuktāyām, śubha-thithau.`;
+  const tamilMeaning = `${samvatsara.nameTamil} வருடம், ${ayanam.nameTamil}, ${rithu.nameTamil}, ${solarMonth.nameTamil} மாதம், ${tithi.pakshaTamil}, ${tithi.nameTamil}, ${nakshatra.nameTamil} நக்ஷத்ர-யுக்தாயாம் சுப திதியில்...`;
 
   const sankalpamElements: SankalpamElements = {
     samvatsaraIndex: samvatsara.index,
@@ -622,6 +627,8 @@ export function calculateDailyPanchangam(
     tithiNameSanskrit: tithi.nameSanskrit,
     vasaraIndex: dayOfWeek,
     vasaraNameSanskrit: sankalpamVasara,
+    nakshatraIndex: nakshatraIndex,
+    nakshatraNameSanskrit: sankalpamNakshatra,
   };
 
   const supportedLanguagesList: SupportedLanguage[] = ['ta', 'en', 'sa', 'te', 'kn', 'ml', 'mr', 'bn'];

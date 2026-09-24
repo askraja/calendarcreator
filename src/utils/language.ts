@@ -813,6 +813,8 @@ export interface SankalpamElements {
   tithiNameSanskrit: string;
   vasaraIndex?: number;
   vasaraNameSanskrit?: string;
+  nakshatraIndex?: number;
+  nakshatraNameSanskrit?: string;
 }
 
 export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: SupportedLanguage): string => {
@@ -824,25 +826,27 @@ export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: Supp
   const tithi = getLocalizedTithiName(data.tithiIndex, lang);
   const vIdx = (data.vasaraIndex !== undefined ? data.vasaraIndex : 0) % 7;
   const vInfo = SANKALPAM_VASARAS[vIdx] || SANKALPAM_VASARAS[0];
+  const nakIdx = data.nakshatraIndex || 1;
+  const nakName = getLocalizedNakshatra(nakIdx, lang);
 
   switch (lang) {
     case 'te':
-      return `${samvatsara} నామ సంవత్సరము, ${ayanam}, ${rithu}, ${month} మాసము, ${isShukla ? 'శుక్లపక్షము' : 'కృష్ణపక్షము'}, ${tithi} శుభ దినమైన ${tithi} తిథియందు, ${vInfo.te}నాడు...`;
+      return `${samvatsara} నామ సంవత్సరము, ${ayanam}, ${rithu}, ${month} మాసము, ${isShukla ? 'శుక్లపక్షము' : 'కృష్ణపక్షము'}, ${tithi} తిథి, ${vInfo.te}నాడు, ${nakName} నక్షత్ర-యుక్తాయాం శుభ తిథియందు...`;
     case 'kn':
-      return `${samvatsara} ನಾಮ ಸಂವತ್ಸರ, ${ayanam}, ${rithu}, ${month} ಮಾಸ, ${isShukla ? 'ಶುಕ್ಲಪಕ್ಷ' : 'ಕೃಷ್ಣಪಕ್ಷ'}, ${tithi} ಶುಭ ದಿನವಾದ ${tithi} ತಿಥಿಯಲ್ಲಿ, ${vInfo.kn}ದಂದು...`;
+      return `${samvatsara} ನಾಮ ಸಂವತ್ಸರ, ${ayanam}, ${rithu}, ${month} ಮಾಸ, ${isShukla ? 'ಶುಕ್ಲಪಕ್ಷ' : 'ಕೃಷ್ಣಪಕ್ಷ'}, ${tithi} ತಿಥಿ, ${vInfo.kn}ದಂದು, ${nakName} ನಕ್ಷತ್ರ-ಯುಕ್ತಾಯಾಂ ಶುಭ ತಿಥಿಯಲ್ಲಿ...`;
     case 'sa':
-      return `${data.samvatsaraNameSanskrit} नाम संवत्सरे, ${ayanam}, ${rithu} ऋतौ, ${data.solarMonthNameSanskrit} मासे, ${isShukla ? 'शुक्लपक्षे' : 'कृष्णपक्षे'}, ${tithi} शुभदिने ${tithi} तिथौ, ${vInfo.devanagari} वासरे...`;
+      return `${data.samvatsaraNameSanskrit} नाम संवत्सरे, ${ayanam}, ${rithu} ऋतौ, ${data.solarMonthNameSanskrit} मासे, ${isShukla ? 'शुक्लपक्षे' : 'कृष्णपक्षे'}, ${tithi} तिथौ, ${vInfo.devanagari} वासरे, ${nakName} नक्षत्र-युक्तायां शुभतिथौ...`;
     case 'ta':
-      return `${samvatsara} வருடம், ${ayanam}, ${rithu}, ${month} மாதம், ${isShukla ? 'சுக்கில பக்ஷம்' : 'கிருஷ்ண பக்ஷம்'}, ${tithi} சுப தினமான ${tithi} திதியில், ${vInfo.ta}க்கிழமையில்...`;
+      return `${samvatsara} வருடம், ${ayanam}, ${rithu}, ${month} மாதம், ${isShukla ? 'சுக்கில பக்ஷம்' : 'கிருஷ்ண பக்ஷம்'}, ${tithi} திதி, ${vInfo.ta}க்கிழமையில், ${nakName} நக்ஷத்ர-யுக்தாயாம் சுப திதியில்...`;
     case 'ml':
-      return `${samvatsara} നാമ വർഷം, ${ayanam}, ${rithu}, ${month} മാസം, ${isShukla ? 'ശുക്ലപക്ഷം' : 'കൃഷ്ണപക്ഷം'}, ${tithi} ശുഭ ദിനമായ ${tithi} തിഥിയിൽ, ${vInfo.ml} ദിനത്തിൽ...`;
+      return `${samvatsara} നാമ വർഷം, ${ayanam}, ${rithu}, ${month} മാസം, ${isShukla ? 'ശുക്ലപക്ഷം' : 'കൃഷ്ണപക്ഷം'}, ${tithi} തിഥി, ${vInfo.ml} ദിനത്തിൽ, ${nakName} നക്ഷത്ര-യുക്തായ‍ാം ശുഭ തിഥിയിൽ...`;
     case 'mr':
-      return `${samvatsara} संवत्सर, ${ayanam}, ${rithu}, ${month} महिना, ${isShukla ? 'शुक्लपक्ष' : 'कृष्णपक्ष'}, ${tithi} शुभ दिवसावर ${tithi} तिथीला, ${vInfo.mr} दिवशी...`;
+      return `${samvatsara} संवत्सर, ${ayanam}, ${rithu}, ${month} महिना, ${isShukla ? 'शुक्लपक्ष' : 'कृष्णपक्ष'}, ${tithi} तिथी, ${vInfo.mr} दिवशी, ${nakName} नक्षत्र-युक्तायां शुभ तिथीला...`;
     case 'bn':
-      return `${samvatsara} সংবৎসর, ${ayanam}, ${rithu}, ${month} মাস, ${isShukla ? 'শুক্লপক্ষ' : 'কৃষ্ণপক্ষ'}, ${tithi} শুভ দিনে ${tithi} তিথিতে, ${vInfo.bn}বারে...`;
+      return `${samvatsara} সংবৎসর, ${ayanam}, ${rithu}, ${month} মাস, ${isShukla ? 'শুক্লপক্ষ' : 'কৃষ্ণপক্ষ'}, ${tithi} তিথি, ${vInfo.bn}বারে, ${nakName} নক্ষত্র-যুক্তায়াং শুভ তিথিতে...`;
     case 'en':
     default:
-      return `In the year of ${data.samvatsaraNameSanskrit}, during ${data.ayanamSanskrit}, in ${data.rithuSanskrit} season, ${data.solarMonthNameSanskrit} solar month, ${data.paksha} Paksha, on ${vInfo.en}, on this auspicious day of ${data.tithiNameSanskrit} tithi...`;
+      return `In the year of ${data.samvatsaraNameSanskrit}, during ${data.ayanamSanskrit}, in ${data.rithuSanskrit} season, ${data.solarMonthNameSanskrit} solar month, ${data.paksha} Paksha, on ${data.tithiNameSanskrit} tithi, on ${vInfo.en}, combined with ${nakName} nakshatra (${nakName} nakshatra-yuktāyām), on this auspicious day (Śubha-thithow)...`;
   }
 };
 
@@ -881,41 +885,44 @@ export const getTransliteratedMantra = (
   };
 
   const scriptVasara = (sanskritVasarasInScript[lang] || sanskritVasarasInScript.en)[vIdx];
+  const nakIdx = data.nakshatraIndex || 1;
+  const nakshatraWord = getLocalizedNakshatra(nakIdx, lang);
+  const nakshatraEn = data.nakshatraNameSanskrit || getLocalizedNakshatra(nakIdx, 'en');
 
   if (lang === 'te') {
     const ayanaWord = isUttara ? 'ఉత్తరాయణే' : 'దక్షిణాయనే';
     const pakshaWord = isShukla ? 'శుక్ల' : 'కృష్ణ';
-    return `${samvatsaraName} నామ సంవత్సరే, ${ayanaWord}, ${sign} మాసే, ${pakshaWord} పక్షే, ${scriptVasara} వాసరే, శుభతిథౌ శ్రీమన్-నారాయణ ప్రీత్యర్థం...`;
+    return `${samvatsaraName} నామ సంవత్సరే, ${ayanaWord}, ${sign} మాసే, ${pakshaWord} పక్షే, ${scriptVasara} వాసరే, ${nakshatraWord} నక్షత్ర-యుక్తాయాం, శుభతిథౌ శ్రీమన్-నారాయణ ప్రీత్యర్థం...`;
   }
 
   if (lang === 'kn') {
     const ayanaWord = isUttara ? 'ಉತ್ತರಾಯಣೇ' : 'ದಕ್ಷಿಣಾಯನೇ';
     const pakshaWord = isShukla ? 'ಶುಕ್ಲ' : 'ಕೃಷ್ಣ';
-    return `${samvatsaraName} ನಾಮ ಸಂವತ್ಸರೇ, ${ayanaWord}, ${sign} ಮಾಸೇ, ${pakshaWord} ಪಕ್ಷೇ, ${scriptVasara} ವಾಸರೇ, ಶುಭತಿಥೌ ಶ್ರೀಮನ್-ನಾರಾಯಣ ಪ್ರೀತ್ಯರ್ಥಂ...`;
+    return `${samvatsaraName} ನಾಮ ಸಂವತ್ಸರೇ, ${ayanaWord}, ${sign} ಮಾಸೇ, ${pakshaWord} ಪಕ್ಷೇ, ${scriptVasara} ವಾಸರೇ, ${nakshatraWord} ನಕ್ಷತ್ರ-ಯುಕ್ತಾಯಾಂ, ಶುಭತಿಥೌ ಶ್ರೀಮನ್-ನಾರಾಯಣ ಪ್ರೀತ್ಯರ್ಥಂ...`;
   }
 
   if (lang === 'ta') {
     const ayanaWord = isUttara ? 'உத்தராயணே' : 'தக்ஷிணாயனே';
     const pakshaWord = isShukla ? 'சுக்ல' : 'க்ருஷ்ண';
-    return `${samvatsaraName} நாம ஸம்வத்ஸரே, ${ayanaWord}, ${sign} மாஸே, ${pakshaWord} பக்ஷே, ${scriptVasara} வாஸரே, சுப திதௌ ஸ்ரீமந் நாராயண ப்ரீத்யர்த்தம்...`;
+    return `${samvatsaraName} நாம ஸம்வத்ஸரே, ${ayanaWord}, ${sign} மாஸே, ${pakshaWord} பக்ஷே, ${scriptVasara} வாஸரே, ${nakshatraWord} நக்ஷத்ர-யுக்தாயாம், சுப திதௌ ஸ்ரீமந் நாராயண ப்ரீத்யர்த்தம்...`;
   }
 
   if (lang === 'ml') {
     const ayanaWord = isUttara ? 'ഉത്തരായണേ' : 'ദക്ഷിണായനേ';
     const pakshaWord = isShukla ? 'ശുക്ല' : 'കൃഷ്ണ';
-    return `${samvatsaraName} നാമ സംവത്സരേ, ${ayanaWord}, ${sign} മാസേ, ${pakshaWord} പക്ഷേ, ${scriptVasara} വാസരേ, ശുഭതിഥൗ ശ്രീമൻ-നാരായണ പ്രീത്യർത്ഥം...`;
+    return `${samvatsaraName} നാമ സംവത്സരേ, ${ayanaWord}, ${sign} മാസേ, ${pakshaWord} പക്ഷേ, ${scriptVasara} വാസരേ, ${nakshatraWord} നക്ഷത്ര-യുക്തായ‍ാം, ശുഭതിഥൗ ശ്രീമൻ-നാരായണ പ്രീത്യർത്ഥം...`;
   }
 
   if (lang === 'bn') {
     const ayanaWord = isUttara ? 'উত্তরায়ণে' : 'দক্ষিণায়নে';
     const pakshaWord = isShukla ? 'শুক্ল' : 'কৃষ্ণ';
-    return `${samvatsaraName} নাম সংবৎসরে, ${ayanaWord}, ${sign} মাসে, ${pakshaWord} পক্ষে, ${scriptVasara} বাসরে, শুভতিথৌ শ্রীমন্-নারায়ণ প্রীত্যর্থম্...`;
+    return `${samvatsaraName} নাম সংবৎসরে, ${ayanaWord}, ${sign} মাসে, ${pakshaWord} পক্ষে, ${scriptVasara} বাসরে, ${nakshatraWord} নক্ষত্র-যুক্তায়াং, শুভতিথৌ শ্রীমন্-নারায়ণ প্রীত্যর্থম্...`;
   }
 
   if (lang === 'en') {
     const ayanaWord = isUttara ? 'UttaraayanE' : 'DakshinaayanE';
     const pakshaWord = isShukla ? 'Shukla' : 'Krishna';
-    return `${data.samvatsaraNameSanskrit || samvatsaraName} nāma samvatsarE, ${ayanaWord}, ${sign} maasE, ${pakshaWord} pakshE, ${scriptVasara} vāsarE, Śubha-thithow Śrīman-Nārāyaṇa Prītyartham...`;
+    return `${data.samvatsaraNameSanskrit || samvatsaraName} nāma samvatsarE, ${ayanaWord}, ${sign} maasE, ${pakshaWord} pakshE, ${scriptVasara} vāsarE, ${nakshatraEn} nakshatra-yuktāyām, Śubha-thithow Śrīman-Nārāyaṇa Prītyartham...`;
   }
 
   return sanskritDevanagari;
