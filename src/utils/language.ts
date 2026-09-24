@@ -1,4 +1,5 @@
 import { SupportedLanguage } from '../context/LanguageContext';
+import { SAMVATSARAS } from './panchangamData';
 
 export interface LocalizedNavTab {
   id: string;
@@ -342,14 +343,68 @@ export const getLocalizedTithi = (
   };
 };
 
-// Samvatsaras (Index 0 = Prabhava, 38 = Vishvavasu, 39 = Parabhava, etc.)
+// Samvatsaras - Full 60-year Jupiter Cycle in all supported languages
 export const SAMVATSARAS_LOCALIZED: Record<number, Record<SupportedLanguage, string>> = {
-  38: { en: 'Vishvavasu', ta: 'விஸ்வாவசு', sa: 'विश्वावसु', te: 'విశ్వావసు', kn: 'ವಿಶ್ವಾವಸು', ml: 'വിശ്വാവസു', mr: 'विश्वावसु', bn: 'বিশ্বাবসু' },
-  39: { en: 'Parabhava', ta: 'பராபவ / பிரபவ', sa: 'पराभव', te: 'పరాభవ', kn: 'ಪರಾಭವ', ml: 'പരാഭവ', mr: 'पराभव', bn: 'পরাভব' },
-  40: { en: 'Plavanga', ta: 'பிலவங்க', sa: 'प्लवङ्ग', te: 'ప్లవంగ', kn: 'ಪ್ಲವಂಗ', ml: 'പ്ലവംഗ', mr: 'प्लवंग', bn: 'প্লবঙ্গ' },
-  37: { en: 'Krodhi', ta: 'குரோதி', sa: 'क्रोधी', te: 'క్రోధి', kn: 'ಕ್ರೋಧಿ', ml: 'ക്രോധി', mr: 'क्रोधी', bn: 'ক্রোধী' },
-  36: { en: 'Shobhana', ta: 'சோபன', sa: 'शोभन', te: 'శోభన', kn: 'ಶೋಭನ', ml: 'ശോഭന', mr: 'शोभन', bn: 'শোভন' },
-  35: { en: 'Shobhakrit', ta: 'சோபகிருத்', sa: 'शोभकृत्', te: 'శోభకృత్', kn: 'ಶೋಭಕೃತ್', ml: 'ശോഭകൃത്', mr: 'शोभकृत्', bn: 'শোভকৃৎ' },
+  0: { en: 'Prabhava', sa: 'प्रभव', mr: 'प्रभव', ta: 'பிரபவ', te: 'ప్రభవ', kn: 'ಪ್ರಭವ', ml: 'പ്രഭവ', bn: 'প্রভব' },
+  1: { en: 'Vibhava', sa: 'विभव', mr: 'विभव', ta: 'விபவ', te: 'విభవ', kn: 'ವಿಭವ', ml: 'വിഭവ', bn: 'বিভব' },
+  2: { en: 'Shukla', sa: 'शुक्ल', mr: 'शुक्ल', ta: 'சுக்ல', te: 'శుక్ల', kn: 'ಶುಕ್ಲ', ml: 'ശുക്ല', bn: 'শুক্ল' },
+  3: { en: 'Pramodhuta', sa: 'प्रमोदूत', mr: 'प्रमोदूत', ta: 'பிரமோதூத', te: 'ప్రమోదూత', kn: 'ಪ್ರಮೋದೂತ', ml: 'പ്രമോദൂത', bn: 'প্রমোদূত' },
+  4: { en: 'Prajotpatti', sa: 'प्रजोत्पत्ति', mr: 'प्रजोत्पत्ती', ta: 'பிரஜோத்பத்தி', te: 'ప్రజోత్పత్తి', kn: 'ಪ್ರಜೋತ್ಪತ್ತಿ', ml: 'പ്രജോത്പത്തി', bn: 'প্রজোট্পত্তি' },
+  5: { en: 'Angirasa', sa: 'आङ्गीरस', mr: 'आंगिरस', ta: 'ஆங்கீரச', te: 'ఆంగీరస', kn: 'ಆಂಗೀರಸ', ml: 'ആംഗീരസ', bn: 'আঙ্গীরস' },
+  6: { en: 'Shrimukha', sa: 'श्रीमुख', mr: 'श्रीमुख', ta: 'ஸ்ரீமுக', te: 'శ్రీముఖ', kn: 'ಶ್ರೀಮುಖ', ml: 'ശ్రీമുഖ', bn: 'শ্রীমুখ' },
+  7: { en: 'Bhava', sa: 'भाव', mr: 'भाव', ta: 'பவ', te: 'భావ', kn: 'ಭಾವ', ml: 'ഭാവ', bn: 'ভাব' },
+  8: { en: 'Yuva', sa: 'युव', mr: 'युव', ta: 'யுவ', te: 'యువ', kn: 'ಯುವ', ml: 'യുവ', bn: 'যুব' },
+  9: { en: 'Dhatru', sa: 'धातु', mr: 'धाता', ta: 'தாது', te: 'ధాత', kn: 'ಧಾತೃ', ml: 'ധാതു', bn: 'ধাতৃ' },
+  10: { en: 'Ishwara', sa: 'ईश्वर', mr: 'ईश्वर', ta: 'ஈஸ்வர', te: 'ఈశ్వర', kn: 'ಈಶ್ವರ', ml: 'ಈಶ್ವರ', bn: 'ঈশ্বর' },
+  11: { en: 'Bahudhanya', sa: 'बहुधान्य', mr: 'बहुधान्य', ta: 'பஹுதான்ய', te: 'బహుధాన్య', kn: 'ಬಹುಧಾನ್ಯ', ml: 'ബഹുധാന്യ', bn: 'বহুধান্য' },
+  12: { en: 'Pramathi', sa: 'प्रमाथी', mr: 'प्रमाथी', ta: 'பிரமாதி', te: 'ప్రమాథి', kn: 'ಪ್ರಮಾಥಿ', ml: 'ಪ್ರಮಾഥി', bn: 'প্রমাথী' },
+  13: { en: 'Vikrama', sa: 'विक्रम', mr: 'विक्रम', ta: 'விக்ரம', te: 'విక్రమ', kn: 'ವಿಕ್ರಮ', ml: 'വിക്രമ', bn: 'বিক্রম' },
+  14: { en: 'Vrisha', sa: 'वृष', mr: 'वृष', ta: 'விஷு', te: 'వృష', kn: 'ವೃಷ', ml: 'വൃഷ', bn: 'বৃষ' },
+  15: { en: 'Chitrabhanu', sa: 'चित्रभानु', mr: 'चित्रभानु', ta: 'சித்ரபானு', te: 'చిత్రభాను', kn: 'ಚಿತ್ರಭಾನು', ml: 'చిత്രഭാനു', bn: 'চিত্রভানু' },
+  16: { en: 'Subhanu', sa: 'सुभानु', mr: 'सुभानु', ta: 'சுபானு', te: 'సుభాను', kn: 'ಸುಭಾನು', ml: 'സുഭാനു', bn: 'সুভানু' },
+  17: { en: 'Tharana', sa: 'तारण', mr: 'तारण', ta: 'தாரண', te: 'తారణ', kn: 'ತಾರಣ', ml: 'താരണ', bn: 'তারণ' },
+  18: { en: 'Parthiva', sa: 'पार्थिव', mr: 'पार्थिव', ta: 'பார்த்திப', te: 'పార్థివ', kn: 'ಪಾರ್ಥಿವ', ml: 'പാർത്ഥിവ', bn: 'পার্থিব' },
+  19: { en: 'Vyaya', sa: 'व्यय', mr: 'व्यय', ta: 'வியய', te: 'వ్యయ', kn: 'ವ್ಯಯ', ml: 'വ്യയ', bn: 'ব্যয়' },
+  20: { en: 'Sarvajith', sa: 'सर्वजित्', mr: 'सर्वजित', ta: 'சர்வஜித்', te: 'సర్వజిత్', kn: 'ಸರ್ವಜಿತ್', ml: 'സർവ്വജിത്', bn: 'সর্বজিৎ' },
+  21: { en: 'Sarvadhari', sa: 'सर्वधारी', mr: 'सर्वधारी', ta: 'சர்வதாரி', te: 'సర్వధారి', kn: 'ಸರ್ವಧಾರಿ', ml: 'సర్വ്വധാരി', bn: 'সর্বধারী' },
+  22: { en: 'Virodhi', sa: 'विरोधी', mr: 'विरोधी', ta: 'விரோதி', te: 'విరోధి', kn: 'ವಿರೋಧಿ', ml: 'വിരോധി', bn: 'বিরোধী' },
+  23: { en: 'Vikrithi', sa: 'विकृति', mr: 'विकृती', ta: 'விக்ருதி', te: 'వికృతి', kn: 'ವಿಕೃತಿ', ml: 'വികൃതി', bn: 'বিকৃতি' },
+  24: { en: 'Khara', sa: 'खर', mr: 'खर', ta: 'கர', te: 'ఖర', kn: 'ಖರ', ml: 'ഖര', bn: 'খর' },
+  25: { en: 'Nandana', sa: 'नन्दन', mr: 'नंदन', ta: 'நந்தன', te: 'నందన', kn: 'ನಂದನ', ml: 'നന്ദന', bn: 'নন্দন' },
+  26: { en: 'Vijaya', sa: 'विजय', mr: 'विजय', ta: 'விஜய', te: 'విజయ', kn: 'ವಿಜಯ', ml: 'വിജയ', bn: 'বিজয়' },
+  27: { en: 'Jaya', sa: 'जय', mr: 'जय', ta: 'ஜய', te: 'జయ', kn: 'ಜಯ', ml: 'ಜಯ', bn: 'জয়' },
+  28: { en: 'Manmatha', sa: 'मन्मथ', mr: 'मन्मथ', ta: 'மன்மத', te: 'మన్మథ', kn: 'ಮನ್ಮಥ', ml: 'മന്മഥ', bn: 'মন্মথ' },
+  29: { en: 'Durmukhi', sa: 'दुर्मुख', mr: 'दुर्मुख', ta: 'துன்முகி', te: 'దుర్ముఖి', kn: 'ದುರ್ಮುಖಿ', ml: 'ദുർമുഖി', bn: 'দুর্মুখী' },
+  30: { en: 'Hevilambi', sa: 'हेविलम्बी', mr: 'हेविळंबी', ta: 'ஹேவிளம்பி', te: 'హేవిళంబి', kn: 'ಹೇವಿಳಂಬಿ', ml: 'ഹേവിളമ്പി', bn: 'হেবিলম্বী' },
+  31: { en: 'Vilambi', sa: 'विलम्बी', mr: 'विळंबी', ta: 'விளம்பி', te: 'విళంబి', kn: 'ವಿಳಂಬಿ', ml: 'വിളമ്പി', bn: 'বিলম্বী' },
+  32: { en: 'Vikari', sa: 'विकारी', mr: 'विकारी', ta: 'விகாரி', te: 'వికారి', kn: 'ವಿಕಾರಿ', ml: 'വികാരി', bn: 'বিকারী' },
+  33: { en: 'Sharvari', sa: 'शार्वरी', mr: 'शार्वरी', ta: 'சார்வரி', te: 'శార్వరి', kn: 'ಶಾರ್ವರಿ', ml: 'ശാർവ്വരി', bn: 'শার্বৰী' },
+  34: { en: 'Plava', sa: 'प्लव', mr: 'प्लव', ta: 'பிலவ', te: 'ప్లవ', kn: 'ಪ್ಲವ', ml: 'പ്ലവ', bn: 'প্লব' },
+  35: { en: 'Shobhakrit', sa: 'शोभकृत्', mr: 'शोभकृत्', ta: 'சோபகிருத்', te: 'శోభకృత్', kn: 'ಶೋಭಕೃತ್', ml: 'ಶೋಭകൃത്', bn: 'শোভকৃৎ' },
+  36: { en: 'Shobhana', sa: 'शोभन', mr: 'शोभन', ta: 'சோபன', te: 'శోభన', kn: 'ಶೋಭನ', ml: 'ಶೋಭന', bn: 'শোভন' },
+  37: { en: 'Krodhi', sa: 'क्रोधी', mr: 'क्रोधी', ta: 'குரோதி', te: 'క్రోధి', kn: 'ಕ್ರೋಧಿ', ml: 'ക്രോധി', bn: 'ক্রোধী' },
+  38: { en: 'Vishvavasu', sa: 'विश्वावसु', mr: 'विश्वावसु', ta: 'விஸ்வாவசு', te: 'విశ్వావసు', kn: 'ವಿಶ್ವಾವಸು', ml: 'വിശ്വാവസു', bn: 'বিশ্বাবসু' },
+  39: { en: 'Parabhava', sa: 'पराभव', mr: 'पराभव', ta: 'பராபவ / பிரபவ', te: 'పరాభవ', kn: 'ಪರಾಭವ', ml: 'ಪರಾಭವ', bn: 'পরাভব' },
+  40: { en: 'Plavanga', sa: 'प्लवङ्ग', mr: 'प्लवंग', ta: 'பிலவங்க', te: 'ప్లవంగ', kn: 'ಪ್ಲವಂಗ', ml: 'ಪ್ಲವംഗ', bn: 'প্লবঙ্গ' },
+  41: { en: 'Kilaka', sa: 'कीलक', mr: 'कीलक', ta: 'கீலக', te: 'కీలక', kn: 'ಕೀಲಕ', ml: 'കീലക', bn: 'কীলক' },
+  42: { en: 'Saumya', sa: 'सौम्य', mr: 'सौम्य', ta: 'சௌமிய', te: 'సౌమ్య', kn: 'ಸೌಮ್ಯ', ml: 'സൗമ്യ', bn: 'সৌম্য' },
+  43: { en: 'Sadharana', sa: 'साधारण', mr: 'साधारण', ta: 'சாதாரண', te: 'సాధారణ', kn: 'ಸಾಧಾರಣ', ml: 'സാധാരണ', bn: 'সাধারণ' },
+  44: { en: 'Virodhikrit', sa: 'विरोधकृत्', mr: 'विरोधकृत्', ta: 'விரோதிகிருத்', te: 'విరోధకృత్', kn: 'ವಿರೋಧಕೃತ್', ml: 'വിരോധകൃത്', bn: 'বিরোধকৃৎ' },
+  45: { en: 'Paridhavi', sa: 'परिधावी', mr: 'परिधावी', ta: 'பரிதாவி', te: 'పరిధావి', kn: 'ಪರಿಧಾವಿ', ml: 'പരിധാവി', bn: 'পরিধাবী' },
+  46: { en: 'Pramadicha', sa: 'प्रमादी', mr: 'प्रमादी', ta: 'பிரமாதீச', te: 'ప్రమాదీచ', kn: 'ಪ್ರಮಾದೀಚ', ml: 'ಪ್ರമാദീച', bn: 'প্রমাদী' },
+  47: { en: 'Ananda', sa: 'आनन्द', mr: 'आनंद', ta: 'ஆனந்த', te: 'ఆనంద', kn: 'ಆನಂದ', ml: 'ആനന്ദ', bn: 'আনন্দ' },
+  48: { en: 'Rakshasa', sa: 'राक्षस', mr: 'राक्षस', ta: 'ராட்சச', te: 'రాక్షస', kn: 'ರಾಕ್ಷಸ', ml: 'രാക്ഷസ', bn: 'রাক্ষস' },
+  49: { en: 'Nala', sa: 'नल', mr: 'नल', ta: 'நள', te: 'నల', kn: 'ನಲ', ml: 'നള', bn: 'নল' },
+  50: { en: 'Pingala', sa: 'पिङ्गल', mr: 'पिंगळ', ta: 'பிங்கள', te: 'పింగళ', kn: 'ಪಿಂಗಳ', ml: 'പിംഗല', bn: 'পিঙ্গল' },
+  51: { en: 'Kalayukthi', sa: 'कालयुक्त', mr: 'कालयुक्त', ta: 'காளயுக்தி', te: 'కాళయుక్తి', kn: 'ಕಾಳಯುಕ್ತಿ', ml: 'കാളയുക്തി', bn: 'কালযুক্ত' },
+  52: { en: 'Siddharthi', sa: 'सिद्धार्थी', mr: 'सिद्धार्थी', ta: 'சித்தார்த்தி', te: 'సిద్ధార్థి', kn: 'ಸಿದ್ಧಾರ್ಥಿ', ml: 'സിദ്ധാർത്ഥി', bn: 'সিদ্ধার্থি' },
+  53: { en: 'Raudra', sa: 'रौद्र', mr: 'रौद्र', ta: 'ரௌத்திரி', te: 'రౌద్రి', kn: 'ರೌದ್ರಿ', ml: 'രൗദ്രി', bn: 'রৌদ্র' },
+  54: { en: 'Durmathi', sa: 'दुर्मति', mr: 'दुर्मती', ta: 'துர்மதி', te: 'దుర్మతి', kn: 'ದುರ್ಮತಿ', ml: 'ദുർമതി', bn: 'দুর্মতি' },
+  55: { en: 'Dundubhi', sa: 'दुन्दुभि', mr: 'दुंदुभी', ta: 'துந்துபி', te: 'దుందుభి', kn: 'ದುಂದುಭಿ', ml: 'ദുന്ദുഭി', bn: 'দুন্দুভি' },
+  56: { en: 'Rudhirodgari', sa: 'रुधिरोद्गारी', mr: 'रुधिरोद्गारी', ta: 'ருத்ரோத்காரி', te: 'రుధిరోద్గారి', kn: 'ರುಧಿರೋದ್ಗಾರಿ', ml: 'രുധിരോദ്ഗാരി', bn: 'রুধিরোদ্গারী' },
+  57: { en: 'Raktakshi', sa: 'रक्ताक्षी', mr: 'रक्ताक्षी', ta: 'ரக்தாக்ஷி', te: 'రక్తాక్షి', kn: 'ರಕ್ತಾಕ್ಷಿ', ml: 'രക്താക്ഷി', bn: 'রক্তাক্ষী' },
+  58: { en: 'Krodhana', sa: 'क्रोधन', mr: 'क्रोधन', ta: 'குரோதன', te: 'క్రోధన', kn: 'ಕ್ರೋಧನ', ml: 'ക്രോധന', bn: 'ক্রোধন' },
+  59: { en: 'Kshaya', sa: 'क्षय', mr: 'क्षय', ta: 'அட்சய', te: 'క్షయ', kn: 'ಕ್ಷಯ', ml: 'ക്ഷയ', bn: 'ক্ষয়' },
 };
 
 // Ayanam
@@ -506,9 +561,12 @@ export const getLocalizedVasaraSuffix = (lang: SupportedLanguage): string => {
 };
 
 export const getLocalizedSamvatsara = (index: number, lang: SupportedLanguage): string => {
-  const item = SAMVATSARAS_LOCALIZED[index];
+  const normIdx = ((index % 60) + 60) % 60;
+  const item = SAMVATSARAS_LOCALIZED[normIdx];
   if (item && item[lang]) return item[lang];
-  return item ? (item.ta || item.en) : 'Parabhava';
+  const def = SAMVATSARAS[normIdx];
+  if (lang === 'ta' && def?.tamil) return def.tamil;
+  return item ? (item.ta || item.en) : (def?.sanskrit || 'Prabhava');
 };
 
 export const getLocalizedAyanam = (ayanam: 'Uttarayana' | 'Dakshinayana', lang: SupportedLanguage): string => {
@@ -846,7 +904,7 @@ export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: Supp
       return `${samvatsara} എന്ന് നാമധേയമുള്ള പുണ്യ വർഷത്തിൽ, ${isUttara ? 'ഉത്തരായന പുണ്യകാലത്ത്' : 'ദക്ഷിണായന പുണ്യകാലത്ത്'}, ${rithu} ഋതുവിൽ, ${month} മാസത്തിൽ, ${isShukla ? 'ശുക്ലപക്ഷത്തിൽ (വെളുത്ത പക്ഷം)' : 'കൃഷ്ണപക്ഷത്തിൽ (കറുത്ത പക്ഷം)'}, പവിത്രമായ ${tithi} തിഥിയായ ഈ പുണ്യദിനത്തിൽ, ${vInfo.ml} ദിനത്തിൽ, ${nakName} നക്ഷത്രത്തോടു ചേർന്നുള്ള ഈ ശുഭമുഹൂർത്തത്തിൽ, മംഗളകരമായ ശ്രീ വിഷ്ണു യോഗം, വിഷ്ണു കരണം, ശുഭ യോഗം, ശുഭ കരണം എന്നിവയാൽ അനുഗൃഹീതമായതും, സർവ്വ ദിവ്യ ഗുണവിശേഷങ്ങളാലും അലങ്കൃതമായ ഈ പരമ പവിത്ര ശുഭതിഥിയിൽ, സർവ്വേശ്വരനായ പരമാത്മാവിന്റെ ദിവ്യാജ്ഞയാൽ, ശ്രീമൻ നാരായണന്റെ പരമ പ്രീതിക്കും കാരുണ്യത്തിനുമായി...`;
 
     case 'sa':
-      return `${data.samvatsaraNameSanskrit}-नाम्नि संवत्सरे, ${isUttara ? 'उत्तरायणे' : 'दक्षिणायने'} पुण्ये काले, ${data.rithuSanskrit}-ऋतौ, ${data.solarMonthNameSanskrit}-मासे, ${isShukla ? 'शुक्लपक्षे' : 'कृष्णपक्षे'}, पुण्यायां ${tithi}-तिथौ, ${vInfo.devanagari}-वासरे, ${nakName}-नक्षत्रेण युक्तायां शुभवेलायाम्, श्रीविष्णुयोग-विष्णुकरण-शुभयोग-शुभकरणादिसमन्वितायाम्, एवंविध-कल्याणगुणविशेषण-विशिष्टायाम् अस्यां परमपवित्रायां शुभतिथौ, सर्वेश्वरस्य भगवतः दिव्य-आज्ञया श्रीमन्नारायणस्य प्रीति-प्रसादाय...`;
+      return `${samvatsara}-नाम्नि संवत्सरे, ${isUttara ? 'उत्तरायणे' : 'दक्षिणायने'} पुण्ये काले, ${rithu}-ऋतौ, ${month}-मासे, ${isShukla ? 'शुक्लपक्षे' : 'कृष्णपक्षे'}, पुण्यायां ${tithi}-तिथौ, ${vInfo.devanagari}-वासरे, ${nakName}-नक्षत्रेण युक्तायां शुभवेलायाम्, श्रीविष्णुयोग-विष्णुकरण-शुभयोग-शुभकरणादिसमन्वितायाम्, एवंविध-कल्याणगुणविशेषण-विशिष्टायाम् अस्यां परमपवित्रायां शुभतिथौ, सर्वेश्वरस्य भगवतः दिव्य-आज्ञया श्रीमन्नारायणस्य प्रीति-प्रसादाय...`;
 
     case 'mr':
       return `${samvatsara} नावाच्या पवित्र संवत्सरामध्ये, ${isUttara ? 'उत्तरायण पुण्यकाळात' : 'दक्षिणायन पुण्यकाळात'}, ${rithu} ऋतूमध्ये, ${month} महिन्यात, ${isShukla ? 'शुक्लपक्षात' : 'कृष्णपक्षात'}, पवित्र ${tithi} तिथीच्या या मंगलदिनी, ${vInfo.mr} दिवशी, ${nakName} नक्षत्राने युक्त अशा शुभ मुहूर्तावर, मंगलमय श्रीविष्णु योग, विष्णू करण, शुभ योग व शुभ करणाने संपन्न, अशा सर्व दिव्य कल्याणकारी गुणविशेषांनी युक्त असलेल्या या अत्यंत पवित्र शुभ तिथीला, परमेश्वर भगवंतांच्या दिव्य आज्ञेने, श्रीमन्नारायणाच्या संपूर्ण प्रीत्यर्थ व कृपेसाठी...`;
@@ -856,7 +914,7 @@ export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: Supp
 
     case 'en':
     default:
-      return `In the sacred year named ${data.samvatsaraNameSanskrit}, during the auspicious ${isUttara ? 'Northern course (Uttarayana)' : 'Southern course (Dakshinayana)'}, in ${data.rithuSanskrit} season, in the solar month of ${data.solarMonthNameSanskrit}, ${isShukla ? 'in the waxing fortnight (Shukla Paksha)' : 'in the waning fortnight (Krishna Paksha)'}, on the sacred day of ${data.tithiNameSanskrit} tithi, on ${vInfo.en}, combined with the auspicious star of ${nakName}, endowed with divine Sri Vishnu Yoga, Sri Vishnu Karana, auspicious Yoga and Karana, adorned with all these exalted spiritual virtues on this distinguished sacred auspicious day, by the divine command of the Supreme Lord and solely for the pleasure and grace of Lord Sriman Narayana...`;
+      return `In the sacred year named ${samvatsara || data.samvatsaraNameSanskrit}, during the auspicious ${isUttara ? 'Northern course (Uttarayana)' : 'Southern course (Dakshinayana)'}, in ${data.rithuSanskrit} season, in the solar month of ${data.solarMonthNameSanskrit}, ${isShukla ? 'in the waxing fortnight (Shukla Paksha)' : 'in the waning fortnight (Krishna Paksha)'}, on the sacred day of ${data.tithiNameSanskrit} tithi, on ${vInfo.en}, combined with the auspicious star of ${nakName}, endowed with divine Sri Vishnu Yoga, Sri Vishnu Karana, auspicious Yoga and Karana, adorned with all these exalted spiritual virtues on this distinguished sacred auspicious day, by the divine command of the Supreme Lord and solely for the pleasure and grace of Lord Sriman Narayana...`;
   }
 };
 
@@ -883,7 +941,7 @@ const SANKALPAM_TITHI_SUFFIX_SCRIPT: Record<number, Record<SupportedLanguage, st
   19: { en: 'Chathurthyaam', sa: 'चतुर्थ्याम्', mr: 'चतुर्थ्याम्', ta: 'சதுர்த்யாம்', te: 'చతుర్థ్యాం', kn: 'ಚತುರ್ಥ್ಯಾಂ', ml: 'ചതുർത്ഥ്യാം', bn: 'চতুর্থ্যাং' },
   20: { en: 'Panchamyaam', sa: 'पञ्चम्याम्', mr: 'पञ्चम्याम्', ta: 'பஞ்சமியாம்', te: 'పంచమ్యాం', kn: 'ಪಂಚಮ್ಯಾಂ', ml: 'പഞ്ചമ്യാം', bn: 'পঞ্চম্যাং' },
   21: { en: 'Shashtyaam', sa: 'षष्ठ्याम्', mr: 'षष्ठ्याम्', ta: 'ஷஷ்ட்யாம்', te: 'షష్ఠ్యాం', kn: 'ಷಷ್ಠ್ಯಾಂ', ml: 'ഷഷ്ഠ്യാം', bn: 'ষষ্ঠ্যাং' },
-  22: { en: 'Sapthamyaam', sa: 'सप्तम्याम्', mr: 'सप्तम्याम्', ta: 'ஸப்தமியாம்', te: 'ಸప్తಮ್ಯಾం', kn: 'ಸಪ್ತಮ್ಯಾಂ', ml: 'സപ്തമ്യാം', bn: 'সপ্তম্যাং' },
+  22: { en: 'Sapthamyaam', sa: 'सप्तम्याम्', mr: 'सप्तम्याम्', ta: 'ஸப்தமியாம்', te: 'సప్తమ్యాం', kn: 'ಸಪ್ತಮ್ಯಾಂ', ml: 'സപ്തമ്യാം', bn: 'সপ্তম্যাং' },
   23: { en: 'Ashtamyaam', sa: 'अष्टम्याम्', mr: 'अष्टम्याम्', ta: 'அஷ்டமியாம்', te: 'అష్టమ్యాం', kn: 'ಅಷ್ಟಮ್ಯಾಂ', ml: 'അഷ്ടമ്യാം', bn: 'অষ্টম্যাং' },
   24: { en: 'Navamyaam', sa: 'नवम्याम्', mr: 'नवम्याम्', ta: 'நவமியாம்', te: 'నవమ్యాం', kn: 'ನವಮ್ಯಾಂ', ml: 'നവമ്യാം', bn: 'নবম্যাং' },
   25: { en: 'Dashamyaam', sa: 'दशम्याम्', mr: 'दशम्याम्', ta: 'தசமியாம்', te: 'దశమ్యాం', kn: 'ದಶಮ್ಯಾಂ', ml: 'ദശമ്യാം', bn: 'দশম্যাং' },

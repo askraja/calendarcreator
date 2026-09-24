@@ -23,6 +23,7 @@ import {
   YOGAS
 } from './panchangamData';
 import {
+  getLocalizedSamvatsara,
   getLocalizedSankalpamMeaning,
   getTransliteratedMantra,
   NAKSHATRAS_LOCALIZED,
@@ -621,7 +622,25 @@ export function calculateDailyPanchangam(
 
   const ayanamTerm = sankalpamAyanam === 'Dakshinayana' ? 'DakshinaayanE' : 'UttaraayanE';
   const ttsRecitation = `${sankalpamSamvatsara} nāma samvatsarE, ${ayanamTerm}, ${sankalpamRithu} rithow, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, Śubha-thithow, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakshatra-yuktāyām, Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham.`;
-  const sanskritText = `${samvatsara.nameSanskrit} नाम संवत्सरे, ${ayanam.nameSanskrit === 'Uttarayana' ? 'उत्तरायणे' : 'दक्षिणायने'}, ${rithuDef.sanskrit} ऋतौ, ${sankalpamMaasam} मासे, ${tithi.paksha === 'Shukla' ? 'शुक्ल' : 'कृष्ण'} पक्षे, ${sankalpamTithiDeva}, शुभतिथौ, ${sankalpamVasaraDeva} वासरे, ${sankalpamNakshatraDeva} नक्षत्र-युक्तायां, श्रीविष्णुयोग, श्रीविष्णुकरण, शुभयोग, शुभकरण, एवं-गुण-विशेषेण विशिष्टायाम् अस्यां शुभतिथौ, श्री भगवदाज्ञया श्रीमन्नारायण प्रीत्यर्थम्।`;
+
+  const samvatsaraDeva = getLocalizedSamvatsara(samvatsara.index, 'sa');
+  const rithuDevaMap: Record<number, string> = {
+    0: 'वसन्त ऋतौ',
+    1: 'ग्रीष्म ऋतौ',
+    2: 'वर्षा ऋतौ',
+    3: 'शरद् ऋतौ',
+    4: 'हेमन्त ऋतौ',
+    5: 'शिशिर ऋतौ'
+  };
+  const rithuDeva = rithuDevaMap[rithuDef.index] || 'वसन्त ऋतौ';
+  const maasaDevaMap: Record<number, string> = {
+    0: 'मेष मासे', 1: 'वृषभ मासे', 2: 'मिथुन मासे', 3: 'कर्कट मासे',
+    4: 'सिंह मासे', 5: 'कन्या मासे', 6: 'तुला मासे', 7: 'वृश्चिक मासे',
+    8: 'धनुर् मासे', 9: 'मकर मासे', 10: 'कुम्भ मासे', 11: 'मीन मासे'
+  };
+  const maasaDeva = maasaDevaMap[solarMonth.index] || `${sankalpamMaasam} मासे`;
+
+  const sanskritText = `${samvatsaraDeva} नाम संवत्सरे, ${ayanam.nameSanskrit === 'Uttarayana' ? 'उत्तरायणे' : 'दक्षिणायने'}, ${rithuDeva}, ${maasaDeva}, ${tithi.paksha === 'Shukla' ? 'शुक्ल' : 'कृष्ण'} पक्षे, ${sankalpamTithiDeva}, शुभतिथौ, ${sankalpamVasaraDeva} वासरे, ${sankalpamNakshatraDeva} नक्षत्र-युक्तायां, श्रीविष्णुयोग, श्रीविष्णुकरण, शुभयोग, शुभकरण, एवं-गुण-विशेषेण विशिष्टायाम् अस्यां शुभतिथौ, श्री भगवदाज्ञया श्रीमन्नारायण प्रीत्यर्थम्।`;
   const transliteration = `${sankalpamSamvatsara} nāma saṁvatsarE, ${ayanamTerm}, ${sankalpamRithu} ṛthau, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, śubha-thithau, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakṣatra-yuktāyām, Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham.`;
   const isUttara = ayanam.nameSanskrit === 'Uttarayana';
   const tamilMeaning = `${samvatsara.nameTamil} என்னும் பெயர் கொண்ட புண்ணிய வருடத்தில், ${isUttara ? 'உத்தராயண புண்ணிய காலத்தில்' : 'தக்ஷிணாயண புண்ணிய காலத்தில்'}, ${rithu.nameTamil} பருவத்தில், ${solarMonth.nameTamil} மாதத்தில், ${tithi.pakshaTamil}த்தில், புண்ணியமிக்க ${tithi.nameTamil} திதியாகிய இந்நாளில், ${sankalpamVasara} வாசரே, ${nakshatra.nameTamil} நட்சத்திரமும் கூடியுள்ள இந்த சுபவேளையில், மங்களகரமான ஸ்ரீ விஷ்ணு யோகம், விஷ்ணு கரணம், சுப யோகம் மற்றும் சுப கரணங்கள் பொருந்தியதும், இத்தகைய திவ்ய கல்யாண குண விசேஷங்கள் அனைத்தும் ஒருங்கே அமையப்பெற்ற இந்த மகா புண்ணிய சுப திதியில், எம்பெருமான் ஸ்ரீமந் நாராயணனின் திவ்ய திருவுள்ளப்படி (ஆணைப்படி), அந்த பரம புருஷனின் பரிபூரண பிரீதிக்காகவும் திருவுள்ள உகப்புக்காகவும் அடியேனால் சமர்ப்பிக்கப்படும் பிரார்த்தனை...`;
