@@ -386,7 +386,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
         {/* Dynamic Formula Text */}
         <div className="bg-[#FAF7F2] px-3.5 py-2.5 rounded-lg border border-[#D9D0C3] mb-3">
           <p className="text-xs font-mono text-[#4A423B] font-medium">
-            recitation formula: &lt;samvatsaram&gt; nāma samvatsarE, &lt;ayanam&gt; (DakshinaayanE / UttaraayanE), &lt;rithu&gt; rithow, &lt;maasam&gt; maasE, &lt;paksham&gt; pakshE, &lt;tithi&gt;-yam, &lt;vasara&gt; vāsarE, &lt;nakshatram&gt; nakshatra-yuktāyām, Śubha-thithow ({VIEW_UI_LABELS.shubaThithow[language] || VIEW_UI_LABELS.shubaThithow.en})
+            recitation formula: &lt;samvatsaram&gt; nāma samvatsarE, &lt;ayanam&gt; (DakshinaayanE / UttaraayanE), &lt;rithu&gt; rithow, &lt;maasam&gt; maasE, &lt;paksham&gt; pakshE, &lt;tithi&gt;-yam, Śubha-thithow ({VIEW_UI_LABELS.shubaThithow[language] || VIEW_UI_LABELS.shubaThithow.en}), &lt;vasara&gt; vāsarE, &lt;nakshatram&gt; nakshatra-yuktāyām, Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham
           </p>
         </div>
 

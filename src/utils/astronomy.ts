@@ -591,7 +591,7 @@ export function calculateDailyPanchangam(
   if (isSankranti) specialObservances.push(`${solarMonth.nameTamil} மாதப் பிறப்பு (Maasa Pirappu Tarpanam)`);
 
   // Sankalpam text construction:
-  // "<samvatsaram> nama samvatsarE, <ayanam> ayanE, <rithu> rithow, <maasam> maasE, <paksham> pakshE, <tithi>-yam, <vasara> vāsarE, Śubha-thithow"
+  // "<samvatsaram> nāma samvatsarE, <ayanam> (DakshinaayanE / UttaraayanE), <rithu> rithow, <maasam> maasE, <paksham> pakshE, <tithi>-yam, Śubha-thithow, <vasara> vāsarE, <nakshatram> nakshatra-yuktāyām, Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham."
   const sankalpamSamvatsara = samvatsara.nameSanskrit;
   const sankalpamAyanam = ayanam.nameSanskrit;
   const sankalpamRithu = rithuDef.sankalpamTerm;
@@ -609,11 +609,22 @@ export function calculateDailyPanchangam(
   const sankalpamNakshatra = nakshatraDef.sanskrit;
   const sankalpamNakshatraDeva = NAKSHATRAS_LOCALIZED[nakshatraIndex]?.sa || nakshatraDef.sanskrit;
 
+  const tithiDevaMap: Record<number, string> = {
+    1: 'प्रथमायाम्', 2: 'द्वितीयायाम्', 3: 'तृतीयायाम्', 4: 'चतुर्थ्याम्', 5: 'पञ्चम्याम्',
+    6: 'षष्ठ्याम्', 7: 'सप्तम्याम्', 8: 'अष्टम्याम्', 9: 'नवम्याम्', 10: 'दशम्याम्',
+    11: 'एकादश्याम्', 12: 'द्वादश्याम्', 13: 'त्रयोदश्याम्', 14: 'चतुर्दश्याम्', 15: 'पौर्णमास्याम्',
+    16: 'प्रथमायाम्', 17: 'द्वितीयायाम्', 18: 'तृतीयायाम्', 19: 'चतुर्थ्याम्', 20: 'पञ्चम्याम्',
+    21: 'षष्ठ्याम्', 22: 'सप्तम्याम्', 23: 'अष्टम्याम्', 24: 'नवम्याम्', 25: 'दशम्याम्',
+    26: 'एकादश्याम्', 27: 'द्वादश्याम्', 28: 'त्रयोदश्याम्', 29: 'चतुर्दश्याम्', 30: 'अमावास्यायाम्'
+  };
+  const sankalpamTithiDeva = tithiDevaMap[tithi.index] || 'शुभतिथौ';
+
   const ayanamTerm = sankalpamAyanam === 'Dakshinayana' ? 'DakshinaayanE' : 'UttaraayanE';
-  const ttsRecitation = `${sankalpamSamvatsara} nāma samvatsarE, ${ayanamTerm}, ${sankalpamRithu} rithow, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakshatra-yuktāyām, Śubha-thithow.`;
-  const sanskritText = `${samvatsara.nameSanskrit} नाम संवत्सरे, ${ayanam.nameSanskrit === 'Uttarayana' ? 'उत्तरायणे' : 'दक्षिणायने'}, ${rithuDef.sanskrit} ऋतौ, ${sankalpamMaasam} मासे, ${tithi.paksha === 'Shukla' ? 'शुक्ल' : 'कृष्ण'} पक्षे, ${sankalpamTithi}, ${sankalpamVasaraDeva} वासरे, ${sankalpamNakshatraDeva} नक्षत्र-युक्तायां, शुभतिथौ।`;
-  const transliteration = `${sankalpamSamvatsara} nāma saṁvatsarE, ${ayanamTerm}, ${sankalpamRithu} ṛthau, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakṣatra-yuktāyām, śubha-thithau.`;
-  const tamilMeaning = `${samvatsara.nameTamil} வருடம், ${ayanam.nameTamil}, ${rithu.nameTamil}, ${solarMonth.nameTamil} மாதம், ${tithi.pakshaTamil}, ${tithi.nameTamil}, ${nakshatra.nameTamil} நக்ஷத்ர-யுக்தாயாம் சுப திதியில்...`;
+  const ttsRecitation = `${sankalpamSamvatsara} nāma samvatsarE, ${ayanamTerm}, ${sankalpamRithu} rithow, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, Śubha-thithow, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakshatra-yuktāyām, Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham.`;
+  const sanskritText = `${samvatsara.nameSanskrit} नाम संवत्सरे, ${ayanam.nameSanskrit === 'Uttarayana' ? 'उत्तरायणे' : 'दक्षिणायने'}, ${rithuDef.sanskrit} ऋतौ, ${sankalpamMaasam} मासे, ${tithi.paksha === 'Shukla' ? 'शुक्ल' : 'कृष्ण'} पक्षे, ${sankalpamTithiDeva}, शुभतिथौ, ${sankalpamVasaraDeva} वासरे, ${sankalpamNakshatraDeva} नक्षत्र-युक्तायां, श्रीविष्णुयोग, श्रीविष्णुकरण, शुभयोग, शुभकरण, एवं-गुण-विशेषेण विशिष्टायाम् अस्यां शुभतिथौ, श्री भगवदाज्ञया श्रीमन्नारायण प्रीत्यर्थम्।`;
+  const transliteration = `${sankalpamSamvatsara} nāma saṁvatsarE, ${ayanamTerm}, ${sankalpamRithu} ṛthau, ${sankalpamMaasam} maasE, ${sankalpamPaksham} pakshE, ${sankalpamTithi}, śubha-thithau, ${sankalpamVasara} vāsarE, ${sankalpamNakshatra} nakṣatra-yuktāyām, Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham.`;
+  const isUttara = ayanam.nameSanskrit === 'Uttarayana';
+  const tamilMeaning = `${samvatsara.nameTamil} என்னும் பெயர் கொண்ட புண்ணிய வருடத்தில், ${isUttara ? 'உத்தராயண புண்ணிய காலத்தில்' : 'தக்ஷிணாயண புண்ணிய காலத்தில்'}, ${rithu.nameTamil} பருவத்தில், ${solarMonth.nameTamil} மாதத்தில், ${tithi.pakshaTamil}த்தில், புண்ணியமிக்க ${tithi.nameTamil} திதியாகிய இந்நாளில், ${sankalpamVasara} வாசரே, ${nakshatra.nameTamil} நட்சத்திரமும் கூடியுள்ள இந்த சுபவேளையில், மங்களகரமான ஸ்ரீ விஷ்ணு யோகம், விஷ்ணு கரணம், சுப யோகம் மற்றும் சுப கரணங்கள் பொருந்தியதும், இத்தகைய திவ்ய கல்யாண குண விசேஷங்கள் அனைத்தும் ஒருங்கே அமையப்பெற்ற இந்த மகா புண்ணிய சுப திதியில், எம்பெருமான் ஸ்ரீமந் நாராயணனின் திவ்ய திருவுள்ளப்படி (ஆணைப்படி), அந்த பரம புருஷனின் பரிபூரண பிரீதிக்காகவும் திருவுள்ள உகப்புக்காகவும் அடியேனால் சமர்ப்பிக்கப்படும் பிரார்த்தனை...`;
 
   const sankalpamElements: SankalpamElements = {
     samvatsaraIndex: samvatsara.index,

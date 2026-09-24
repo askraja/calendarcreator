@@ -815,6 +815,8 @@ export interface SankalpamElements {
   vasaraNameSanskrit?: string;
   nakshatraIndex?: number;
   nakshatraNameSanskrit?: string;
+  tithiSankalpamSuffix?: string;
+  rithuSankalpamTerm?: string;
 }
 
 export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: SupportedLanguage): string => {
@@ -823,6 +825,7 @@ export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: Supp
   const rithu = getLocalizedRithu(data.rithuSanskrit, lang);
   const month = getLocalizedSolarMonth(data.solarMonthIndex, lang).name;
   const isShukla = data.paksha === 'Shukla';
+  const isUttara = data.ayanamSanskrit === 'Uttarayana';
   const tithi = getLocalizedTithiName(data.tithiIndex, lang);
   const vIdx = (data.vasaraIndex !== undefined ? data.vasaraIndex : 0) % 7;
   const vInfo = SANKALPAM_VASARAS[vIdx] || SANKALPAM_VASARAS[0];
@@ -830,24 +833,131 @@ export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: Supp
   const nakName = getLocalizedNakshatra(nakIdx, lang);
 
   switch (lang) {
-    case 'te':
-      return `${samvatsara} నామ సంవత్సరము, ${ayanam}, ${rithu}, ${month} మాసము, ${isShukla ? 'శుక్లపక్షము' : 'కృష్ణపక్షము'}, ${tithi} తిథి, ${vInfo.te}నాడు, ${nakName} నక్షత్ర-యుక్తాయాం శుభ తిథియందు...`;
-    case 'kn':
-      return `${samvatsara} ನಾಮ ಸಂವತ್ಸರ, ${ayanam}, ${rithu}, ${month} ಮಾಸ, ${isShukla ? 'ಶುಕ್ಲಪಕ್ಷ' : 'ಕೃಷ್ಣಪಕ್ಷ'}, ${tithi} ತಿಥಿ, ${vInfo.kn}ದಂದು, ${nakName} ನಕ್ಷತ್ರ-ಯುಕ್ತಾಯಾಂ ಶುಭ ತಿಥಿಯಲ್ಲಿ...`;
-    case 'sa':
-      return `${data.samvatsaraNameSanskrit} नाम संवत्सरे, ${ayanam}, ${rithu} ऋतौ, ${data.solarMonthNameSanskrit} मासे, ${isShukla ? 'शुक्लपक्षे' : 'कृष्णपक्षे'}, ${tithi} तिथौ, ${vInfo.devanagari} वासरे, ${nakName} नक्षत्र-युक्तायां शुभतिथौ...`;
     case 'ta':
-      return `${samvatsara} வருடம், ${ayanam}, ${rithu}, ${month} மாதம், ${isShukla ? 'சுக்கில பக்ஷம்' : 'கிருஷ்ண பக்ஷம்'}, ${tithi} திதி, ${vInfo.ta}க்கிழமையில், ${nakName} நக்ஷத்ர-யுக்தாயாம் சுப திதியில்...`;
+      return `${samvatsara} என்னும் பெயர் கொண்ட புண்ணிய வருடத்தில், ${isUttara ? 'உத்தராயண புண்ணிய காலத்தில்' : 'தக்ஷிணாயண புண்ணிய காலத்தில்'}, ${rithu} பருவத்தில், ${month} மாதத்தில், ${isShukla ? 'வளர்பிறையாகிய சுக்ல பக்ஷத்தில்' : 'தேய்பிறையாகிய கிருஷ்ண பக்ஷத்தில்'}, புண்ணியமிக்க ${tithi} திதியாகிய இந்நாளில், ${vInfo.ta}க்கிழமையில், ${nakName} நட்சத்திரமும் கூடியுள்ள இந்த சுபவேளையில், மங்களகரமான ஸ்ரீ விஷ்ணு யோகம், விஷ்ணு கரணம், சுப யோகம் மற்றும் சுப கரணங்கள் பொருந்தியதும், இத்தகைய திவ்ய கல்யாண குண விசேஷங்கள் அனைத்தும் ஒருங்கே அமையப்பெற்ற இந்த மகா புண்ணிய சுப திதியில், எம்பெருமான் ஸ்ரீமந் நாராயணனின் திவ்ய திருவுள்ளப்படி (ஆணைப்படி), அந்த பரம புருஷனின் பரிபூரண பிரீதிக்காகவும் திருவுள்ள உகப்புக்காகவும் அடியேனால் சமர்ப்பிக்கப்படும் பிரார்த்தனை...`;
+
+    case 'te':
+      return `${samvatsara} అనే పేరుగల పవిత్ర సంవత్సరంలో, ${isUttara ? 'ఉత్తరాయణ పుణ్యకాలంలో' : 'దక్షిణాయన పుణ్యకాలంలో'}, ${rithu} ఋతువులో, ${month} మాసంలో, ${isShukla ? 'శుక్లపక్షంలో (శుద్ధ పక్షం)' : 'కృష్ణపక్షంలో (బహుళ పక్షం)'}, పవిత్రమైన ${tithi} తిథియైన ఈ శుభదినమున, ${vInfo.te}నాడు, ${nakName} నక్షత్రముతో కూడిన శుభవేళలో, మంగళకరమైన శ్రీ విష్ణు యోగము, విష్ణు కరణము, శుభ యోగము మరియు శుభ కరణములతో సమన్వితమై, ఇటువంటి సమస్త దివ్య కళ్యాణ విశేష గుణములతో కూడిన ఈ పరమ పవిత్రమైన శుభ తిథియందు, సర్వేశ్వరుడైన పరమాత్ముని దివ్య ఆజ్ఞానుసారము, శ్రీమన్నారాయణుని సంపూర్ణ ప్రీత్యర్థమై (కృపాకటాక్షముల కొరకు)...`;
+
+    case 'kn':
+      return `${samvatsara} ಎಂಬ ಹೆಸರಿನ ಪವಿತ್ರ ಸಂವತ್ಸರದಲ್ಲಿ, ${isUttara ? 'ಉತ್ತರಾಯಣ ಪುಣ್ಯಕಾಲದಲ್ಲಿ' : 'ದಕ್ಷಿಣಾಯನ ಪುಣ್ಯಕಾಲದಲ್ಲಿ'}, ${rithu} ಋತುವಿನಲ್ಲಿ, ${month} ಮಾಸದಲ್ಲಿ, ${isShukla ? 'ಶುಕ್ಲಪಕ್ಷದಲ್ಲಿ (ಬೆಳುದಿಂಗಳ ಪಕ್ಷ)' : 'ಕೃಷ್ಣಪಕ್ಷದಲ್ಲಿ (ಕತ್ತಲೆಯ ಪಕ್ಷ)'}, ಪವಿತ್ರವಾದ ${tithi} ತಿಥಿಯಾದ ಈ ಮಂಗಳಕರ ದಿನದಲ್ಲಿ, ${vInfo.kn}ದಂದು, ${nakName} ನಕ್ಷತ್ರದೊಂದಿಗೆ ಕೂಡಿದ ಶುಭ ವೇಳೆಯಲ್ಲಿ, ಮಂಗಳಕರವಾದ ಶ್ರೀ ವಿಷ್ಣು ಯೋಗ, ವಿಷ್ಣು ಕರಣ, ಶುಭ ಯೋಗ ಹಾಗೂ ಶುಭ ಕರಣಗಳಿಂದ ಕೂಡಿ, ಇಂತಹ ಸಕಲ ದಿವ್ಯ ಮಂಗಳ ಗುಣವಿಶೇಷಗಳಿಂದ ಶೋಭಿಸುವ ಈ ಪರಮ ಪವಿತ್ರ ಶುಭ ತಿಥಿಯಲ್ಲಿ, ಸರ್ವೇಶ್ವರನಾದ ಭಗವಂತನ ದಿವ್ಯ ಆಜ್ಞೆಯಂತೆ, ಶ್ರೀಮನ್ನಾರಾಯಣನ ಪರಿಪೂರ್ಣ ಪ್ರೀತಿ ಮತ್ತು ಅನುಗ್ರಹಕ್ಕಾಗಿ...`;
+
     case 'ml':
-      return `${samvatsara} നാമ വർഷം, ${ayanam}, ${rithu}, ${month} മാസം, ${isShukla ? 'ശുക്ലപക്ഷം' : 'കൃഷ്ണപക്ഷം'}, ${tithi} തിഥി, ${vInfo.ml} ദിനത്തിൽ, ${nakName} നക്ഷത്ര-യുക്തായ‍ാം ശുഭ തിഥിയിൽ...`;
+      return `${samvatsara} എന്ന് നാമധേയമുള്ള പുണ്യ വർഷത്തിൽ, ${isUttara ? 'ഉത്തരായന പുണ്യകാലത്ത്' : 'ദക്ഷിണായന പുണ്യകാലത്ത്'}, ${rithu} ഋതുവിൽ, ${month} മാസത്തിൽ, ${isShukla ? 'ശുക്ലപക്ഷത്തിൽ (വെളുത്ത പക്ഷം)' : 'കൃഷ്ണപക്ഷത്തിൽ (കറുത്ത പക്ഷം)'}, പവിത്രമായ ${tithi} തിഥിയായ ഈ പുണ്യദിനത്തിൽ, ${vInfo.ml} ദിനത്തിൽ, ${nakName} നക്ഷത്രത്തോടു ചേർന്നുള്ള ഈ ശുഭമുഹൂർത്തത്തിൽ, മംഗളകരമായ ശ്രീ വിഷ്ണു യോഗം, വിഷ്ണു കരണം, ശുഭ യോഗം, ശുഭ കരണം എന്നിവയാൽ അനുഗൃഹീതമായതും, സർവ്വ ദിവ്യ ഗുണവിശേഷങ്ങളാലും അലങ്കൃതമായ ഈ പരമ പവിത്ര ശുഭതിഥിയിൽ, സർവ്വേശ്വരനായ പരമാത്മാവിന്റെ ദിവ്യാജ്ഞയാൽ, ശ്രീമൻ നാരായണന്റെ പരമ പ്രീതിക്കും കാരുണ്യത്തിനുമായി...`;
+
+    case 'sa':
+      return `${data.samvatsaraNameSanskrit}-नाम्नि संवत्सरे, ${isUttara ? 'उत्तरायणे' : 'दक्षिणायने'} पुण्ये काले, ${data.rithuSanskrit}-ऋतौ, ${data.solarMonthNameSanskrit}-मासे, ${isShukla ? 'शुक्लपक्षे' : 'कृष्णपक्षे'}, पुण्यायां ${tithi}-तिथौ, ${vInfo.devanagari}-वासरे, ${nakName}-नक्षत्रेण युक्तायां शुभवेलायाम्, श्रीविष्णुयोग-विष्णुकरण-शुभयोग-शुभकरणादिसमन्वितायाम्, एवंविध-कल्याणगुणविशेषण-विशिष्टायाम् अस्यां परमपवित्रायां शुभतिथौ, सर्वेश्वरस्य भगवतः दिव्य-आज्ञया श्रीमन्नारायणस्य प्रीति-प्रसादाय...`;
+
     case 'mr':
-      return `${samvatsara} संवत्सर, ${ayanam}, ${rithu}, ${month} महिना, ${isShukla ? 'शुक्लपक्ष' : 'कृष्णपक्ष'}, ${tithi} तिथी, ${vInfo.mr} दिवशी, ${nakName} नक्षत्र-युक्तायां शुभ तिथीला...`;
+      return `${samvatsara} नावाच्या पवित्र संवत्सरामध्ये, ${isUttara ? 'उत्तरायण पुण्यकाळात' : 'दक्षिणायन पुण्यकाळात'}, ${rithu} ऋतूमध्ये, ${month} महिन्यात, ${isShukla ? 'शुक्लपक्षात' : 'कृष्णपक्षात'}, पवित्र ${tithi} तिथीच्या या मंगलदिनी, ${vInfo.mr} दिवशी, ${nakName} नक्षत्राने युक्त अशा शुभ मुहूर्तावर, मंगलमय श्रीविष्णु योग, विष्णू करण, शुभ योग व शुभ करणाने संपन्न, अशा सर्व दिव्य कल्याणकारी गुणविशेषांनी युक्त असलेल्या या अत्यंत पवित्र शुभ तिथीला, परमेश्वर भगवंतांच्या दिव्य आज्ञेने, श्रीमन्नारायणाच्या संपूर्ण प्रीत्यर्थ व कृपेसाठी...`;
+
     case 'bn':
-      return `${samvatsara} সংবৎসর, ${ayanam}, ${rithu}, ${month} মাস, ${isShukla ? 'শুক্লপক্ষ' : 'কৃষ্ণপক্ষ'}, ${tithi} তিথি, ${vInfo.bn}বারে, ${nakName} নক্ষত্র-যুক্তায়াং শুভ তিথিতে...`;
+      return `${samvatsara} নামক পবিত্র সংবৎসরে, ${isUttara ? 'উত্তরায়ণ পুণ্যকালে' : 'দক্ষিণায়ন পুণ্যকালে'}, ${rithu} ঋতুতে, ${month} মাসে, ${isShukla ? 'শুক্লপক্ষে' : 'কৃষ্ণপক্ষে'}, পবিত্র ${tithi} তিথির এই শুভ দিনে, ${vInfo.bn}বারে, ${nakName} নক্ষত্রযুক্ত এই শুভ লগ্নে, মঙ্গলময় শ্রী বিষ্ণু যোগ, বিষ্ণু করণ, শুভ যোগ ও শুভ করণে সুশোভিত, এই সকল পরম কল্যাণময় গুণাবলীতে বিভূষিত এই মহাপবিত্র শুভ তিথিতে, পরমেশ্বর শ্রীভগবানের দিব্য আদেশে এবং শ্রীমন্-নারায়ণের পরম প্রীতি ও কৃপাকটাক্ষ লাভের উদ্দেশ্যে...`;
+
     case 'en':
     default:
-      return `In the year of ${data.samvatsaraNameSanskrit}, during ${data.ayanamSanskrit}, in ${data.rithuSanskrit} season, ${data.solarMonthNameSanskrit} solar month, ${data.paksha} Paksha, on ${data.tithiNameSanskrit} tithi, on ${vInfo.en}, combined with ${nakName} nakshatra (${nakName} nakshatra-yuktāyām), on this auspicious day (Śubha-thithow)...`;
+      return `In the sacred year named ${data.samvatsaraNameSanskrit}, during the auspicious ${isUttara ? 'Northern course (Uttarayana)' : 'Southern course (Dakshinayana)'}, in ${data.rithuSanskrit} season, in the solar month of ${data.solarMonthNameSanskrit}, ${isShukla ? 'in the waxing fortnight (Shukla Paksha)' : 'in the waning fortnight (Krishna Paksha)'}, on the sacred day of ${data.tithiNameSanskrit} tithi, on ${vInfo.en}, combined with the auspicious star of ${nakName}, endowed with divine Sri Vishnu Yoga, Sri Vishnu Karana, auspicious Yoga and Karana, adorned with all these exalted spiritual virtues on this distinguished sacred auspicious day, by the divine command of the Supreme Lord and solely for the pleasure and grace of Lord Sriman Narayana...`;
   }
+};
+
+// Precise script mappings for full Vedic Sankalpam Mantra recitation across languages
+const SANKALPAM_TITHI_SUFFIX_SCRIPT: Record<number, Record<SupportedLanguage, string>> = {
+  1: { en: 'Prathamaayam', sa: 'प्रथमायाम्', mr: 'प्रथमायाम्', ta: 'ப்ரதமாயாம்', te: 'ప్రథమాయాం', kn: 'ಪ್ರಥಮಾಯಾಂ', ml: 'പ്രഥമായാം', bn: 'প্রথমাযাং' },
+  2: { en: 'Dvithiyaayam', sa: 'द्वितीयायाम्', mr: 'द्वितीयायाम्', ta: 'த்விதீயாயாம்', te: 'ద్వితీయాయాం', kn: 'ದ್ವಿತೀಯಾಯಾಂ', ml: 'ദ്വിതീയായാം', bn: 'দ্বিতীযাযাং' },
+  3: { en: 'Thrithiyaayam', sa: 'तृतीयायाम्', mr: 'तृतीयायाम्', ta: 'த்ருதீயாயாம்', te: 'తృతీయాయాం', kn: 'ತೃತೀಯಾಯಾಂ', ml: 'തൃതീയായാം', bn: 'তৃতীযাযাং' },
+  4: { en: 'Chathurthyaam', sa: 'चतुर्थ्याम्', mr: 'चतुर्थ्याम्', ta: 'சதுர்த்யாம்', te: 'చతుర్థ్యాం', kn: 'ಚತುರ್ಥ್ಯಾಂ', ml: 'ചതുർത്ഥ്യാം', bn: 'চতুর্থ্যাং' },
+  5: { en: 'Panchamyaam', sa: 'पञ्चम्याम्', mr: 'पञ्चम्याम्', ta: 'பஞ்சமியாம்', te: 'పంచమ్యాం', kn: 'ಪಂಚಮ್ಯಾಂ', ml: 'പഞ്ചമ്യാം', bn: 'পঞ্চম্যাং' },
+  6: { en: 'Shashtyaam', sa: 'षष्ठ्याम्', mr: 'षष्ठ्याम्', ta: 'ஷஷ்ட்யாம்', te: 'షష్ఠ్యాం', kn: 'ಷಷ್ಠ್ಯಾಂ', ml: 'ഷഷ്ഠ്യാം', bn: 'ষষ্ঠ্যাং' },
+  7: { en: 'Sapthamyaam', sa: 'सप्तम्याम्', mr: 'सप्तम्याम्', ta: 'ஸப்தமியாம்', te: 'సప్తమ్యాం', kn: 'ಸಪ್ತಮ್ಯಾಂ', ml: 'സപ്തമ്യാം', bn: 'সপ্তম্যাং' },
+  8: { en: 'Ashtamyaam', sa: 'अष्टम्याम्', mr: 'अष्टम्याम्', ta: 'அஷ்டமியாம்', te: 'అష్టమ్యాం', kn: 'ಅಷ್ಟಮ್ಯಾಂ', ml: 'അഷ്ടമ്യാം', bn: 'অষ্টম্যাং' },
+  9: { en: 'Navamyaam', sa: 'नवम्याम्', mr: 'नवम्याम्', ta: 'நவமியாம்', te: 'నవమ్యాం', kn: 'ನವಮ್ಯಾಂ', ml: 'നവമ്യാം', bn: 'নবম্যাং' },
+  10: { en: 'Dashamyaam', sa: 'दशम्याम्', mr: 'दशम्याम्', ta: 'தசமியாம்', te: 'దశమ్యాం', kn: 'ದಶಮ್ಯಾಂ', ml: 'ദശമ്യാം', bn: 'দশম্যাং' },
+  11: { en: 'Ekaadashyaam', sa: 'एकादश्याम्', mr: 'एकादश्याम्', ta: 'ஏகாதச்யாம்', te: 'ఏకాదశ్యాం', kn: 'ಏಕಾದಶ್ಯಾಂ', ml: 'ഏകാദശ്യാം', bn: 'একাদশ্যাং' },
+  12: { en: 'Dvaadashyaam', sa: 'द्वादश्याम्', mr: 'द्वादश्याम्', ta: 'த்வாதச்யாம்', te: 'ద్వాదశ్యాం', kn: 'ದ್ವಾದಶ್ಯಾಂ', ml: 'ദ്വാദശ്യാം', bn: 'দ্বাদশ্যাং' },
+  13: { en: 'Thrayodashyaam', sa: 'त्रयोदश्याम्', mr: 'त्रयोदश्याम्', ta: 'த்ரயோதச்யாம்', te: 'త్రయోదశ్యాం', kn: 'ತ್ರಯೋದಶ್ಯಾಂ', ml: 'ത്രയോദശ്യാം', bn: 'ত্রযোদশ্যাং' },
+  14: { en: 'Chathurdashyaam', sa: 'चतुर्दश्याम्', mr: 'चतुर्दश्याम्', ta: 'சதுர்தச்யாம்', te: 'చతుర్దశ్యాం', kn: 'ಚತುರ್ದಶ್ಯಾಂ', ml: 'ചതുർദ്ദശ്യാം', bn: 'চতুর্দশ্যাং' },
+  15: { en: 'Pournamaasyaam', sa: 'पौर्णमास्याम्', mr: 'पौर्णमास्याम्', ta: 'பௌர்ணமாஸ்யாம்', te: 'పౌర్ణమాస్యాం', kn: 'ಪೌರ್ಣಮಾಸ್ಯಾಂ', ml: 'പൗർണ്ണമാസ്യാം', bn: 'পৌর্ণমাস্যাং' },
+  16: { en: 'Prathamaayam', sa: 'प्रथमायाम्', mr: 'प्रथमायाम्', ta: 'ப்ரதமாயாம்', te: 'ప్రథమాయాం', kn: 'ಪ್ರಥಮಾಯಾಂ', ml: 'പ്രഥമായാം', bn: 'প্রথমাযাং' },
+  17: { en: 'Dvithiyaayam', sa: 'द्वितीयायाम्', mr: 'द्वितीयायाम्', ta: 'த்விதீயாயாம்', te: 'ద్వితీయాయాం', kn: 'ದ್ವಿತೀಯಾಯಾಂ', ml: 'ദ്വിതീയായാം', bn: 'দ্বিতীযাযাং' },
+  18: { en: 'Thrithiyaayam', sa: 'तृतीयायाम्', mr: 'तृतीयायाम्', ta: 'த்ருதீயாயாம்', te: 'తృతీయాయాం', kn: 'ತೃತೀಯಾಯಾಂ', ml: 'തൃതീയായാം', bn: 'তৃতীযাযাং' },
+  19: { en: 'Chathurthyaam', sa: 'चतुर्थ्याम्', mr: 'चतुर्थ्याम्', ta: 'சதுர்த்யாம்', te: 'చతుర్థ్యాం', kn: 'ಚತುರ್ಥ್ಯಾಂ', ml: 'ചതുർത്ഥ്യാം', bn: 'চতুর্থ্যাং' },
+  20: { en: 'Panchamyaam', sa: 'पञ्चम्याम्', mr: 'पञ्चम्याम्', ta: 'பஞ்சமியாம்', te: 'పంచమ్యాం', kn: 'ಪಂಚಮ್ಯಾಂ', ml: 'പഞ്ചമ്യാം', bn: 'পঞ্চম্যাং' },
+  21: { en: 'Shashtyaam', sa: 'षष्ठ्याम्', mr: 'षष्ठ्याम्', ta: 'ஷஷ்ட்யாம்', te: 'షష్ఠ్యాం', kn: 'ಷಷ್ಠ್ಯಾಂ', ml: 'ഷഷ്ഠ്യാം', bn: 'ষষ্ঠ্যাং' },
+  22: { en: 'Sapthamyaam', sa: 'सप्तम्याम्', mr: 'सप्तम्याम्', ta: 'ஸப்தமியாம்', te: 'ಸప్తಮ್ಯಾం', kn: 'ಸಪ್ತಮ್ಯಾಂ', ml: 'സപ്തമ്യാം', bn: 'সপ্তম্যাং' },
+  23: { en: 'Ashtamyaam', sa: 'अष्टम्याम्', mr: 'अष्टम्याम्', ta: 'அஷ்டமியாம்', te: 'అష్టమ్యాం', kn: 'ಅಷ್ಟಮ್ಯಾಂ', ml: 'അഷ്ടമ്യാം', bn: 'অষ্টম্যাং' },
+  24: { en: 'Navamyaam', sa: 'नवम्याम्', mr: 'नवम्याम्', ta: 'நவமியாம்', te: 'నవమ్యాం', kn: 'ನವಮ್ಯಾಂ', ml: 'നവമ്യാം', bn: 'নবম্যাং' },
+  25: { en: 'Dashamyaam', sa: 'दशम्याम्', mr: 'दशम्याम्', ta: 'தசமியாம்', te: 'దశమ్యాం', kn: 'ದಶಮ್ಯಾಂ', ml: 'ദശമ്യാം', bn: 'দশম্যাং' },
+  26: { en: 'Ekaadashyaam', sa: 'एकादश्याम्', mr: 'एकादश्याम्', ta: 'ஏகாதச்யாம்', te: 'ఏకాదశ్యాం', kn: 'ಏಕಾದಶ್ಯಾಂ', ml: 'ഏകാദശ്യാം', bn: 'একাদশ্যাং' },
+  27: { en: 'Dvaadashyaam', sa: 'द्वादश्याम्', mr: 'द्वादश्याम्', ta: 'த்வாதச்யாம்', te: 'ద్వాదశ్యాం', kn: 'ದ್ವಾದಶ್ಯಾಂ', ml: 'ദ്വാദശ്യാം', bn: 'দ্বাদশ্যাং' },
+  28: { en: 'Thrayodashyaam', sa: 'त्रयोदश्याम्', mr: 'त्रयोदश्याम्', ta: 'த்ரயோதச்யாம்', te: 'త్రయోదశ్యాం', kn: 'ತ್ರಯೋದಶ್ಯಾಂ', ml: 'ത്രയോദശ്യാം', bn: 'ত্রযোদশ্যাং' },
+  29: { en: 'Chathurdashyaam', sa: 'चतुर्दश्याम्', mr: 'चतुर्दश्याम्', ta: 'சதுர்தச்யாம்', te: 'చతుర్దశ్యాం', kn: 'ಚತುರ್ದಶ್ಯಾಂ', ml: 'ചതുർദ്ദശ്യാം', bn: 'চতুর্দশ্যাং' },
+  30: { en: 'Amaavaasyaam', sa: 'अमावास्यायाम्', mr: 'अमावास्यायाम्', ta: 'அமாவாஸ்யாயாம்', te: 'అమావాస్యాయాం', kn: 'ಅಮಾವಾಸ್ಯಾಯಾಂ', ml: 'അമാവാസ്യായാം', bn: 'অমাবস্যাযাং' },
+};
+
+const SANKALPAM_RITHU_RITHOW_MAP: Record<string, Record<SupportedLanguage, string>> = {
+  Vasanta: { en: 'Vasantha rithow', sa: 'वसन्त ऋतौ', mr: 'वसन्त ऋतौ', ta: 'வஸந்த ருதௌ', te: 'వసంత ఋతౌ', kn: 'ವಸಂತ ಋತೌ', ml: 'വസന്ത ഋതൗ', bn: 'বসন্ত ঋতৌ' },
+  Grishma: { en: 'Greeshma rithow', sa: 'ग्रीष्म ऋतौ', mr: 'ग्रीष्म ऋतौ', ta: 'க்ரீஷ்ம ருதௌ', te: 'గ్రీష్మ ఋతౌ', kn: 'ಗ್ರೀಷ್ಮ ಋತೌ', ml: 'ഗ്രീഷ്മ ഋതൗ', bn: 'গ্রীষ্ম ঋতৌ' },
+  Varsha: { en: 'Varsha rithow', sa: 'वर्षा ऋतौ', mr: 'वर्षा ऋतौ', ta: 'வர்ஷ ருதௌ', te: 'వర్ష ఋతౌ', kn: 'ವರ್ಷ ಋತೌ', ml: 'വർഷ ഋതൗ', bn: 'বর্ষা ঋতৌ' },
+  Sharad: { en: 'Sharath rithow', sa: 'शरद् ऋतौ', mr: 'शरद् ऋतौ', ta: 'சரத் ருதௌ', te: 'శరద్ ఋతౌ', kn: 'ಶರದ್ ಋತೌ', ml: 'ശരദ് ഋതൗ', bn: 'শরৎ ঋতৌ' },
+  Hemanta: { en: 'Hemantha rithow', sa: 'हेमन्त ऋतौ', mr: 'हेमन्त ऋतौ', ta: 'ஹேமந்த ருதௌ', te: 'హేమంత ఋతౌ', kn: 'ಹೇಮಂತ ಋತೌ', ml: 'ഹേമന്ത ഋതൗ', bn: 'হেমন্ত ঋতৌ' },
+  Shishira: { en: 'Shishira rithow', sa: 'शिशिर ऋतौ', mr: 'शिशिर ऋतौ', ta: 'சிசிர ருதௌ', te: 'శిశిర ఋతౌ', kn: 'ಶಿಶಿರ ಋತೌ', ml: 'ശിശിര ഋതൗ', bn: 'শিশির ঋতৌ' },
+};
+
+const SANKALPAM_RASHI_MAASE_MAP: Record<number, Record<SupportedLanguage, string>> = {
+  0: { en: 'Mesha maasE', sa: 'मेष मासे', mr: 'मेष मासे', ta: 'மேஷ மாஸே', te: 'మేష మాసే', kn: 'ಮೇಷ ಮಾಸೇ', ml: 'മേട മാസേ', bn: 'মেষ মাসে' },
+  1: { en: 'Vrishabha maasE', sa: 'वृषभ मासे', mr: 'वृषभ मासे', ta: 'ரிஷப மாஸே', te: 'వృషభ మాసే', kn: 'ವೃಷಭ ಮಾಸೇ', ml: 'ഇടവ മാസേ', bn: 'বৃষ মাসে' },
+  2: { en: 'Mithuna maasE', sa: 'मिथुन मासे', mr: 'मिथुन मासे', ta: 'மிதுன மாஸே', te: 'మిథున మాసే', kn: 'ಮಿಥುನ ಮಾಸೇ', ml: 'മിഥുന മാസേ', bn: 'মিথুন মাসে' },
+  3: { en: 'Kataka maasE', sa: 'कर्कट मासे', mr: 'कर्क मासे', ta: 'கடக மாஸே', te: 'కర్కాటక మాసే', kn: 'ಕರ್ಕಾಟಕ ಮಾಸೇ', ml: 'കർക്കടക മാസേ', bn: 'কর্কট মাসে' },
+  4: { en: 'Simha maasE', sa: 'सिंह मासे', mr: 'सिंह मासे', ta: 'ஸிம்ம மாஸே', te: 'సింహ మాసే', kn: 'ಸಿಂಹ ಮಾಸೇ', ml: 'ചിങ്ങ മാസേ', bn: 'সিংহ মাসে' },
+  5: { en: 'Kanya maasE', sa: 'कन्या मासे', mr: 'कन्या मासे', ta: 'கன்யா மாஸே', te: 'కన్యా మాసే', kn: 'ಕನ್ಯಾ ಮಾಸೇ', ml: 'കന്നി മാസേ', bn: 'কন্যা মাসে' },
+  6: { en: 'Tula maasE', sa: 'तुला मासे', mr: 'तुला मासे', ta: 'துலா மாஸே', te: 'తులా మాసే', kn: 'ತುಲಾ ಮಾಸೇ', ml: 'തുലാ മാസേ', bn: 'তুলা মাসে' },
+  7: { en: 'Vrischika maasE', sa: 'वृश्चिक मासे', mr: 'वृश्चिक मासे', ta: 'வ்ருச்சிக மாஸே', te: 'వృశ్చిక మాసే', kn: 'ವೃಶ್ಚಿಕ ಮಾಸೇ', ml: 'വൃശ്ചിക മാസേ', bn: 'বৃশ্চিক মাসে' },
+  8: { en: 'Dhanus maasE', sa: 'धनुर् मासे', mr: 'धनु मासे', ta: 'தநுர் மாஸே', te: 'ధనుర్ మాసే', kn: 'ಧನುರ್ ಮಾಸೇ', ml: 'ധനു മാസേ', bn: 'ধনু মাসে' },
+  9: { en: 'Makara maasE', sa: 'मकर मासे', mr: 'मकर मासे', ta: 'மகர மாஸே', te: 'మకర మాసే', kn: 'ಮಕರ ಮಾಸೇ', ml: 'മകര മാസേ', bn: 'মকর মাসে' },
+  10: { en: 'Kumbha maasE', sa: 'कुम्भ मासे', mr: 'कुम्भ मासे', ta: 'கும்ப மாஸே', te: 'కుంభ మాసే', kn: 'ಕುಂಭ ಮಾಸೇ', ml: 'കുംഭ മാസേ', bn: 'কুম্ভ মাসে' },
+  11: { en: 'Meena maasE', sa: 'मीन मासे', mr: 'मीन मासे', ta: 'மீன மாஸே', te: 'మీన మాసే', kn: 'ಮೀನ ಮಾಸೇ', ml: 'മീന മാസേ', bn: 'মীন মাসে' },
+};
+
+const SANKALPAM_PAKSHA_PAKSHE_MAP: Record<'Shukla' | 'Krishna', Record<SupportedLanguage, string>> = {
+  Shukla: { en: 'Shukla pakshE', sa: 'शुक्ल पक्षे', mr: 'शुक्ल पक्षे', ta: 'சுக்ல பக்ஷே', te: 'శుక్ల పక్షే', kn: 'ಶುಕ್ಲ ಪಕ್ಷೇ', ml: 'ശുക്ല പക്ഷേ', bn: 'শুক্ল পক্ষে' },
+  Krishna: { en: 'Krishna pakshE', sa: 'कृष्ण पक्षे', mr: 'कृष्ण पक्षे', ta: 'க்ருஷ்ண பக்ஷே', te: 'కృష్ణ పక్షే', kn: 'ಕೃಷ್ಣ ಪಕ್ಷೇ', ml: 'കൃഷ്ണ പക്ഷേ', bn: 'কৃষ্ণ পক্ষে' },
+};
+
+const SANKALPAM_AYANAM_AYANE_MAP: Record<'Uttarayana' | 'Dakshinayana', Record<SupportedLanguage, string>> = {
+  Uttarayana: { en: 'UttaraayanE', sa: 'उत्तरायणे', mr: 'उत्तरायणे', ta: 'உத்தராயணே', te: 'ఉత్తరాయణే', kn: 'ಉತ್ತರಾಯಣೇ', ml: 'ഉത്തരായണേ', bn: 'উত্তরায়ণে' },
+  Dakshinayana: { en: 'DakshinaayanE', sa: 'दक्षिणायने', mr: 'दक्षिणायने', ta: 'தக்ஷிணாயனே', te: 'దక్షిణాయనే', kn: 'ದಕ್ಷಿಣಾಯನೇ', ml: 'ദക്ഷിണായനേ', bn: 'দক্ষিণায়নে' },
+};
+
+const SANKALPAM_SHUBHA_THITHOW_MAP: Record<SupportedLanguage, string> = {
+  en: 'Śubha-thithow',
+  sa: 'शुभतिथौ',
+  mr: 'शुभतिथौ',
+  ta: 'சுப திதௌ',
+  te: 'శుభతిథౌ',
+  kn: 'ಶುಭತಿಥೌ',
+  ml: 'ശുഭതിഥൗ',
+  bn: 'শুভতিথৌ',
+};
+
+const SANKALPAM_VASARA_VASARE_MAP: Record<number, Record<SupportedLanguage, string>> = {
+  0: { en: 'Bhanu vāsarE', sa: 'भानु वासरे', mr: 'भानु वासरे', ta: 'பாநு வாஸரே', te: 'భాను వాసరే', kn: 'ಭಾನು ವಾಸರೇ', ml: 'ഭാനു വാസരേ', bn: 'ভানু বাসরে' },
+  1: { en: 'Indu vāsarE', sa: 'इन्दु वासरे', mr: 'इन्दु वासरे', ta: 'இந்து வாஸரே', te: 'ఇందు వాసరే', kn: 'ಇಂದು ವಾಸರೇ', ml: 'ഇന്ദു വാസരേ', bn: 'ইন্দু বাসরে' },
+  2: { en: 'Bhauma vāsarE', sa: 'भौम वासरे', mr: 'भौम वासरे', ta: 'பௌம வாஸரே', te: 'భౌమ వాసరే', kn: 'ಭೌಮ ವಾಸರೇ', ml: 'ഭൗമ വാസരേ', bn: 'ভৌম বাসরে' },
+  3: { en: 'Saumya vāsarE', sa: 'सौम्य वासरे', mr: 'सौम्य वासरे', ta: 'ஸௌம்ய வாஸரே', te: 'సౌమ్య వాసరే', kn: 'ಸೌಮ್ಯ ವಾಸರೇ', ml: 'സൗമ്യ വാസരേ', bn: 'সৌম্য বাসরে' },
+  4: { en: 'Guru vāsarE', sa: 'गुरु वासरे', mr: 'गुरु वासरे', ta: 'குரு வாஸரே', te: 'గురు వాసరే', kn: 'ಗುರು ವಾಸರೇ', ml: 'ഗുരു വാസരേ', bn: 'গুরু বাসরে' },
+  5: { en: 'Bhrigu vāsarE', sa: 'भृगु वासरे', mr: 'भृगु वासरे', ta: 'ப்ருகு வாஸரே', te: 'భృగు వాసరే', kn: 'ಭೃಗು ವಾಸರೇ', ml: 'ഭൃഗു വാസരേ', bn: 'ভৃগু বাসরে' },
+  6: { en: 'Sthira vāsarE', sa: 'स्थिर वासरे', mr: 'स्थिर वासरे', ta: 'ஸ்திர வாஸரே', te: 'స్థిర వాసరే', kn: 'ಸ್ಥಿರ ವಾಸರೇ', ml: 'സ്ഥിര വാസരേ', bn: 'স্থির বাসরে' },
+};
+
+const SANKALPAM_ENDING_MAP: Record<SupportedLanguage, string> = {
+  en: 'Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham.',
+  sa: 'श्रीविष्णुयोग, श्रीविष्णुकरण, शुभयोग, शुभकरण, एवं-गुण-विशेषेण विशिष्टायाम् अस्यां शुभतिथौ, श्री भगवदाज्ञया श्रीमन्नारायण प्रीत्यर्थम्।',
+  mr: 'श्रीविष्णुयोग, श्रीविष्णुकरण, शुभयोग, शुभकरण, एवं-गुण-विशेषेण विशिष्टायाम् अस्यां शुभतिथौ, श्री भगवदाज्ञया श्रीमन्नारायण प्रीत्यर्थम्।',
+  ta: 'ஸ்ரீ விஷ்ணு யோக, ஸ்ரீ விஷ்ணு கரண, சுப யோக, சுப கரண, ஏவங்குண விசேஷேண விசிஷ்டாயாம் அஸ்யாம் சுப திதௌ, ஸ்ரீ பகவத் ஆக்ஞயா ஸ்ரீமந் நாராயண ப்ரீத்யர்த்தம்...',
+  te: 'శ్రీ విష్ణు యోగ, శ్రీ విష్ణు కరణ, శుభ యోగ, శుభ కరణ, ఏవంగుణ విశేషేణ విశిష్టాయాం అస్యాం శుభతిథౌ, శ్రీ భగవదాజ్ఞయా శ్రీమన్-నారాయణ ప్రీత్యర్థం...',
+  kn: 'ಶ್ರೀ ವಿಷ್ಣು ಯೋಗ, ಶ್ರೀ ವಿಷ್ಣು ಕರಣ, ಶುಭ ಯೋಗ, ಶುಭ ಕರಣ, ಏವಂಗುಣ ವಿಶೇಷೇಣ ವಿಶಿಷ್ಟಾಯಾಂ ಅಸ್ಯಾಂ ಶುಭತಿಥೌ, ಶ್ರೀ ಭಗವದಾಜ್ಞೆಯಾ ಶ್ರೀಮನ್-ನಾರಾಯಣ ಪ್ರೀತ್ಯರ್ಥಂ...',
+  ml: 'ശ്രീ വിഷ്ണു യോഗ, ശ്രീ വിഷ്ണു കരണ, ശുഭ യോഗ, ശുഭ കരണ, ഏവം-ഗുണ വിശേഷേണ വിശിഷ്ടായാം അസ്യാം ശുഭതിഥൗ, ശ്രീ ഭഗവദാജ്ഞയാ ശ്രീമൻ-നാരായണ പ്രീത്യർത്ഥം...',
+  bn: 'শ্রী বিষ্ণু যোগ, শ্রী বিষ্ণু করণ, শুভ যোগ, শুভ করণ, এবংগুণ বিশেষেণ বিশিষ্টায়াং অস্যাং শুভতিথৌ, শ্রী ভগবদাজ্ঞায় শ্রীমন্-নারায়ণ প্রীত্যর্থম্...',
 };
 
 // Sanskrit mantra transliterated into chosen native script
@@ -862,67 +972,64 @@ export const getTransliteratedMantra = (
   }
 
   const samvatsaraName = getLocalizedSamvatsara(data.samvatsaraIndex, lang);
-  const isUttara = data.ayanamSanskrit === 'Uttarayana';
-  const isShukla = data.paksha === 'Shukla';
-  const vIdx = (data.vasaraIndex !== undefined ? data.vasaraIndex : 0) % 7;
-  const vInfo = SANKALPAM_VASARAS[vIdx] || SANKALPAM_VASARAS[0];
+  const ayanaKey = data.ayanamSanskrit || 'Uttarayana';
+  const ayanaWord = SANKALPAM_AYANAM_AYANE_MAP[ayanaKey]?.[lang] || SANKALPAM_AYANAM_AYANE_MAP[ayanaKey]?.en;
+
+  // Match Rithu
+  const rKey = Object.keys(SANKALPAM_RITHU_RITHOW_MAP).find(k => 
+    (data.rithuSanskrit || '').toLowerCase().includes(k.toLowerCase())
+  ) || 'Vasanta';
+  const rithuWord = SANKALPAM_RITHU_RITHOW_MAP[rKey]?.[lang] || SANKALPAM_RITHU_RITHOW_MAP[rKey]?.en;
 
   // Solar month sign
-  const rashiSigns = ['Mesha', 'Vrishabha', 'Mithuna', 'Kataka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanus', 'Makara', 'Kumbha', 'Meena'];
-  const rashiIndex = ((data.solarMonthIndex % 12) + 12) % 12;
-  const sign = rashiSigns[rashiIndex];
+  const rashiIndex = (((data.solarMonthIndex % 12) + 12) % 12);
+  const maasaWord = SANKALPAM_RASHI_MAASE_MAP[rashiIndex]?.[lang] || SANKALPAM_RASHI_MAASE_MAP[rashiIndex]?.en;
 
-  // Sanskrit Vasara names transliterated into target native scripts (0: Bhanu to 6: Sthira)
-  const sanskritVasarasInScript: Record<SupportedLanguage, string[]> = {
-    te: ['భాను', 'ఇందు', 'భౌమ', 'సౌమ్య', 'గురు', 'భృగు', 'స్థిర'],
-    kn: ['ಭಾನು', 'ಇಂದು', 'ಭೌಮ', 'ಸೌಮ್ಯ', 'ಗುರು', 'ಭೃಗು', 'ಸ್ಥಿರ'],
-    ta: ['பாநு', 'இந்து', 'பௌம', 'ஸௌம்ய', 'குரு', 'ப்ருகு', 'ஸ்திர'],
-    ml: ['ഭാനു', 'ഇന്ദു', 'ഭൗമ', 'സൗമ്യ', 'ഗുരു', 'ഭൃഗു', 'സ്ഥിര'],
-    bn: ['ভানু', 'ইন্দু', 'ভৌম', 'সৌম্য', 'গুরু', 'ভৃগু', 'স্থির'],
-    sa: ['भानु', 'इन्दु', 'भौम', 'सौम्य', 'गुरु', 'भृगु', 'स्थिर'],
-    mr: ['भानु', 'इन्दु', 'भौम', 'सौम्य', 'गुरु', 'भृगु', 'स्थिर'],
-    en: ['Bhanu', 'Indu', 'Bhauma', 'Saumya', 'Guru', 'Bhrigu', 'Sthira'],
-  };
+  // Paksha
+  const pakshaKey = data.paksha === 'Krishna' ? 'Krishna' : 'Shukla';
+  const pakshaWord = SANKALPAM_PAKSHA_PAKSHE_MAP[pakshaKey]?.[lang] || SANKALPAM_PAKSHA_PAKSHE_MAP[pakshaKey]?.en;
 
-  const scriptVasara = (sanskritVasarasInScript[lang] || sanskritVasarasInScript.en)[vIdx];
+  // Tithi suffix
+  const tithiIdx = Math.max(1, Math.min(30, data.tithiIndex || 1));
+  const tithiWord = SANKALPAM_TITHI_SUFFIX_SCRIPT[tithiIdx]?.[lang] || SANKALPAM_TITHI_SUFFIX_SCRIPT[tithiIdx]?.en;
+
+  // Shubha-thithow
+  const shubhaThithowWord = SANKALPAM_SHUBHA_THITHOW_MAP[lang] || SANKALPAM_SHUBHA_THITHOW_MAP.en;
+
+  // Vasara
+  const vIdx = (data.vasaraIndex !== undefined ? data.vasaraIndex : 0) % 7;
+  const vasaraWord = SANKALPAM_VASARA_VASARE_MAP[vIdx]?.[lang] || SANKALPAM_VASARA_VASARE_MAP[vIdx]?.en;
+
+  // Nakshatra
   const nakIdx = data.nakshatraIndex || 1;
   const nakshatraWord = getLocalizedNakshatra(nakIdx, lang);
   const nakshatraEn = data.nakshatraNameSanskrit || getLocalizedNakshatra(nakIdx, 'en');
 
+  // Ending
+  const endingWord = SANKALPAM_ENDING_MAP[lang] || SANKALPAM_ENDING_MAP.en;
+
   if (lang === 'te') {
-    const ayanaWord = isUttara ? 'ఉత్తరాయణే' : 'దక్షిణాయనే';
-    const pakshaWord = isShukla ? 'శుక్ల' : 'కృష్ణ';
-    return `${samvatsaraName} నామ సంవత్సరే, ${ayanaWord}, ${sign} మాసే, ${pakshaWord} పక్షే, ${scriptVasara} వాసరే, ${nakshatraWord} నక్షత్ర-యుక్తాయాం, శుభతిథౌ శ్రీమన్-నారాయణ ప్రీత్యర్థం...`;
+    return `${samvatsaraName} నామ సంవత్సరే, ${ayanaWord}, ${rithuWord}, ${maasaWord}, ${pakshaWord}, ${tithiWord}, ${shubhaThithowWord}, ${vasaraWord}, ${nakshatraWord} నక్షత్ర-యుక్తాయాం, ${endingWord}`;
   }
 
   if (lang === 'kn') {
-    const ayanaWord = isUttara ? 'ಉತ್ತರಾಯಣೇ' : 'ದಕ್ಷಿಣಾಯನೇ';
-    const pakshaWord = isShukla ? 'ಶುಕ್ಲ' : 'ಕೃಷ್ಣ';
-    return `${samvatsaraName} ನಾಮ ಸಂವತ್ಸರೇ, ${ayanaWord}, ${sign} ಮಾಸೇ, ${pakshaWord} ಪಕ್ಷೇ, ${scriptVasara} ವಾಸರೇ, ${nakshatraWord} ನಕ್ಷತ್ರ-ಯುಕ್ತಾಯಾಂ, ಶುಭತಿಥೌ ಶ್ರೀಮನ್-ನಾರಾಯಣ ಪ್ರೀತ್ಯರ್ಥಂ...`;
+    return `${samvatsaraName} ನಾಮ ಸಂವತ್ಸರೇ, ${ayanaWord}, ${rithuWord}, ${maasaWord}, ${pakshaWord}, ${tithiWord}, ${shubhaThithowWord}, ${vasaraWord}, ${nakshatraWord} ನಕ್ಷತ್ರ-ಯುಕ್ತಾಯಾಂ, ${endingWord}`;
   }
 
   if (lang === 'ta') {
-    const ayanaWord = isUttara ? 'உத்தராயணே' : 'தக்ஷிணாயனே';
-    const pakshaWord = isShukla ? 'சுக்ல' : 'க்ருஷ்ண';
-    return `${samvatsaraName} நாம ஸம்வத்ஸரே, ${ayanaWord}, ${sign} மாஸே, ${pakshaWord} பக்ஷே, ${scriptVasara} வாஸரே, ${nakshatraWord} நக்ஷத்ர-யுக்தாயாம், சுப திதௌ ஸ்ரீமந் நாராயண ப்ரீத்யர்த்தம்...`;
+    return `${samvatsaraName} நாம ஸம்வத்ஸரே, ${ayanaWord}, ${rithuWord}, ${maasaWord}, ${pakshaWord}, ${tithiWord}, ${shubhaThithowWord}, ${vasaraWord}, ${nakshatraWord} நக்ஷத்ர-யுக்தாயாம், ${endingWord}`;
   }
 
   if (lang === 'ml') {
-    const ayanaWord = isUttara ? 'ഉത്തരായണേ' : 'ദക്ഷിണായനേ';
-    const pakshaWord = isShukla ? 'ശുക്ല' : 'കൃഷ്ണ';
-    return `${samvatsaraName} നാമ സംവത്സരേ, ${ayanaWord}, ${sign} മാസേ, ${pakshaWord} പക്ഷേ, ${scriptVasara} വാസരേ, ${nakshatraWord} നക്ഷത്ര-യുക്തായ‍ാം, ശുഭതിഥൗ ശ്രീമൻ-നാരായണ പ്രീത്യർത്ഥം...`;
+    return `${samvatsaraName} നാമ സംവത്സരേ, ${ayanaWord}, ${rithuWord}, ${maasaWord}, ${pakshaWord}, ${tithiWord}, ${shubhaThithowWord}, ${vasaraWord}, ${nakshatraWord} നക്ഷത്ര-യുക്തായ‍ാം, ${endingWord}`;
   }
 
   if (lang === 'bn') {
-    const ayanaWord = isUttara ? 'উত্তরায়ণে' : 'দক্ষিণায়নে';
-    const pakshaWord = isShukla ? 'শুক্ল' : 'কৃষ্ণ';
-    return `${samvatsaraName} নাম সংবৎসরে, ${ayanaWord}, ${sign} মাসে, ${pakshaWord} পক্ষে, ${scriptVasara} বাসরে, ${nakshatraWord} নক্ষত্র-যুক্তায়াং, শুভতিথৌ শ্রীমন্-নারায়ণ প্রীত্যর্থম্...`;
+    return `${samvatsaraName} নাম সংবৎসরে, ${ayanaWord}, ${rithuWord}, ${maasaWord}, ${pakshaWord}, ${tithiWord}, ${shubhaThithowWord}, ${vasaraWord}, ${nakshatraWord} নক্ষত্র-যুক্তায়াং, ${endingWord}`;
   }
 
   if (lang === 'en') {
-    const ayanaWord = isUttara ? 'UttaraayanE' : 'DakshinaayanE';
-    const pakshaWord = isShukla ? 'Shukla' : 'Krishna';
-    return `${data.samvatsaraNameSanskrit || samvatsaraName} nāma samvatsarE, ${ayanaWord}, ${sign} maasE, ${pakshaWord} pakshE, ${scriptVasara} vāsarE, ${nakshatraEn} nakshatra-yuktāyām, Śubha-thithow Śrīman-Nārāyaṇa Prītyartham...`;
+    return `${data.samvatsaraNameSanskrit || samvatsaraName} nāma samvatsarE, ${ayanaWord}, ${rithuWord}, ${maasaWord}, ${pakshaWord}, ${tithiWord}, ${shubhaThithowWord}, ${vasaraWord}, ${nakshatraEn} nakshatra-yuktāyām, ${endingWord}`;
   }
 
   return sanskritDevanagari;
