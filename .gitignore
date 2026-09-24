@@ -1,9 +1,6 @@
 node_modules/
-build/*
-!build/icon.png
-!build/icon.ico
-!build/icon.icns
 dist/
+release/
 coverage/
 .DS_Store
 *.log

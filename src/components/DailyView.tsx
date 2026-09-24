@@ -123,33 +123,33 @@ export const DailyView: React.FC<DailyViewProps> = ({
   });
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 pb-12">
+    <div className="max-w-6xl mx-auto space-y-3 sm:space-y-5 pb-12">
       {/* Date Navigation & Controls Bar */}
-      <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <button
             onClick={handlePrevDay}
-            className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
+            className="p-1 sm:p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
             title="Previous Day"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={handleToday}
-            className="px-3 py-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors cursor-pointer"
+            className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors cursor-pointer"
           >
             Today
           </button>
           <button
             onClick={handleNextDay}
-            className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
+            className="p-1 sm:p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
             title="Next Day"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          <div className="ml-2 flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-[#D97757]" />
+          <div className="ml-1 sm:ml-2 flex items-center gap-1.5 sm:gap-2">
+            <CalendarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#D97757]" />
             <input
               type="date"
               value={panchangam.date}
@@ -159,16 +159,16 @@ export const DailyView: React.FC<DailyViewProps> = ({
                   onChangeDate(new Date(y, m - 1, d));
                 }
               }}
-              className="text-xs font-medium text-[#2C2723] border border-[#DDD5C9] rounded-md px-2.5 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
+              className="text-xs font-medium text-[#2C2723] border border-[#DDD5C9] rounded-md px-2 py-0.5 sm:px-2.5 sm:py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
             />
           </div>
         </div>
 
         <div className="text-right">
-          <h2 className="text-sm font-semibold text-[#2C2723] tracking-tight">
+          <h2 className="text-xs sm:text-sm font-semibold text-[#2C2723] tracking-tight">
             {formattedGregorianDate}
           </h2>
-          <p className="text-xs text-[#8C827A] font-serif">
+          <p className="text-[11px] sm:text-xs text-[#8C827A] font-serif">
             {panchangam.dayOfWeekSanskrit} • {getLocalizedVara(selectedDate.getDay(), language).full}
           </p>
         </div>

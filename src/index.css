@@ -1,1 +1,52 @@
 @import "tailwindcss";
+
+/* 
+ * Segmented Navigation Tab Bar:
+ * - Mobile Portrait Mode (max-width: 639px AND orientation: portrait):
+ *   Wraps into exactly TWO rows:
+ *   Row 1 (4 items): Daily, Month, Festivals, SNDG (each spans 3 of 12 cols)
+ *   Row 2 (3 items): Tara/Chandrabalam, Tarpanam, Year (each spans 4 of 12 cols)
+ * - Landscape Mode (orientation: landscape) & Screens >= 640px:
+ *   Single row with inline-flex layout
+ */
+
+@media (max-width: 639px) and (orientation: portrait) {
+  .nav-tabs-bar {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 480px !important;
+  }
+  .nav-tab-row-1 {
+    grid-column: span 3 / span 3 !important;
+  }
+  .nav-tab-row-2 {
+    grid-column: span 4 / span 4 !important;
+  }
+}
+
+@media (orientation: landscape) {
+  .nav-tabs-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+  }
+  .nav-tab-row-1,
+  .nav-tab-row-2 {
+    grid-column: auto !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .nav-tabs-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+  }
+  .nav-tab-row-1,
+  .nav-tab-row-2 {
+    grid-column: auto !important;
+  }
+}

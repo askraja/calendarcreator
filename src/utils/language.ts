@@ -3,7 +3,9 @@ import { SupportedLanguage } from '../context/LanguageContext';
 export interface LocalizedNavTab {
   id: string;
   label: string; // English
+  shortLabel?: string; // Short label for mobile portrait
   translations: Record<SupportedLanguage, string>;
+  shortTranslations?: Partial<Record<SupportedLanguage, string>>;
 }
 
 // Subtitles on Title Bar: "Sri Vaishnava Panchangam <subtitle>"
@@ -30,6 +32,7 @@ export const NAV_TABS: LocalizedNavTab[] = [
   {
     id: 'daily',
     label: 'Daily Panchangam',
+    shortLabel: 'Daily',
     translations: {
       ta: 'தினசரி பஞ்சாங்கம்',
       en: 'Daily Ephemeris',
@@ -86,6 +89,7 @@ export const NAV_TABS: LocalizedNavTab[] = [
   {
     id: 'tarabalam',
     label: 'Tara/Chandrabalam',
+    shortLabel: 'Tara / Chandra',
     translations: {
       ta: 'தாராபலம் / சந்திரபலம்',
       en: 'Tara/Chandrabalam',

@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "org.srivaishnava.panchangam",
+  "appId": "com.srivaishnava.panchangam",
   "productName": "Sri Vaishnava Panchangam",
   "copyright": "Copyright © 2026 Raja Krishnasamy. All rights reserved.",
   "asar": false,
@@ -28,12 +28,24 @@
       {
         "target": "zip",
         "arch": ["universal", "arm64", "x64"]
+      },
+      {
+        "target": "mas",
+        "arch": ["universal", "arm64", "x64"]
       }
     ],
     "minimumSystemVersion": "10.15.0",
     "hardenedRuntime": false,
     "gatekeeperAssess": false,
     "x64ArchFiles": "**/*.node"
+  },
+  "mas": {
+    "category": "public.app-category.reference",
+    "icon": "build/icon.icns",
+    "entitlements": "build/entitlements.mas.plist",
+    "entitlementsInherit": "build/entitlements.mas.inherit.plist",
+    "hardenedRuntime": false,
+    "type": "distribution"
   },
   "win": {
     "icon": "build/icon.ico"

@@ -251,23 +251,30 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
       </div>
 
       {/* Segmented Navigation Tab Bar (macOS Native Appearance) */}
-      <div className="px-4 py-1 flex items-center justify-center relative overflow-x-auto scrollbar-none">
-        <div className="inline-flex p-0.5 bg-[#EDE6DC] rounded-lg gap-0.5 border border-[#DFD7CC]/80">
-          {NAV_TABS.map((tab) => {
+      <div className="px-2 sm:px-4 pt-0.5 pb-1 sm:py-1 flex items-center justify-center relative overflow-x-auto scrollbar-none w-full">
+        <div className="nav-tabs-bar p-0.5 bg-[#EDE6DC] rounded-lg gap-0.5 border border-[#DFD7CC]/80">
+          {NAV_TABS.map((tab, index) => {
             const isActive = activeTab === tab.id;
+            const isRow1 = index < 4; // Daily, Month, Festivals, SNDG (4 items on Row 1 in mobile portrait)
+            const rowClass = isRow1 ? 'nav-tab-row-1' : 'nav-tab-row-2';
+
             return (
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`flex flex-col items-center justify-center px-2 py-0.5 rounded-md text-[11px] font-medium transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                className={`flex flex-col items-center justify-center px-1 sm:px-2 py-0.5 sm:py-1 rounded-md text-[11px] font-medium transition-all duration-150 cursor-pointer ${rowClass} ${
                   isActive
                     ? 'bg-white text-[#C15F3D] shadow-xs font-semibold'
                     : 'text-[#5C554E] hover:text-[#2C2723] hover:bg-white/40'
                 }`}
               >
-                <span>{tab.label}</span>
-                <span className="text-[9px] text-[#8C827A] font-normal leading-none font-serif">
-                  {tab.translations[language]}
+                <span className="leading-tight text-center truncate max-w-full">
+                  <span className="max-sm:portrait:hidden inline">{tab.label}</span>
+                  <span className="max-sm:portrait:inline hidden">{tab.shortLabel || tab.label}</span>
+                </span>
+                <span className="text-[9px] text-[#8C827A] font-normal leading-tight font-serif truncate max-w-full text-center">
+                  <span className="max-sm:portrait:hidden inline">{tab.translations[language]}</span>
+                  <span className="max-sm:portrait:inline hidden">{tab.shortTranslations?.[language] || tab.translations[language]}</span>
                 </span>
               </button>
             );

@@ -53,7 +53,7 @@ export default function App() {
         />
 
         {/* Main View Container */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 pt-1.5 sm:pt-4 lg:pt-6 pb-6 sm:pb-8 px-2.5 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">
           {activeTab === 'daily' && (
             <DailyView
               currentLocation={currentLocation}
