@@ -248,8 +248,8 @@ app.whenReady().then(() => {
   if (app.setAboutPanelOptions) {
     app.setAboutPanelOptions({
       applicationName: 'Sri Vaishnava Panchangam',
-      applicationVersion: '2026.09.20',
-      version: '2026.09.20',
+      applicationVersion: '1.0.1',
+      version: '1.0.1',
       copyright: 'Copyright © 2026 Raja Krishnasamy. All rights reserved.',
       authors: ['Raja Krishnasamy'],
       credits: 'Created & Developed by Raja Krishnasamy.\nSwiss Ephemeris / Moshier analytical ephemeris, Lahiri Ayanāṁsa, Sri Vaishnava Vadakalai & Thengalai Shastric traditions.',

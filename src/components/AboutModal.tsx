@@ -12,7 +12,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const appVersion = '2026.09.20';
+  const appVersion = '1.0.1';
   const copyrightText = 'Copyright © 2026 Raja Krishnasamy. All rights reserved.';
   const author = 'Raja Krishnasamy';
 

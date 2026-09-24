@@ -162,7 +162,7 @@ elif [ "$TARGET_ARCH" == "x64" ]; then
     ARCH_FLAG="--x64"
 fi
 
-FINAL_DMG_PATH="release/Sri Vaishnava Panchangam-1.0.0-${TARGET_ARCH}.dmg"
+FINAL_DMG_PATH="release/Sri Vaishnava Panchangam-1.0.1-${TARGET_ARCH}.dmg"
 
 build_native_apple_dmg() {
     local app_path="$1"

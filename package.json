@@ -1,7 +1,7 @@
 {
   "name": "sri-vaishnava-panchangam",
   "private": true,
-  "version": "2026.09.20",
+  "version": "1.0.1",
   "description": "Sri Vaishnava Panchangam Sauramana & Chandramana Almanac for macOS, Web, and Mobile",
   "author": "Raja Krishnasamy",
   "main": "electron/main.cjs",
