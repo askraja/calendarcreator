@@ -1,5 +1,5 @@
 import { SupportedLanguage } from '../context/LanguageContext';
-import { SAMVATSARAS, NAKSHATRAS } from './panchangamData';
+import { SAMVATSARAS, NAKSHATRAS, SOLAR_MONTHS } from './panchangamData';
 
 export interface LocalizedNavTab {
   id: string;
@@ -2144,63 +2144,123 @@ export const getLocalizedGeneric = (
 export const AMAVASYA_SPECIAL_TITLES: Record<number, Record<SupportedLanguage, { en: string; local: string }>> = {
   0: {
     en: { en: 'Chithirai Amavasya (Mesha)', local: 'Chithirai Amavasya' },
-    ta: { en: 'Chithirai Amavasya (Mesha)', local: 'சித்திரை அமாவாசை' },
-    sa: { en: 'Chithirai Amavasya (Mesha)', local: 'मेष-अमावास्या' },
+    ta: { en: 'Chithirai Amavasya (Mesha)', local: 'சித்திரை அமாவாசை (மேஷ அமாவாசை)' },
+    sa: { en: 'Chithirai Amavasya (Mesha)', local: 'मेष-अमावास्या (चित्र-अमावास्या)' },
     te: { en: 'Chithirai Amavasya (Mesha)', local: 'చిత్ర / మేష అమావాస్య' },
     kn: { en: 'Chithirai Amavasya (Mesha)', local: 'ಚಿತ್ರಾ / ಮೇಷ ಅಮಾವಾಸ್ಯೆ' },
     ml: { en: 'Chithirai Amavasya (Mesha)', local: 'മേട അമാവാസി' },
     mr: { en: 'Chithirai Amavasya (Mesha)', local: 'मेष अमावस्या' },
     bn: { en: 'Chithirai Amavasya (Mesha)', local: 'মেষ অমাবস্যা' },
   },
+  1: {
+    en: { en: 'Vaikasi Amavasya (Rishabha)', local: 'Vaikasi Amavasya' },
+    ta: { en: 'Vaikasi Amavasya (Rishabha)', local: 'வைகாசி அமாவாசை (ரிஷப அமாவாசை)' },
+    sa: { en: 'Vaikasi Amavasya (Rishabha)', local: 'वृषभ-अमावास्या (वैशाख-अमावास्या)' },
+    te: { en: 'Vaikasi Amavasya (Rishabha)', local: 'వృషభ / వైశాఖ అమావాస్య' },
+    kn: { en: 'Vaikasi Amavasya (Rishabha)', local: 'ವೃಷಭ / ವೈಶಾಖ ಅಮಾವಾಸ್ಯೆ' },
+    ml: { en: 'Vaikasi Amavasya (Rishabha)', local: 'ഇടവ അമാവാസി' },
+    mr: { en: 'Vaikasi Amavasya (Rishabha)', local: 'वृषभ अमावस्या' },
+    bn: { en: 'Vaikasi Amavasya (Rishabha)', local: 'বৃষ অমাবস্যা' },
+  },
+  2: {
+    en: { en: 'Aani Amavasya (Mithuna)', local: 'Aani Amavasya' },
+    ta: { en: 'Aani Amavasya (Mithuna)', local: 'ஆனி அமாவாசை (மிதுன அமாவாசை)' },
+    sa: { en: 'Aani Amavasya (Mithuna)', local: 'मिथुन-अमावास्या (ज्येष्ठ-अमावास्या)' },
+    te: { en: 'Aani Amavasya (Mithuna)', local: 'మిథున / జ్యేష్ఠ అమావాస్య' },
+    kn: { en: 'Aani Amavasya (Mithuna)', local: 'ಮಿಥುನ / ಜ್ಯೇಷ್ಠ ಅಮಾವಾಸ್ಯೆ' },
+    ml: { en: 'Aani Amavasya (Mithuna)', local: 'മിഥുന അമാവാസി' },
+    mr: { en: 'Aani Amavasya (Mithuna)', local: 'मिथुन अमावस्या' },
+    bn: { en: 'Aani Amavasya (Mithuna)', local: 'মিথুন অমাবস্যা' },
+  },
   3: {
     en: { en: 'Aadi Amavasya (Kataka)', local: 'Aadi Amavasya' },
-    ta: { en: 'Aadi Amavasya (Kataka)', local: 'ஆடி அமாவாசை' },
-    sa: { en: 'Aadi Amavasya (Kataka)', local: 'कर्कटक-अमावास्या' },
+    ta: { en: 'Aadi Amavasya (Kataka)', local: 'ஆடி அமாவாசை (கடக அமாவாசை)' },
+    sa: { en: 'Aadi Amavasya (Kataka)', local: 'कर्कटक-अमावास्या (आषाढ-अमावास्या)' },
     te: { en: 'Aadi Amavasya (Kataka)', local: 'ఆడి / కర్కాటక అమావాస్య' },
     kn: { en: 'Aadi Amavasya (Kataka)', local: 'ಆಡಿ / ಕರ್ಕಾಟಕ ಅಮಾವಾಸ್ಯೆ' },
     ml: { en: 'Aadi Amavasya (Kataka)', local: 'ആടി അമാവാസി' },
     mr: { en: 'Aadi Amavasya (Kataka)', local: 'कर्क अमावस्या (आडी)' },
     bn: { en: 'Aadi Amavasya (Kataka)', local: 'কর্কট অমাবস্যা' },
   },
+  4: {
+    en: { en: 'Avani Amavasya (Simha)', local: 'Avani Amavasya' },
+    ta: { en: 'Avani Amavasya (Simha)', local: 'ஆவணி அமாவாசை (சிம்ம அமாவாசை)' },
+    sa: { en: 'Avani Amavasya (Simha)', local: 'सिंह-अमावास्या (श्रावण-अमावास्या)' },
+    te: { en: 'Avani Amavasya (Simha)', local: 'సింహ / శ్రావణ అమావాస్య' },
+    kn: { en: 'Avani Amavasya (Simha)', local: 'ಸಿಂಹ / ಶ್ರಾವಣ ಅಮಾವಾಸ್ಯೆ' },
+    ml: { en: 'Avani Amavasya (Simha)', local: 'ചിങ്ങ അമാവാസി' },
+    mr: { en: 'Avani Amavasya (Simha)', local: 'सिंह अमावस्या' },
+    bn: { en: 'Avani Amavasya (Simha)', local: 'সিংহ অমাবস্যা' },
+  },
   5: {
-    en: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'Mahalaya Amavasya' },
-    ta: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'மஹாளய அமாவாசை (சர்வ பித்ரு)' },
-    sa: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'सर्वपितृ-महालय-अमावास्या' },
-    te: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'సర్వపితృ మహాలయ అమావాస్య' },
-    kn: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'ಸರ್ವಪಿತೃ ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ' },
-    ml: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'സർവ്വപിതൃ മഹാലയ അമാവാസി' },
-    mr: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'सर्वपितृ महालय अमावस्या' },
-    bn: { en: 'Mahalaya Amavasya (Sarva Pitru)', local: 'সর্বপিতৃ মহালয় অমাবস্যা' },
+    en: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'Mahalaya Amavasya' },
+    ta: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'மஹாளய அமாவாசை (சர்வ பித்ரு / புரட்டாசி அமாவாசை)' },
+    sa: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'सर्वपितृ-महालय-अमावास्या (कन्या-अमावास्या)' },
+    te: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'సర్వపితృ మహాలయ అమావాస్య (కన్యా అమావాస్య)' },
+    kn: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'ಸರ್ವಪಿತೃ ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ (ಕನ್ಯಾ ಅಮಾವಾಸ್ಯೆ)' },
+    ml: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'സർവ്വപിതൃ മഹാലയ അമാവാസി (കന്നി അമാവാസി)' },
+    mr: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'सर्वपितृ महालय अमावस्या (कन्या)' },
+    bn: { en: 'Mahalaya Amavasya (Sarva Pitru / Kanya)', local: 'সর্বপিতৃ মহালয় অমাবস্যা (কন্যা)' },
   },
   6: {
-    en: { en: 'Deepavali Amavasya (Thula)', local: 'Deepavali Amavasya' },
-    ta: { en: 'Deepavali Amavasya (Thula)', local: 'தீபாவளி அமாவாசை' },
-    sa: { en: 'Deepavali Amavasya (Thula)', local: 'दीपावली-तुला-अमावास्या' },
-    te: { en: 'Deepavali Amavasya (Thula)', local: 'దీపావళి / తులా అమావాస్య' },
-    kn: { en: 'Deepavali Amavasya (Thula)', local: 'ದೀಪಾವಳಿ / ತುಲಾ ಅಮಾವಾಸ್ಯೆ' },
-    ml: { en: 'Deepavali Amavasya (Thula)', local: 'ദീപാവലി അമാവാസി' },
-    mr: { en: 'Deepavali Amavasya (Thula)', local: 'दिवाळी / तूळ अमावस्या' },
-    bn: { en: 'Deepavali Amavasya (Thula)', local: 'দীপাবলি / তুলা অমাবস্যা' },
+    en: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'Deepavali Amavasya' },
+    ta: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'தீபாவளி அமாவாசை (ஐப்பசி அமாவாசை)' },
+    sa: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'दीपावली-तुला-अमावास्या (आश्विन-अमावास्या)' },
+    te: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'దీపావళి / తులా అమావాస్య' },
+    kn: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'ದೀಪಾವಳಿ / ತುಲಾ ಅಮಾವಾಸ್ಯೆ' },
+    ml: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'ദീപാവലി അമാവാസി (തുലാം)' },
+    mr: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'दिवाळी / तूळ अमावस्या' },
+    bn: { en: 'Deepavali Amavasya (Tula / Aippasi)', local: 'দীপাবলি / তুলা অমাবস্যা' },
+  },
+  7: {
+    en: { en: 'Karthigai Amavasya (Vrischika)', local: 'Karthigai Amavasya' },
+    ta: { en: 'Karthigai Amavasya (Vrischika)', local: 'கார்த்திகை அமாவாசை (விருச்சிக அமாவாசை)' },
+    sa: { en: 'Karthigai Amavasya (Vrischika)', local: 'वृश्चिक-अमावास्या (कार्तिक-अमावास्या)' },
+    te: { en: 'Karthigai Amavasya (Vrischika)', local: 'వృశ్చిక / కార్తీక అమావాస్య' },
+    kn: { en: 'Karthigai Amavasya (Vrischika)', local: 'ವೃಶ್ಚಿಕ / ಕಾರ್ತಿಕ ಅಮಾವಾಸ್ಯೆ' },
+    ml: { en: 'Karthigai Amavasya (Vrischika)', local: 'വൃശ്ചിക അമാവാസി' },
+    mr: { en: 'Karthigai Amavasya (Vrischika)', local: 'वृश्चिक अमावस्या' },
+    bn: { en: 'Karthigai Amavasya (Vrischika)', local: 'বৃশ্চিক অমাবস্যা' },
   },
   8: {
-    en: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'Margazhi Amavasya' },
-    ta: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'மார்கழி அமாவாசை (ஹனுமத் ஜெயந்தி)' },
-    sa: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'धनुर्-अमावास्या (हनुमज्जयन्ती)' },
-    te: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'ధనుర్మాస అమావాస్య (హనుమజ్జయంతి)' },
-    kn: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'ಧನುರ್ಮಾಸ ಅಮಾವಾಸ್ಯೆ (ಹನುಮಜ್ಜಯಂತಿ)' },
-    ml: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'ധനു അമാവാസി (ഹനുമദ് ജയന്തി)' },
-    mr: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'धनु अमावस्या (हनुमान जयंती)' },
-    bn: { en: 'Margazhi Amavasya (Hanumath Jayanthi)', local: 'ধনু অমাবস্যা (হনুমান জয়ন্তী)' },
+    en: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'Margazhi Amavasya' },
+    ta: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'மார்கழி அமாவாசை (ஹனுமத் ஜெயந்தி / தனுர் அமாவாசை)' },
+    sa: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'धनुर्-अमावास्या (हनुमज्जयन्ती / मार्गशीर्ष-अमावास्या)' },
+    te: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'ధనుర్మాస అమావాస్య (హనుమజ్జయంతి)' },
+    kn: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'ಧನುರ್ಮಾಸ ಅಮಾವಾಸ್ಯೆ (ಹನುಮಜ್ಜಯಂತಿ)' },
+    ml: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'ധനു അമാവാസി (ഹനുമദ് ജയന്തി)' },
+    mr: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'धनु अमावस्या (हनुमान जयंती)' },
+    bn: { en: 'Margazhi Amavasya (Hanumath Jayanthi / Dhanus)', local: 'ধনু অমাবস্যা (হনুমান জয়ন্তী)' },
   },
   9: {
     en: { en: 'Thai Amavasya (Makara)', local: 'Thai Amavasya' },
     ta: { en: 'Thai Amavasya (Makara)', local: 'தை அமாவாசை (மகர அமாவாசை)' },
-    sa: { en: 'Thai Amavasya (Makara)', local: 'मकर-अमावास्या (तै-अमावास्या)' },
+    sa: { en: 'Thai Amavasya (Makara)', local: 'मकर-अमावास्या (तै-अमावास्या / पौष-अमावास्या)' },
     te: { en: 'Thai Amavasya (Makara)', local: 'తై / మకర అమావాస్య' },
     kn: { en: 'Thai Amavasya (Makara)', local: 'ತೈ / ಮಕರ ಅಮಾವಾಸ್ಯೆ' },
     ml: { en: 'Thai Amavasya (Makara)', local: 'തൈ / മകര അമാവാസി' },
     mr: { en: 'Thai Amavasya (Makara)', local: 'मकर अमावस्या (थाई)' },
     bn: { en: 'Thai Amavasya (Makara)', local: 'মকর অমাবস্যা' },
+  },
+  10: {
+    en: { en: 'Maasi Amavasya (Kumbha)', local: 'Maasi Amavasya' },
+    ta: { en: 'Maasi Amavasya (Kumbha)', local: 'மாசி அமாவாசை (கும்ப அமாவாசை)' },
+    sa: { en: 'Maasi Amavasya (Kumbha)', local: 'कुम्भ-अमावास्या (माघ-अमावास्या)' },
+    te: { en: 'Maasi Amavasya (Kumbha)', local: 'కుంభ / మాఘ అమావాస్య' },
+    kn: { en: 'Maasi Amavasya (Kumbha)', local: 'ಕುಂಭ / ಮಾಘ ಅಮಾವಾಸ್ಯೆ' },
+    ml: { en: 'Maasi Amavasya (Kumbha)', local: 'കുംഭ അമാവാസി' },
+    mr: { en: 'Maasi Amavasya (Kumbha)', local: 'कुंभ अमावस्या (माघ)' },
+    bn: { en: 'Maasi Amavasya (Kumbha)', local: 'কুম্ভ অমাবস্যা' },
+  },
+  11: {
+    en: { en: 'Panguni Amavasya (Meena)', local: 'Panguni Amavasya' },
+    ta: { en: 'Panguni Amavasya (Meena)', local: 'பங்குனி அமாவாசை (மீன அமாவாசை)' },
+    sa: { en: 'Panguni Amavasya (Meena)', local: 'मीन-अमावास्या (फाल्गुन-अमावास्या)' },
+    te: { en: 'Panguni Amavasya (Meena)', local: 'మీన / ఫాల్గుణ అమావాస్య' },
+    kn: { en: 'Panguni Amavasya (Meena)', local: 'ಮೀನ / ಫಾಲ್ಗುಣ ಅಮಾವಾಸ್ಯೆ' },
+    ml: { en: 'Panguni Amavasya (Meena)', local: 'മീന അമാവാസി' },
+    mr: { en: 'Panguni Amavasya (Meena)', local: 'मीन अमावस्या' },
+    bn: { en: 'Panguni Amavasya (Meena)', local: 'মীন অমাবস্যা' },
   },
 };
 
@@ -2208,17 +2268,19 @@ export const getLocalizedAmavasyaTitle = (
   solarMonthIndex: number | undefined,
   lang: SupportedLanguage
 ): { en: string; local: string; bilingual: string } => {
-  if (solarMonthIndex !== undefined && AMAVASYA_SPECIAL_TITLES[solarMonthIndex]) {
-    const item = AMAVASYA_SPECIAL_TITLES[solarMonthIndex][lang] || AMAVASYA_SPECIAL_TITLES[solarMonthIndex].en;
+  const normIndex = solarMonthIndex !== undefined ? ((solarMonthIndex % 12) + 12) % 12 : 0;
+  if (AMAVASYA_SPECIAL_TITLES[normIndex]) {
+    const item = AMAVASYA_SPECIAL_TITLES[normIndex][lang] || AMAVASYA_SPECIAL_TITLES[normIndex].en;
     return {
       en: item.en,
       local: item.local,
       bilingual: getBilingual(item.en, item.local, lang),
     };
   }
-  const sMonth = getLocalizedSolarMonth(solarMonthIndex ?? 0, lang);
+  const sMonth = getLocalizedSolarMonth(normIndex, lang);
+  const def = SOLAR_MONTHS[normIndex];
   const amavasyaWord = OBSERVANCES_LOCALIZED.Amavasya[lang] || 'Amavasya';
-  const en = `${sMonth.sanskrit || sMonth.en} Amavasya`;
+  const en = `${def?.sanskrit || sMonth.en} Amavasya`;
   const local = `${sMonth.name} ${amavasyaWord}`;
   return {
     en,
@@ -2229,24 +2291,54 @@ export const getLocalizedAmavasyaTitle = (
 
 export const SANKRANTI_SPECIAL_TITLES: Record<number, Record<SupportedLanguage, { en: string; local: string }>> = {
   0: {
-    en: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'Mesha Sankranti' },
-    ta: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'சித்திரை விஷு / மேஷ சங்கராந்தி' },
-    sa: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'मेष-संक्रान्तिः (विषु-पुण्यकालः)' },
-    te: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'మేష సంక్రాంతి (విషు పుణ్యకాలము)' },
-    kn: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'ಮೇಷ ಸಂಕ್ರಾಂತಿ (ವಿಷು ಪುಣ್ಯಕಾಲ)' },
-    ml: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'മേട സംക്രാന്തി (വിഷു പുണ്യകാലം)' },
-    mr: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'मेष संक्रांती (विषु पुण्यकाळ)' },
-    bn: { en: 'Mesha Sankranti (Vishu / Solar New Year)', local: 'মেষ সংক্রান্তি (বিষু পুণ্যকাল)' },
+    en: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'Mesha Sankranti' },
+    ta: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'சித்திரை மாதப் பிறப்பு / மேஷ சங்கராந்தி (சித்திரை விஷு)' },
+    sa: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'मेष-संक्रान्तिः (विषु-पुण्यकालः)' },
+    te: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'మేష సంక్రాంతి (విషు పుణ్యకాలము)' },
+    kn: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'ಮೇಷ ಸಂಕ್ರಾಂತಿ (ವಿಷು ಪುಣ್ಯಕಾಲ)' },
+    ml: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'മേട സംക്രാന്തി (വിഷു പുണ്യകാലം)' },
+    mr: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'मेष संक्रांती (विषु पुण्यकाळ)' },
+    bn: { en: 'Mesha Sankranti (Chithirai Vishu / Solar New Year)', local: 'মেষ সংক্রান্তি (বিষু পুণ্যকাল)' },
+  },
+  1: {
+    en: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'Rishabha Sankranti' },
+    ta: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'வைகாசி மாதப் பிறப்பு / ரிஷப சங்கராந்தி' },
+    sa: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'वृषभ-संक्रान्तिः' },
+    te: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'వృషభ సంక్రాంతి' },
+    kn: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'ವೃಷಭ ಸಂಕ್ರಾಂತಿ' },
+    ml: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'ഇടവ സംക്രാന്തി' },
+    mr: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'वृषभ संक्रांती' },
+    bn: { en: 'Rishabha Sankranti (Vaikasi Ingress)', local: 'বৃষ সংক্রান্তি' },
+  },
+  2: {
+    en: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'Mithuna Sankranti' },
+    ta: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'ஆனி மாதப் பிறப்பு / மிதுன சங்கராந்தி' },
+    sa: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'मिथुन-संक्रान्तिः' },
+    te: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'మిథున సంక్రాంతి' },
+    kn: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'ಮಿಥುನ ಸಂಕ್ರಾಂತಿ' },
+    ml: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'മിഥുന സംക്രാന്തി' },
+    mr: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'मिथुन संक्रांती' },
+    bn: { en: 'Mithuna Sankranti (Aani Ingress)', local: 'মিথুন সংক্রান্তি' },
   },
   3: {
     en: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'Kataka Sankranti' },
-    ta: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'ஆடிப் பிறப்பு / கடக சங்கராந்தி' },
+    ta: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'ஆடிப் பிறப்பு / கடக சங்கராந்தி (தக்ஷிணாயன புண்ணியகாலம்)' },
     sa: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'कर्कटक-संक्रान्तिः (दक्षिणायन-पुण्यकालः)' },
     te: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'కర్కాటక సంక్రాంతి (దక్షిణాయన పుణ్యకాలము)' },
     kn: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'ಕರ್ಕಾಟಕ ಸಂಕ್ರಾಂತಿ (ದಕ್ಷಿಣಾಯನ ಪುಣ್ಯಕಾಲ)' },
     ml: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'കർക്കടക സംക്രാന്തി (ദക്ഷിണായന പുണ്യകാലം)' },
     mr: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'कर्क संक्रांती (दक्षिणायन पुण्यकाळ)' },
     bn: { en: 'Kataka Sankranti (Dakshinayana Punya)', local: 'কর্কট সংক্রান্তি (দক্ষিণায়ন পুণ্যকাল)' },
+  },
+  4: {
+    en: { en: 'Simha Sankranti (Avani Ingress)', local: 'Simha Sankranti' },
+    ta: { en: 'Simha Sankranti (Avani Ingress)', local: 'ஆவணி மாதப் பிறப்பு / சிம்ம சங்கராந்தி' },
+    sa: { en: 'Simha Sankranti (Avani Ingress)', local: 'सिंह-संक्रान्तिः' },
+    te: { en: 'Simha Sankranti (Avani Ingress)', local: 'సింహ సంక్రాంతి' },
+    kn: { en: 'Simha Sankranti (Avani Ingress)', local: 'ಸಿಂಹ ಸಂಕ್ರಾಂತಿ' },
+    ml: { en: 'Simha Sankranti (Avani Ingress)', local: 'ചിങ്ങ സംക്രാന്തി' },
+    mr: { en: 'Simha Sankranti (Avani Ingress)', local: 'सिंह संक्रांती' },
+    bn: { en: 'Simha Sankranti (Avani Ingress)', local: 'সিংহ সংক্রান্তি' },
   },
   5: {
     en: { en: 'Kanya Sankranti (Purattasi Ingress)', local: 'Kanya Sankranti' },
@@ -2260,13 +2352,23 @@ export const SANKRANTI_SPECIAL_TITLES: Record<number, Record<SupportedLanguage, 
   },
   6: {
     en: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'Tula Sankranti' },
-    ta: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'ஐப்பசி மாதப் பிறப்பு / துலா சங்கராந்தி' },
+    ta: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'ஐப்பசி மாதப் பிறப்பு / துலா சங்கராந்தி (துலா ஸ்நானம்)' },
     sa: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'तुला-संक्रान्तिः (तुला-स्नानम्)' },
     te: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'తులా సంక్రాంతి (తులా స్నానము)' },
     kn: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'ತುಲಾ ಸಂಕ್ರಾಂತಿ (ತುಲಾ ಸ್ನಾನ)' },
     ml: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'തുലാം സംക്രാന്തി (തുലാ സ്നാനം)' },
     mr: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'तूळ संक्रांती (तुला स्नान)' },
     bn: { en: 'Tula Sankranti (Thula Snanam / Cauvery Ingress)', local: 'তুলা সংক্রান্তি (তুলা স্নান)' },
+  },
+  7: {
+    en: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'Vrischika Sankranti' },
+    ta: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'கார்த்திகை மாதப் பிறப்பு / விருச்சிக சங்கராந்தி' },
+    sa: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'वृश्चिक-संक्रान्तिः' },
+    te: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'వృశ్చిక సంక్రాంతి' },
+    kn: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'ವೃಶ್ಚಿಕ ಸಂಕ್ರಾಂತಿ' },
+    ml: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'വൃശ്ചിക സംക്രാന്തി' },
+    mr: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'वृश्चिक संक्रांती' },
+    bn: { en: 'Vrischika Sankranti (Karthigai Ingress)', local: 'বৃশ্চিক সংক্রান্তি' },
   },
   8: {
     en: { en: 'Dhanur Sankranti (Margazhi Ingress)', local: 'Dhanur Sankranti' },
@@ -2288,23 +2390,45 @@ export const SANKRANTI_SPECIAL_TITLES: Record<number, Record<SupportedLanguage, 
     mr: { en: 'Makara Sankranti (Pongal / Uttarayana Punya)', local: 'मकर संक्रांती (उत्तरायण पुण्यकाळ)' },
     bn: { en: 'Makara Sankranti (Pongal / Uttarayana Punya)', local: 'মকর সংক্রান্তি (উত্তরায়ণ পুণ্যকাল)' },
   },
+  10: {
+    en: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'Kumbha Sankranti' },
+    ta: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'மாசி மாதப் பிறப்பு / கும்ப சங்கராந்தி' },
+    sa: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'कुम्भ-संक्रान्तिः' },
+    te: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'కుంభ సంక్రాంతి' },
+    kn: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'ಕುಂಭ ಸಂಕ್ರಾಂತಿ' },
+    ml: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'കുംഭ സംക്രാന്തി' },
+    mr: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'कुंभ संक्रांती' },
+    bn: { en: 'Kumbha Sankranti (Maasi Ingress)', local: 'কুম্ভ সংক্রান্তি' },
+  },
+  11: {
+    en: { en: 'Meena Sankranti (Panguni Ingress)', local: 'Meena Sankranti' },
+    ta: { en: 'Meena Sankranti (Panguni Ingress)', local: 'பங்குனி மாதப் பிறப்பு / மீன சங்கராந்தி' },
+    sa: { en: 'Meena Sankranti (Panguni Ingress)', local: 'मीन-संक्रान्तिः' },
+    te: { en: 'Meena Sankranti (Panguni Ingress)', local: 'మీన సంక్రాంతి' },
+    kn: { en: 'Meena Sankranti (Panguni Ingress)', local: 'ಮೀನ ಸಂಕ್ರಾಂತಿ' },
+    ml: { en: 'Meena Sankranti (Panguni Ingress)', local: 'മീന സംക്രാന്തി' },
+    mr: { en: 'Meena Sankranti (Panguni Ingress)', local: 'मीन संक्रांती' },
+    bn: { en: 'Meena Sankranti (Panguni Ingress)', local: 'মীন সংক্রান্তি' },
+  },
 };
 
 export const getLocalizedSankrantiTitle = (
   solarMonthIndex: number | undefined,
   lang: SupportedLanguage
 ): { en: string; local: string; bilingual: string } => {
-  if (solarMonthIndex !== undefined && SANKRANTI_SPECIAL_TITLES[solarMonthIndex]) {
-    const item = SANKRANTI_SPECIAL_TITLES[solarMonthIndex][lang] || SANKRANTI_SPECIAL_TITLES[solarMonthIndex].en;
+  const normIndex = solarMonthIndex !== undefined ? ((solarMonthIndex % 12) + 12) % 12 : 0;
+  if (SANKRANTI_SPECIAL_TITLES[normIndex]) {
+    const item = SANKRANTI_SPECIAL_TITLES[normIndex][lang] || SANKRANTI_SPECIAL_TITLES[normIndex].en;
     return {
       en: item.en,
       local: item.local,
       bilingual: getBilingual(item.en, item.local, lang),
     };
   }
-  const sMonth = getLocalizedSolarMonth(solarMonthIndex ?? 0, lang);
+  const sMonth = getLocalizedSolarMonth(normIndex, lang);
+  const def = SOLAR_MONTHS[normIndex];
   const sankrantiWord = OBSERVANCES_LOCALIZED.Sankranti[lang] || 'Sankranti';
-  const en = `${sMonth.sanskrit || sMonth.en} Sankranti`;
+  const en = `${def?.sanskrit || sMonth.en} Sankranti`;
   const local = `${sMonth.name} ${sankrantiWord}`;
   return {
     en,
