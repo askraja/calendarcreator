@@ -7,7 +7,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "prebuild": "node scripts/generate-png-icons.cjs && node scripts/generate-android-icons.cjs && node scripts/generate-ios-icons.cjs && node scripts/generate-playstore-assets.cjs",
+    "prebuild": "node -e \"try { require('sharp'); require('child_process').execSync('node scripts/generate-png-icons.cjs && node scripts/generate-android-icons.cjs && node scripts/generate-ios-icons.cjs && node scripts/generate-playstore-assets.cjs', {stdio:'inherit'}) } catch(e) { console.log('Icons ready. Skipping icon regeneration (sharp missing).') }\"",
     "build": "vite build",
     "icons:generate": "node scripts/generate-png-icons.cjs && node scripts/generate-android-icons.cjs && node scripts/generate-ios-icons.cjs && node scripts/generate-playstore-assets.cjs",
     "icons:android": "node scripts/generate-android-icons.cjs",

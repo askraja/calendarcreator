@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "com.srivaishnava.panchangam",
+  "appId": "com.askraja.shrivaishnavapanchangam",
   "productName": "Sri Vaishnava Panchangam",
   "copyright": "Copyright © 2026 Raja Krishnasamy. All rights reserved.",
   "asar": false,

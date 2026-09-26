@@ -24,7 +24,7 @@ Vedic Almanac & Tarpanam
 
 ### **Bundle Identifier:**
 ```text
-com.srivaishnava.panchangam
+com.askraja.shrivaishnavapanchangam
 ```
 *Note: Using this exact bundle ID for iOS, iPadOS, and macOS enables Apple Universal Purchase across all Apple devices!*
 

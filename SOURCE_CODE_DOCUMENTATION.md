@@ -387,7 +387,7 @@ The iPhone experience is tailored for handheld clarity, one-thumb navigation, an
    - Preserves 34px clearance above the bottom **Home Indicator** on gesture-based iPhones.
 
 2. **Capacitor Native iOS Integration**:
-   - Configured through `capacitor.config.json` with App ID `com.srivaishnava.panchangam`.
+   - Configured through `capacitor.config.json` with App ID `com.askraja.shrivaishnavapanchangam`.
    - Native WKWebView container renders with hardware-accelerated Metal compositing.
    - Status bar configured with light/dark adaptive styles and transparent background.
 
@@ -512,7 +512,7 @@ The Android pipeline supports two distinct workflows: local device sideloading v
 - **Store Listing & Declarations**: Provided in `resources/playstore/STORE_LISTING.md`, `PRIVACY_POLICY.md`, and `GOOGLE_PLAY_STORE_GUIDE.md`.
 
 ### 9.2 Local Testing & Debug APK Pipeline (`build-apk.sh`)
-- **Configuration**: `capacitor.config.json` (App ID: `com.srivaishnava.panchangam`).
+- **Configuration**: `capacitor.config.json` (App ID: `com.askraja.shrivaishnavapanchangam`).
 - **Packaging Script**: `build-apk.sh` (No Android Studio required!)
 - **Icon Automation**: When building on macOS Terminal, `build-apk.sh` runs:
   1. `npm run build` (compiles `dist/`)

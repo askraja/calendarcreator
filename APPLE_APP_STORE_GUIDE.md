@@ -41,7 +41,7 @@ Apple supports **Universal Purchase**, allowing customers to enjoy your app acro
 
 - **Unified Bundle Identifier**:
   ```text
-  com.srivaishnava.panchangam
+  com.askraja.shrivaishnavapanchangam
   ```
   Both your iOS/iPadOS project and your macOS desktop app are configured to use this identical bundle ID.
 - In App Store Connect, you create **one single app listing**. When you upload your iOS/iPadOS build and macOS build, Apple associates them together under the same product page!
@@ -83,7 +83,7 @@ In Xcode:
 3. Click the **Signing & Capabilities** tab:
    - Check **Automatically manage signing**.
    - Under **Team**, select your Apple Developer account.
-   - Bundle Identifier should show: `com.srivaishnava.panchangam`.
+   - Bundle Identifier should show: `com.askraja.shrivaishnavapanchangam`.
 4. In the **General** tab:
    - Under **Deployment Info**, ensure both **iPhone** and **iPad** checkboxes are checked.
    - Display Orientations: Portrait and Landscape are enabled.
@@ -138,7 +138,7 @@ release/Sri Vaishnava Panchangam-universal.pkg
    - **Platforms**: Check **iOS** and **macOS** (enables Universal Purchase).
    - **Name**: `Shri Vaishnava Panchangam`
    - **Primary Language**: `English (U.S.)`
-   - **Bundle ID**: Select `com.srivaishnava.panchangam`.
+   - **Bundle ID**: Select `com.askraja.shrivaishnavapanchangam`.
    - **SKU**: `sri-vaishnava-panchangam-001`
    - **User Access**: `Full Access`
 4. Click **Create**.
