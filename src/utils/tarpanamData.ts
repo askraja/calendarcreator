@@ -360,7 +360,8 @@ export function getMaasaPirappuList(
 }
 
 /**
- * Calculate the authentic 15 days of Mahalaya Paksha for a given year (Purattasi Krishna Paksha 1 to 15)
+ * Calculate the authentic 15 days of Mahalaya Paksha for a given year.
+ * Mahalaya Paksham begins on the 1st day after the Full Moon (Pournami) day in Kanya Maasa (Purattasi).
  */
 export function getMahalayaPakshaDays(
   year: number,
@@ -369,98 +370,107 @@ export function getMahalayaPakshaDays(
   const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const records: MahalayaDayRecord[] = [];
 
-  // Mahalaya Paksha is the Krishna Paksha culminating in the Purattasi (or Kanya) Amavasya
-  // Search September and October
-  const start = new Date(safeYear, 8, 15);
-  const end = new Date(safeYear, 9, 31);
-
-  // Find the Mahalaya Amavasya date first
-  let amavasyaDate: Date | null = null;
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+  // Step 1: Find the Full Moon (Pournami, tithi 15) day in Kanya Maasa (Purattasi, solarMonth.index === 5)
+  let kanyaPournamiDate: Date | null = null;
+  for (let d = new Date(safeYear, 8, 10); d <= new Date(safeYear, 9, 25); d.setDate(d.getDate() + 1)) {
     const p = calculateDailyPanchangam(d, location);
-    if (p.solarMonth.index === 5 && p.tithi.index === 30) {
-      amavasyaDate = new Date(d);
-      break;
+    if (p.solarMonth.index === 5 && p.tithi.index === 15) {
+      kanyaPournamiDate = new Date(d);
     }
   }
 
-  // If not found in Kanya, check any Amavasya in late September / early October
-  if (!amavasyaDate) {
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+  // Fallback if Pournami occurs around Kanya Maasa threshold
+  if (!kanyaPournamiDate) {
+    for (let d = new Date(safeYear, 8, 1); d <= new Date(safeYear, 9, 30); d.setDate(d.getDate() + 1)) {
       const p = calculateDailyPanchangam(d, location);
-      if (p.tithi.index === 30) {
-        amavasyaDate = new Date(d);
+      if (p.tithi.index === 15) {
+        kanyaPournamiDate = new Date(d);
         break;
       }
     }
   }
 
-  // If found, collect the 15 tithis leading up to Amavasya (tithis 16 to 30)
-  if (amavasyaDate) {
-    const scanStart = new Date(amavasyaDate);
-    scanStart.setDate(scanStart.getDate() - 18);
-
-    const visitedTithis = new Set<number>();
-
-    for (let d = new Date(scanStart); d <= amavasyaDate; d.setDate(d.getDate() + 1)) {
-      const p = calculateDailyPanchangam(d, location);
-      if (p.tithi.paksha === 'Krishna') {
-        const tNum = p.tithi.index - 15; // 1 to 15
-        if (!visitedTithis.has(tNum) && tNum >= 1 && tNum <= 15) {
-          visitedTithis.add(tNum);
-          const y = d.getFullYear();
-          const m = d.getMonth() + 1;
-          const day = d.getDate();
-          const dateStr = `${y}-${m.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-
-          let specialTitle: string | undefined;
-          let significance = `${p.tithi.nameSanskrit} Tarpanam.`;
-
-          if (tNum === 1) {
-            significance = 'Mahalaya Paksha begins. Maternal grandfather/grandmother tarpanam.';
-          } else if (tNum === 4) {
-            specialTitle = 'MAHA BHARANI';
-            significance = 'Maha Bharani Day — Performing tarpanam today equals Gaya Shraardham in merit.';
-          } else if (tNum === 8) {
-            specialTitle = 'MADHYASHTAMI';
-            significance = 'Madhyashtami — Highly critical day in Mahalaya for all paternal & maternal pitrus.';
-          } else if (tNum === 9) {
-            specialTitle = 'AVIDHAVANAVAMI';
-            significance = 'Avidhavanavami — Exclusively dedicated to departed mothers and sumangalis.';
-          } else if (tNum === 11) {
-            specialTitle = 'INDIRA EKADASHI';
-            significance = 'Indira Ekadashi — Fasting + Ancestral release from negative realms.';
-          } else if (tNum === 12) {
-            specialTitle = 'YATI MAHALAYA';
-            significance = 'Yati Mahalaya — Specifically dedicated to sannyasis, ascetics, and Acharyas.';
-          } else if (tNum === 13) {
-            specialTitle = 'GAJACCHAYA';
-            significance = 'Trayodashi / Gajacchaya yoga tarpanam.';
-          } else if (tNum === 14) {
-            specialTitle = 'GHATA CHATURDASHI';
-            significance = 'Ghata Chaturdashi — For ancestors who died due to weapons or sudden causes.';
-          } else if (tNum === 15) {
-            specialTitle = 'MAHALAYA AMAVASYA';
-            significance = 'SARVA PITRU MAHALAYA AMAVASYA — Supreme culmination; til tarpanam for all ancestors.';
-          }
-
-          records.push({
-            tithiNumber: tNum,
-            tithiIndex: p.tithi.index,
-            tithiName: p.tithi.nameSanskrit,
-            tithiTamil: p.tithi.nameTamil,
-            date: dateStr,
-            approxDate: dateStr,
-            specialTitle,
-            significance
-          });
-        }
-      }
-    }
+  if (!kanyaPournamiDate) {
+    return records;
   }
 
-  // If any tithi was skipped due to kshaya tithi, sort by tithiNumber
-  records.sort((a, b) => a.tithiNumber - b.tithiNumber);
+  // Step 2: Mahalaya Paksham begins on the 1st day AFTER the Full Moon day in Kanya Maasa
+  const startDate = new Date(kanyaPournamiDate);
+  startDate.setDate(startDate.getDate() + 1);
+
+  // Step 3: Iterate day by day through Krishna Paksha until Amavasya
+  const curr = new Date(startDate);
+  let mahaBharaniAssigned = false;
+
+  for (let step = 0; step < 20; step++) {
+    const p = calculateDailyPanchangam(curr, location);
+    const dateStr = p.date;
+    const tNum = p.tithi.paksha === 'Krishna' ? (p.tithi.index - 15) : (step + 1);
+
+    let specialTitle: string | undefined;
+    let significance = `${p.tithi.nameSanskrit} Tarpanam.`;
+
+    if (step === 0) {
+      significance = 'Mahalaya Paksha begins (1st day after Kanya Full Moon). Maternal grandfather/grandmother tarpanam.';
+    }
+
+    if (!mahaBharaniAssigned && (p.nakshatra.nameSanskrit.includes('Bharani') || tNum === 4 || p.tithi.index === 19)) {
+      specialTitle = 'MAHA BHARANI';
+      significance = 'Maha Bharani Day — Performing tarpanam today equals Gaya Shraardham in merit.';
+      mahaBharaniAssigned = true;
+    } else if (tNum === 8 || p.tithi.index === 23) {
+      specialTitle = 'MADHYASHTAMI';
+      significance = 'Madhyashtami — Highly critical day in Mahalaya for all paternal & maternal pitrus.';
+    } else if (tNum === 9 || p.tithi.index === 24) {
+      specialTitle = 'AVIDHAVANAVAMI';
+      significance = 'Avidhavanavami — Exclusively dedicated to departed mothers and sumangalis.';
+    } else if (tNum === 11 || p.tithi.index === 26) {
+      specialTitle = 'INDIRA EKADASHI';
+      significance = 'Indira Ekadashi — Fasting + Ancestral release from negative realms.';
+    } else if (tNum === 12 || p.tithi.index === 27) {
+      specialTitle = 'YATI MAHALAYA';
+      significance = 'Yati Mahalaya — Specifically dedicated to sannyasis, ascetics, and Acharyas.';
+    } else if (tNum === 13 || p.tithi.index === 28) {
+      specialTitle = 'GAJACCHAYA';
+      significance = 'Trayodashi / Gajacchaya yoga tarpanam.';
+    } else if (tNum === 14 || p.tithi.index === 29) {
+      specialTitle = 'GHATA CHATURDASHI';
+      significance = 'Ghata Chaturdashi — For ancestors who died due to weapons or sudden causes.';
+    } else if (tNum === 15 || p.tithi.index === 30) {
+      specialTitle = 'MAHALAYA AMAVASYA';
+      significance = 'SARVA PITRU MAHALAYA AMAVASYA — Supreme culmination; til tarpanam for all ancestors.';
+    }
+
+    records.push({
+      tithiNumber: step + 1,
+      tithiIndex: p.tithi.index,
+      tithiName: p.tithi.nameSanskrit,
+      tithiTamil: p.tithi.nameTamil,
+      date: dateStr,
+      approxDate: dateStr,
+      specialTitle,
+      significance
+    });
+
+    if (p.tithi.index === 30) {
+      break; // Culmination on Amavasya
+    }
+
+    // If next day is Shukla Paksha, end the fortnight
+    const nextD = new Date(curr);
+    nextD.setDate(nextD.getDate() + 1);
+    const nextP = calculateDailyPanchangam(nextD, location);
+    if (nextP.tithi.paksha === 'Shukla' && nextP.tithi.index <= 5) {
+      if (!records[records.length - 1].specialTitle) {
+        records[records.length - 1].specialTitle = 'MAHALAYA AMAVASYA';
+        records[records.length - 1].significance = 'SARVA PITRU MAHALAYA AMAVASYA — Supreme culmination; til tarpanam for all ancestors.';
+      }
+      break;
+    }
+
+    curr.setDate(curr.getDate() + 1);
+  }
+
   return records;
 }
 

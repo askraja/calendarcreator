@@ -626,10 +626,44 @@ export function calculateVaishnavaFestivals(
 
 
   // -------------------------------------------------------------
-  // 10. SHARAD NAVARATHRI, DURGASHTAMI, SARASWATHI POOJA, VIJAYA DASHAMI
+  // 10. MAHALAYA PAKSHAM & SHARAD NAVARATHRI
   // -------------------------------------------------------------
+  // Mahalaya Paksham begins on the 1st day after the Full Moon (Pournami) in Kanya Maasa (Purattasi)
+  const kanyaPournami = findDay(d => d.p.solarMonth.index === 5 && d.p.tithi.index === 15);
+  if (kanyaPournami) {
+    const pIdx = yearDays.indexOf(kanyaPournami);
+    if (pIdx >= 0 && pIdx < yearDays.length - 1) {
+      const mahalayaStartDay = yearDays[pIdx + 1];
+      addFest({
+        id: 'mahalaya_paksham_commences',
+        nameEnglish: 'Mahalaya Paksham Commences',
+        nameTamil: 'மஹாளய பக்ஷம் ஆரம்பம்',
+        category: 'Vratam',
+        date: mahalayaStartDay.dateStr,
+        solarMonth: `${mahalayaStartDay.p.solarMonth.nameTamil} ${mahalayaStartDay.p.solarMonth.dayOfMonth}`,
+        tithiOrStar: `${mahalayaStartDay.p.tithi.nameTamil} (${mahalayaStartDay.p.tithi.nameSanskrit})`,
+        significance: 'Mahalaya Paksham begins on the 1st day after the Full Moon (Pournami) day in Kanya Maasa (Purattasi). Sacred fortnight for honoring and performing Pitru Tarpanam for ancestors.',
+        customs: 'Commencement of daily Mahalaya Til Tarpanam libations; offering water and black sesame seeds with Kusha grass.'
+      });
+    }
+  }
+
   // Mahalaya Amavasya precedes Navarathri (in Purattasi or Aippasi)
   const mahalayaAmavasya = findDay(d => d.p.solarMonth.index === 5 && d.p.tithi.index === 30) || findDay(d => d.p.solarMonth.index === 6 && d.p.tithi.index === 30);
+  if (mahalayaAmavasya) {
+    addFest({
+      id: 'mahalaya_amavasya_fest',
+      nameEnglish: 'Sarva Pitru Mahalaya Amavasya',
+      nameTamil: 'சர்வ பித்ரு மஹாளய அமாவாசை',
+      category: 'Vratam',
+      date: mahalayaAmavasya.dateStr,
+      solarMonth: `${mahalayaAmavasya.p.solarMonth.nameTamil} ${mahalayaAmavasya.p.solarMonth.dayOfMonth}`,
+      tithiOrStar: 'அமாவாசை (Amavasya)',
+      significance: 'Supreme culmination of Mahalaya Paksham. Auspicious Sarva Pitru Amavasya where Tarpanam satisfies all ancestral lineages.',
+      customs: 'Performing Maha Pitru Tarpanam, Annadhanam, feeding cows with Agathi keerai and bananas.'
+    });
+  }
+
   let navarathriStartDay: typeof yearDays[0] | undefined;
   if (mahalayaAmavasya) {
     const idx = yearDays.indexOf(mahalayaAmavasya);

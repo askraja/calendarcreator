@@ -687,8 +687,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
                 : `The Sacred Fortnight of Mahalaya Paksha (${TARPANAM_SUBTABS_LOCALIZED.mahalaya[language] || 'மஹாளய பக்ஷம்'})`}
             </h3>
             <p className="leading-relaxed font-serif">
-              During the waning fortnight (Krishna Paksha) of Purattasi / Bhadrapada, ancestors from Pitruloka descend to earth
-              to receive libations of water and sesame seeds. Performing tarpanam on these 15 days satisfies all pitrus up to seven generations.
+              Mahalaya Paksham begins on the 1st day after the Full Moon (Pournami) day in Kanya Maasa (Purattasi) and culminates on Sarva Pitru Mahalaya Amavasya.
+              Ancestors from Pitruloka descend to earth to receive sacred libations of water and sesame seeds (Til Tarpanam). Performing tarpanam on these sacred fortnight days satisfies all pitrus up to seven generations.
             </p>
           </div>
 
