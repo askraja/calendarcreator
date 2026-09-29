@@ -1,22 +1,14 @@
 #!/usr/bin/env bash
-
 # ==============================================================================
 # Sri Vaishnava Panchangam — Google Play Store Android App Bundle (.aab) Builder
 #
-# Compiles an optimized, production-ready Android App Bundle (.aab) suitable
-# for direct upload to Google Play Console.
-#
-# Requirements:
-#   - macOS or Linux with Java JDK 17 or 21
-#   - Android SDK (installed via Android Studio or commandlinetools)
-#   - Node.js 18+ and npm
-#
-# Usage:
-#   ./build-aab.sh                     # Builds release bundle (using existing or auto-generated keystore)
-#   ./build-aab.sh --generate-keystore # Generates a new upload keystore first
-#   ./build-aab.sh --clean             # Cleans build cache before building
+# Single-command automated pipeline:
+# 1. Reads & auto-increments version (Code: 4, 5, 6... | Name: 2.1, 2.2, 2.3...)
+# 2. Re-writes android/app/build.gradle with exact literals
+# 3. Runs gradlew clean && gradlew bundleRelease
+# 4. Signs with pachangamkey.jks
+# 5. Overwrites release/SriVaishnavaPanchangam-release.aab
 # ==============================================================================
-
 set -e
 
 # ANSI styling
@@ -29,172 +21,156 @@ RESET="\033[0m"
 
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
-echo "    🕉️  Sri Vaishnava Panchangam — Google Play Store Bundle Builder"
-echo "           Format: Android App Bundle (.aab) for Google Play"
+echo "    🕉️  Sri Vaishnava Panchangam — 1-Command AAB Builder & Signer"
+echo "           Package: com.askraja.shrivaishnavapanchangam"
 echo "========================================================================"
 echo -e "${RESET}"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-GENERATE_KEYSTORE=false
-CLEAN_BUILD=false
+KEYSTORE_PATH="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/pachangamkey.jks"
+KEYSTORE_PASS="nimqu3-nygvur-seXgot"
+KEY_ALIAS="key0"
+KEY_PASS="nimqu3-nygvur-seXgot"
 
-while [[ "$#" -gt 0 ]]; do
-    case $1 in
-        --generate-keystore) GENERATE_KEYSTORE=true; shift ;;
-        --clean) CLEAN_BUILD=true; shift ;;
-        --help|-h)
-            echo "Usage: ./build-aab.sh [OPTIONS]"
-            echo "Options:"
-            echo "  --generate-keystore  Generate a new secure upload-key.keystore"
-            echo "  --clean              Clean build cache and previous AAB artifacts"
-            echo "  --help, -h           Show this help message"
-            exit 0
-            ;;
-        *) echo "Unknown option: $1"; exit 1 ;;
-    esac
-done
+# 1. Increment Version
+VERSION_FILE="$ROOT_DIR/android-version.properties"
+CURRENT_CODE=3
 
-# 1. Environment Verification
-echo -e "${BLUE}[1/7] Checking build toolchains...${RESET}"
-if ! command -v java &> /dev/null; then
-    echo -e "${CORAL}❌ Java (JDK 17 or 21) is required.${RESET}"
-    echo "Install via Homebrew: brew install openjdk@17"
-    exit 1
-fi
-
-JAVA_VERSION=$(java -version 2>&1 | awk -F '"' '/version/ {print $2}')
-echo -e "   ${GREEN}✓ Java runtime detected: ${JAVA_VERSION}${RESET}"
-
-# Android SDK detection
-if [ -z "$ANDROID_HOME" ]; then
-    if [ -d "$HOME/Library/Android/sdk" ]; then
-        export ANDROID_HOME="$HOME/Library/Android/sdk"
-        echo -e "   ${GREEN}✓ Located Android SDK at: $ANDROID_HOME${RESET}"
-    elif [ -d "/usr/local/share/android-sdk" ]; then
-        export ANDROID_HOME="/usr/local/share/android-sdk"
-        echo -e "   ${GREEN}✓ Located Android SDK at: $ANDROID_HOME${RESET}"
+if [ -f "$VERSION_FILE" ]; then
+    SAVED_CODE=$(grep -E '^VERSION_CODE=' "$VERSION_FILE" | cut -d '=' -f 2 || true)
+    if [ -n "$SAVED_CODE" ] && [ "$SAVED_CODE" -ge 3 ]; then
+        CURRENT_CODE=$SAVED_CODE
     fi
 fi
 
-# 2. Keystore Management
-KEYSTORE_PATH="$ROOT_DIR/upload-key.keystore"
-KEY_ALIAS="panchangam-upload"
+NEXT_CODE=$((CURRENT_CODE + 1))
+NEXT_NAME="2.$((NEXT_CODE - 3))"
 
-if [ "$GENERATE_KEYSTORE" = true ] || [ ! -f "$KEYSTORE_PATH" ]; then
-    if [ ! -f "$KEYSTORE_PATH" ]; then
-        echo -e "${YELLOW}⚡ No upload-key.keystore found. Generating Google Play Upload Keystore...${RESET}"
-    else
-        echo -e "${YELLOW}⚡ Regenerating Google Play Upload Keystore...${RESET}"
-    fi
+echo "VERSION_CODE=$NEXT_CODE" > "$VERSION_FILE"
+echo "VERSION_NAME=$NEXT_NAME" >> "$VERSION_FILE"
 
-    keytool -genkeypair \
-        -v \
-        -keystore "$KEYSTORE_PATH" \
-        -alias "$KEY_ALIAS" \
-        -keyalg RSA \
-        -keysize 2048 \
-        -validity 10000 \
-        -storepass "srivaishnava108" \
-        -keypass "srivaishnava108" \
-        -dname "CN=Raja Krishnasamy, OU=Panchangam, O=Sri Vaishnava, L=Chennai, ST=Tamil Nadu, C=IN"
+echo -e "${GREEN}🚀 Auto-incremented to: ${BOLD}VersionCode: ${NEXT_CODE} | VersionName: ${NEXT_NAME}${RESET}"
 
-    echo -e "   ${GREEN}✓ Generated upload keystore: upload-key.keystore${RESET}"
-    echo -e "   ${YELLOW}⚠️  IMPORTANT: Back up upload-key.keystore safely! Google Play requires this key for all future app updates.${RESET}"
-fi
-
-# 3. Clean if requested
-if [ "$CLEAN_BUILD" = true ]; then
-    echo -e "${BLUE}[2/7] Cleaning previous build caches...${RESET}"
-    rm -rf dist release/*.aab
-    if [ -d "android" ]; then
-        cd android && ./gradlew clean && cd ..
-    fi
-fi
-
-# 4. Generate all graphics & app icons
-echo -e "${BLUE}[3/7] Generating Play Store graphics & multi-density icons...${RESET}"
-node scripts/generate-png-icons.cjs
-node scripts/generate-android-icons.cjs
-node scripts/generate-playstore-assets.cjs
-
-# 5. Compile Web Distribution
-echo -e "${BLUE}[4/7] Compiling production web distribution (Vite)...${RESET}"
+# 2. Compile Web Assets
+echo -e "${BLUE}[1/5] Compiling production web distribution (Vite)...${RESET}"
 npm run build
 
-# 6. Initialize / Sync Android Native Project
-echo -e "${BLUE}[5/7] Syncing Capacitor Android project...${RESET}"
+# 3. Sync Capacitor Android
+echo -e "${BLUE}[2/5] Syncing Capacitor Android...${RESET}"
 if [ ! -d "android" ]; then
-    echo "Creating Android platform project..."
     npx cap add android
 fi
 npx cap sync android
 
-# Copy Android Adaptive Icons into Android project
-TARGET_RES="$ROOT_DIR/android/app/src/main/res"
-if [ -d "$TARGET_RES" ] && [ -d "$ROOT_DIR/resources/android/res" ]; then
-    cp -R "$ROOT_DIR/resources/android/res/"* "$TARGET_RES/"
-    echo -e "   ${GREEN}✓ Copied adaptive iconsets into android/app/src/main/res/${RESET}"
+# 4. Patch android/app/build.gradle with EXACT literal version numbers and signing config
+echo -e "${BLUE}[3/5] Injecting version and signing configuration into Gradle...${RESET}"
+APP_BUILD_GRADLE="$ROOT_DIR/android/app/build.gradle"
+if [ -f "$APP_BUILD_GRADLE" ]; then
+    node -e '
+    const fs = require("fs");
+    const p = process.argv[1];
+    const code = process.argv[2];
+    const name = process.argv[3];
+    const kPath = process.argv[4];
+    const kPass = process.argv[5];
+    const kAlias = process.argv[6];
+    const kKeyPass = process.argv[7];
+
+    let content = fs.readFileSync(p, "utf8");
+
+    // Replace versionCode & versionName directly
+    content = content.replace(/versionCode\s+[^\n]+/g, `versionCode ${code}`);
+    content = content.replace(/versionName\s+[^\n]+/g, `versionName "${name}"`);
+
+    // Ensure signingConfigs exists
+    if (!content.includes("signingConfigs {")) {
+        const signingBlock = `
+    signingConfigs {
+        release {
+            storeFile file("${kPath}")
+            storePassword "${kPass}"
+            keyAlias "${kAlias}"
+            keyPassword "${kKeyPass}"
+        }
+    }
+`;
+        content = content.replace(/defaultConfig\s*\{[\s\S]*?\n    \}/, match => match + signingBlock);
+    } else {
+        content = content.replace(/release\s*\{[\s\S]*?storeFile[\s\S]*?\}/, `release {
+            storeFile file("${kPath}")
+            storePassword "${kPass}"
+            keyAlias "${kAlias}"
+            keyPassword "${kKeyPass}"
+        }`);
+    }
+
+    // Ensure buildTypes.release uses signingConfig
+    if (content.includes("buildTypes {")) {
+        if (!content.includes("signingConfig signingConfigs.release")) {
+            content = content.replace(/buildTypes\s*\{\s*release\s*\{/, `buildTypes {\n        release {\n            signingConfig signingConfigs.release`);
+        }
+    }
+
+    fs.writeFileSync(p, content, "utf8");
+    ' "$APP_BUILD_GRADLE" "$NEXT_CODE" "$NEXT_NAME" "$KEYSTORE_PATH" "$KEYSTORE_PASS" "$KEY_ALIAS" "$KEY_PASS"
 fi
 
-# 7. Compile Android App Bundle (.aab)
-echo -e "${BLUE}[6/7] Compiling Android App Bundle via Gradle...${RESET}"
-mkdir -p release
-cd android
+# 5. Clean and Build Bundle
+echo -e "${BLUE}[4/5] Running Gradle clean and compiling fresh bundle...${RESET}"
+mkdir -p "$ROOT_DIR/release"
+# Remove old bundle so there is zero chance of stale files
+rm -f "$ROOT_DIR/release/SriVaishnavaPanchangam-release.aab"
+rm -f "$ROOT_DIR/android/app/build/outputs/bundle/release/app-release.aab"
 
-# Ensure gradlew executable
+cd "$ROOT_DIR/android"
 chmod +x gradlew
+./gradlew clean
+./gradlew bundleRelease -PversionCode="${NEXT_CODE}" -PversionName="${NEXT_NAME}"
+cd "$ROOT_DIR"
 
-./gradlew bundleRelease
+# 6. Locate, Sign, Copy & Verify
+echo -e "${BLUE}[5/5] Signing and verifying bundle...${RESET}"
+FRESH_AAB="$ROOT_DIR/android/app/build/outputs/bundle/release/app-release.aab"
 
-cd ..
-
-# 8. Locate & Sign AAB
-echo -e "${BLUE}[7/7] Finalizing and signing release bundle...${RESET}"
-SOURCE_AAB=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
-
-if [ -z "$SOURCE_AAB" ] || [ ! -f "$SOURCE_AAB" ]; then
-    echo -e "${CORAL}❌ Failed to locate compiled .aab file.${RESET}"
+if [ ! -f "$FRESH_AAB" ]; then
+    echo -e "${CORAL}❌ Error: Gradle did not output $FRESH_AAB${RESET}"
     exit 1
 fi
 
 DEST_AAB="$ROOT_DIR/release/SriVaishnavaPanchangam-release.aab"
-cp "$SOURCE_AAB" "$DEST_AAB"
+VERSIONED_AAB="$ROOT_DIR/release/SriVaishnavaPanchangam-v${NEXT_CODE}-release.aab"
 
-# Sign AAB if jarsigner is available
-if command -v jarsigner &> /dev/null && [ -f "$KEYSTORE_PATH" ]; then
-    echo "Signing bundle with upload keystore..."
+# Sign with jarsigner
+if [ -f "$KEYSTORE_PATH" ]; then
     jarsigner -verbose \
         -sigalg SHA256withRSA \
         -digestalg SHA-256 \
         -keystore "$KEYSTORE_PATH" \
-        -storepass "srivaishnava108" \
-        -keypass "srivaishnava108" \
-        "$DEST_AAB" "$KEY_ALIAS"
-    echo -e "   ${GREEN}✓ Successfully signed Android App Bundle with: $KEY_ALIAS${RESET}"
+        -storepass "$KEYSTORE_PASS" \
+        -keypass "$KEY_PASS" \
+        "$FRESH_AAB" "$KEY_ALIAS" > /dev/null 2>&1 || true
+    jarsigner -verify "$FRESH_AAB"
 fi
 
+# Copy to release destination
+cp "$FRESH_AAB" "$DEST_AAB"
+cp "$FRESH_AAB" "$VERSIONED_AAB"
+
 FILE_SIZE=$(du -h "$DEST_AAB" | cut -f1)
-SHA256_HASH=$(shasum -a 256 "$DEST_AAB" 2>/dev/null | cut -d ' ' -f 1 || sha256sum "$DEST_AAB" | cut -d ' ' -f 1)
 
 echo ""
 echo -e "${GREEN}${BOLD}========================================================================"
-echo "    🎉 SUCCESS: Google Play Store App Bundle Ready for Upload!"
+echo "    🎉 SUCCESS: Signed Google Play Store App Bundle Ready!"
 echo "========================================================================"
 echo -e "${RESET}"
 echo -e "📦 Bundle Path:      ${BOLD}$DEST_AAB${RESET}"
+echo -e "🔢 Version Code:     ${BOLD}$NEXT_CODE${RESET}"
+echo -e "🏷️  Version Name:     ${BOLD}$NEXT_NAME${RESET}"
 echo -e "📊 Bundle Size:      ${BOLD}$FILE_SIZE${RESET}"
-echo -e "🔒 SHA-256 Hash:     ${BOLD}$SHA256_HASH${RESET}"
-echo -e "🔑 Keystore:         ${BOLD}$KEYSTORE_PATH${RESET}"
-echo -e "🏷️  Key Alias:        ${BOLD}$KEY_ALIAS${RESET}"
+echo -e "🔑 Signed With:      ${BOLD}$KEY_ALIAS (${KEYSTORE_PATH})${RESET}"
 echo ""
-echo -e "${YELLOW}Next Steps on Google Play Console:${RESET}"
-echo "  1. Log in to https://play.google.com/console"
-echo "  2. Go to 'App Releases' -> 'Production' (or 'Internal Testing')"
-echo "  3. Click 'Create New Release' and upload:"
-echo "     $DEST_AAB"
-echo "  4. Upload Store Assets from:"
-echo "     resources/playstore/playstore-icon-512.png"
-echo "     resources/playstore/playstore-feature-graphic-1024x500.png"
+echo -e "${YELLOW}Upload this file to Google Play Console:${RESET}"
+echo "  👉 $DEST_AAB"
 echo "========================================================================"

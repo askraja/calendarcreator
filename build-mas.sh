@@ -46,8 +46,55 @@ done
 echo -e "${BLUE}[1/4] Compiling web distribution...${RESET}"
 npm run build
 
-# 2. Generate Apple Icons
-echo -e "${BLUE}[2/4] Generating Apple icons & ICNS...${RESET}"
+# 2. Generate Apple Icons & Entitlements
+echo -e "${BLUE}[2/4] Generating Apple icons, ICNS & Mac App Store entitlements...${RESET}"
+mkdir -p build
+
+# Ensure entitlements files exist and are valid UTF-8 XML
+if [ ! -s "build/entitlements.mas.plist" ]; then
+    echo "Creating build/entitlements.mas.plist..."
+    cat << 'EOF' > build/entitlements.mas.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <key>com.apple.security.files.user-selected.read-only</key>
+    <true/>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+  </dict>
+</plist>
+EOF
+fi
+
+if [ ! -s "build/entitlements.mas.inherit.plist" ]; then
+    echo "Creating build/entitlements.mas.inherit.plist..."
+    cat << 'EOF' > build/entitlements.mas.inherit.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <key>com.apple.security.inherit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+  </dict>
+</plist>
+EOF
+fi
+
 node scripts/generate-png-icons.cjs
 node scripts/generate-apple-store-assets.cjs
 

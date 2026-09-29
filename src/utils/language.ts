@@ -2577,6 +2577,125 @@ export const getLocalizedEclipseType = (
   };
 };
 
+export interface LocalizedEnglishMonth {
+  index: number; // 0 to 11
+  name: string; // January
+  short: string; // Jan
+  translations: Record<SupportedLanguage, string>;
+  shortTranslations: Record<SupportedLanguage, string>;
+}
+
+export const ENGLISH_MONTHS_LOCALIZED: LocalizedEnglishMonth[] = [
+  {
+    index: 0,
+    name: 'January',
+    short: 'Jan',
+    translations: { en: 'January', ta: 'ஜனவரி', sa: 'जनवरी', te: 'జనవరి', kn: 'ಜನವರಿ', ml: 'ജനുവരി', mr: 'जानेवारी', bn: 'জানুয়ারি' },
+    shortTranslations: { en: 'Jan', ta: 'ஜன', sa: 'जन', te: 'జన', kn: 'ಜನ', ml: 'ജന', mr: 'जान', bn: 'জানু' },
+  },
+  {
+    index: 1,
+    name: 'February',
+    short: 'Feb',
+    translations: { en: 'February', ta: 'பிப்ரவரி', sa: 'फ़रवरी', te: 'ఫిబ్రవరి', kn: 'ಫೆಬ್ರವರಿ', ml: 'ഫെബ്രുവരി', mr: 'फेब्रुवारी', bn: 'ফেব্রুয়ারি' },
+    shortTranslations: { en: 'Feb', ta: 'பிப்', sa: 'फ़र', te: 'ఫిబ్ర', kn: 'ಫೆಬ್ರ', ml: 'ഫെബ്രു', mr: 'फेब्रु', bn: 'ফেব্রু' },
+  },
+  {
+    index: 2,
+    name: 'March',
+    short: 'Mar',
+    translations: { en: 'March', ta: 'மார்ச்', sa: 'मार्च', te: 'మార్చి', kn: 'ಮಾರ್ಚ್', ml: 'മാർച്ച്', mr: 'मार्च', bn: 'মার্চ' },
+    shortTranslations: { en: 'Mar', ta: 'மார்', sa: 'मार्च', te: 'మార్చి', kn: 'ಮಾರ್ಚ್', ml: 'മാർച്ച്', mr: 'मार्च', bn: 'মার্চ' },
+  },
+  {
+    index: 3,
+    name: 'April',
+    short: 'Apr',
+    translations: { en: 'April', ta: 'ஏப்ரல்', sa: 'अप्रैल', te: 'ఏప్రిల్', kn: 'ಏಪ್ರಿಲ್', ml: 'ഏപ്രിൽ', mr: 'एप्रिल', bn: 'এপ্রিল' },
+    shortTranslations: { en: 'Apr', ta: 'ஏப்', sa: 'अप्रै', te: 'ఏప్రి', kn: 'ಏಪ್ರಿ', ml: 'ഏപ്രി', mr: 'एप्रि', bn: 'এপ্রিল' },
+  },
+  {
+    index: 4,
+    name: 'May',
+    short: 'May',
+    translations: { en: 'May', ta: 'மே', sa: 'मई', te: 'మే', kn: 'ಮೇ', ml: 'മേയ്', mr: 'मे', bn: 'মে' },
+    shortTranslations: { en: 'May', ta: 'மே', sa: 'मई', te: 'మే', kn: 'ಮೇ', ml: 'മേയ്', mr: 'मे', bn: 'মে' },
+  },
+  {
+    index: 5,
+    name: 'June',
+    short: 'Jun',
+    translations: { en: 'June', ta: 'ஜூன்', sa: 'जून', te: 'జూన్', kn: 'ಜೂನ್', ml: 'ജൂൺ', mr: 'जून', bn: 'জুন' },
+    shortTranslations: { en: 'Jun', ta: 'ஜூன்', sa: 'जून', te: 'జూన్', kn: 'ಜೂನ್', ml: 'ജൂൺ', mr: 'जून', bn: 'জুন' },
+  },
+  {
+    index: 6,
+    name: 'July',
+    short: 'Jul',
+    translations: { en: 'July', ta: 'ஜூலை', sa: 'जुलाई', te: 'జూలై', kn: 'ಜುಲೈ', ml: 'ജൂലൈ', mr: 'जुलै', bn: 'জুলাই' },
+    shortTranslations: { en: 'Jul', ta: 'ஜூலை', sa: 'जुला', te: 'జూలై', kn: 'ಜುಲೈ', ml: 'ജൂലൈ', mr: 'जुलै', bn: 'জুলাই' },
+  },
+  {
+    index: 7,
+    name: 'August',
+    short: 'Aug',
+    translations: { en: 'August', ta: 'ஆகஸ்ட்', sa: 'अगस्त', te: 'ఆగస్టు', kn: 'ಆಗಸ್ಟ್', ml: 'ആഗസ്റ്റ്', mr: 'ऑगस्ट', bn: 'আগস্ট' },
+    shortTranslations: { en: 'Aug', ta: 'ஆக', sa: 'अग', te: 'ఆగ', kn: 'ಆಗ', ml: 'ആഗ', mr: 'ऑग', bn: 'আগ' },
+  },
+  {
+    index: 8,
+    name: 'September',
+    short: 'Sep',
+    translations: { en: 'September', ta: 'செப்டம்பர்', sa: 'सितम्बर', te: 'సెప్టెంబరు', kn: 'ಸೆಪ್ಟೆಂಬರ್', ml: 'സെപ്റ്റംബർ', mr: 'सप्टेंबर', bn: 'সেপ্টেম্বর' },
+    shortTranslations: { en: 'Sep', ta: 'செப்', sa: 'सित', te: 'సెప్టెం', kn: 'ಸೆಪ್ಟೆಂ', ml: 'സെപ്റ്റം', mr: 'सप्टें', bn: 'সেপ্টে' },
+  },
+  {
+    index: 9,
+    name: 'October',
+    short: 'Oct',
+    translations: { en: 'October', ta: 'அக்டோபர்', sa: 'अक्टूबर', te: 'అక్టోబరు', kn: 'ಅಕ್ಟೋಬರ್', ml: 'ഒക്ടോബർ', mr: 'ऑक्टोबर', bn: 'অক্টোবর' },
+    shortTranslations: { en: 'Oct', ta: 'அக்', sa: 'अक्टू', te: 'అక్టో', kn: 'ಅಕ್ಟೋ', ml: 'ഒക്ടോ', mr: 'ऑक्टो', bn: 'অক্টো' },
+  },
+  {
+    index: 10,
+    name: 'November',
+    short: 'Nov',
+    translations: { en: 'November', ta: 'நவம்பர்', sa: 'नवम्बर', te: 'నవంబరు', kn: 'ನವೆಂಬರ್', ml: 'നവംബർ', mr: 'नोव्हेंबर', bn: 'নভেম্বর' },
+    shortTranslations: { en: 'Nov', ta: 'நவ', sa: 'नव', te: 'நவம்', kn: 'ನವೆಂ', ml: 'നവം', mr: 'नोव्हें', bn: 'নভে' },
+  },
+  {
+    index: 11,
+    name: 'December',
+    short: 'Dec',
+    translations: { en: 'December', ta: 'டிசம்பர்', sa: 'दिसम्बर', te: 'డిసెంబరు', kn: 'ಡಿಸೆಂಬರ್', ml: 'ഡിസംബർ', mr: 'डिसेंबर', bn: 'ডিসেম্বর' },
+    shortTranslations: { en: 'Dec', ta: 'டிச', sa: 'दिस', te: 'డిసెం', kn: 'ಡಿಸೆಂ', ml: 'ഡിസം', mr: 'डिसें', bn: 'ডিসে' },
+  },
+];
+
+export const ALL_FESTIVALS_LOCALIZED: Record<SupportedLanguage, string> = {
+  en: 'All Festivals',
+  ta: 'அனைத்து பண்டிகைகள்',
+  sa: 'सर्वोत्सवाः',
+  te: 'అన్ని పండుగలు',
+  kn: 'ಎಲ್ಲಾ ಹಬ್ಬಗಳು',
+  ml: 'എല്ലാ ഉത്സവങ്ങളും',
+  mr: 'सर्व सण व उत्सव',
+  bn: 'সমস্ত উৎসব',
+};
+
+export const getLocalizedEnglishMonth = (
+  monthIndex: number,
+  lang: SupportedLanguage
+): { name: string; short: string; en: string } => {
+  const norm = Math.max(0, Math.min(11, monthIndex));
+  const item = ENGLISH_MONTHS_LOCALIZED[norm];
+  return {
+    name: item.translations[lang] || item.name,
+    short: item.shortTranslations[lang] || item.short,
+    en: item.name,
+  };
+};
+
 
 
 

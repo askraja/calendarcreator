@@ -25,6 +25,7 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [isDmgModalOpen, setIsDmgModalOpen] = useState<boolean>(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState<boolean>(false);
+  const [festivalsTabClickKey, setFestivalsTabClickKey] = useState<number>(0);
 
   useEffect(() => {
     // Listen to native Electron menu 'About' trigger if available
@@ -34,6 +35,13 @@ export default function App() {
       });
     }
   }, []);
+
+  const handleSelectTab = (tab: string) => {
+    if (tab === 'festivals') {
+      setFestivalsTabClickKey((k) => k + 1);
+    }
+    setActiveTab(tab);
+  };
 
   const handleSelectDayFromOtherViews = (date: Date) => {
     setSelectedDate(date);
@@ -48,7 +56,7 @@ export default function App() {
           currentLocation={currentLocation}
           onSelectLocation={setCurrentLocation}
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={handleSelectTab}
           onOpenDmgModal={() => setIsDmgModalOpen(true)}
           onOpenAbout={() => setIsAboutModalOpen(true)}
         />
@@ -75,6 +83,7 @@ export default function App() {
 
             {activeTab === 'festivals' && (
               <FestivalsView
+                key={`festivals_${festivalsTabClickKey}`}
                 onSelectDate={handleSelectDayFromOtherViews}
                 currentLocation={currentLocation}
                 selectedDate={selectedDate}
