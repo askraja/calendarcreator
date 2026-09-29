@@ -108,25 +108,43 @@ In Xcode:
 
 Your macOS build is powered by Electron, optimized for Apple Silicon (M1-M4) and Intel x64 with sandbox entitlements.
 
-### Step 4.1: Compile the Mac App Store Package (`.pkg`)
+### Step 4.1: Compile the Mac App Store Package (`.pkg`) for Transporter
 
-Run:
+Run either of the following commands:
 ```bash
-# Build Universal 2 package for Mac App Store
-./build-mas.sh
+# Option A: Dedicated Transporter Package Builder
+./build-transporter-pkg.sh
+
+# Option B: Run via npm
+npm run build:transporter
 ```
 
-This creates a sandboxed Mac App Store distribution package in:
+You can also specify target architecture if needed:
+```bash
+./build-transporter-pkg.sh --arch arm64    # Apple Silicon (M1/M2/M3/M4)
+./build-transporter-pkg.sh --arch x64      # Intel Mac
+./build-transporter-pkg.sh --arch universal # Universal 2 (default)
+```
+
+This automatically compiles the production web app, verifies App Sandbox entitlements (`build/entitlements.mas.plist`), and packages a signed Mac App Store distribution package in:
 ```
 release/Sri Vaishnava Panchangam-universal.pkg
 ```
 
-### Step 4.2: Uploading Mac Build via Apple Transporter App
+### Step 4.2: Uploading Mac Build via Apple Transporter
 
-1. Open the **Transporter** app on your Mac.
+**Method 1: Apple Transporter App (GUI - Recommended)**
+1. Open the **Transporter** app on your Mac (free from Mac App Store).
 2. Sign in with your Apple Developer Apple ID.
 3. Drag and drop `release/Sri Vaishnava Panchangam-universal.pkg` into Transporter.
 4. Click **Deliver**. Transporter validates entitlements, notarization, and signs the package directly into App Store Connect!
+
+**Method 2: Command-Line Upload (`xcrun altool`)**
+You can also deliver directly from Terminal using `xcrun altool`:
+```bash
+xcrun altool --upload-app -f "release/Sri Vaishnava Panchangam-universal.pkg" -t osx \
+  --apiKey <KEY_ID> --apiIssuer <ISSUER_UUID>
+```
 
 ---
 
