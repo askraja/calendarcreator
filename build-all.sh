@@ -63,7 +63,7 @@ fi
 KEYSTORE_PASS="nimqu3-nygvur-seXgot"
 KEY_ALIAS="key0"
 KEY_PASS="nimqu3-nygvur-seXgot"
-EXPECTED_SHA1="25:39:83:01:04:3C:83:16:7F:D0:54:2C:6C:37:D5:3D:BC:41:50:58"
+EXPECTED_SHA1="57:19:A1:5A:77:DF:17:7B:BB:5C:F9:B3:65:30:F8:13:70:63:40:B7"
 
 # Command line parsing
 ONLY_ANDROID=false

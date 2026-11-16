@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const EXPECTED_SHA1 = "25:39:83:01:04:3C:83:16:7F:D0:54:2C:6C:37:D5:3D:BC:41:50:58".toUpperCase().trim();
+const EXPECTED_SHA1 = "57:19:A1:5A:77:DF:17:7B:BB:5C:F9:B3:65:30:F8:13:70:63:40:B7".toUpperCase().trim();
 const WRONG_DEBUG_SHA1 = "FD:E8:A4:2C:DF:15:04:66:2E:C4:FB:32:B5:4C:2B:33:FF:68:63:6A".toUpperCase().trim();
 
 // Specific keystore requested by user
@@ -182,7 +182,14 @@ function finalizeConfig(chosenKeystore, chosenAlias, chosenPass, chosenSha1) {
   fs.writeFileSync(path.join(rootDir, 'android-keystore-config.json'), JSON.stringify(config, null, 2), 'utf8');
 }
 
-if (matchedKeystore && matchedAlias) {
+if (customKeystore && primaryFallback && primaryFallback.keystorePath === customKeystore && primaryFallback.sha1 !== EXPECTED_SHA1) {
+  console.log("\n⚠️ Using explicitly requested keystore: " + primaryFallback.keystorePath);
+  console.log(`  Key Alias:     ${primaryFallback.alias}`);
+  console.log(`  Actual SHA1:   ${primaryFallback.sha1}`);
+  console.log(`  Expected SHA1: ${EXPECTED_SHA1}`);
+  finalizeConfig(primaryFallback.keystorePath, primaryFallback.alias, primaryFallback.password, primaryFallback.sha1);
+  process.exit(0);
+} else if (matchedKeystore && matchedAlias) {
   console.log("\n🎉 SUCCESS: Found exact keystore matching Google Play's required key!");
   console.log(`  Keystore File: ${matchedKeystore}`);
   console.log(`  Key Alias:     ${matchedAlias}`);

@@ -4,7 +4,7 @@
 #
 # Single-command automated pipeline:
 # 1. Scans and validates release keystores against Google Play SHA1:
-#      Expected: 25:39:83:01:04:3C:83:16:7F:D0:54:2C:6C:37:D5:3D:BC:41:50:58
+#      Expected: 57:19:A1:5A:77:DF:17:7B:BB:5C:F9:B3:65:30:F8:13:70:63:40:B7
 # 2. Copies validated keystore to android/app/release-key.jks (eliminates path space bugs)
 # 3. Reads & auto-increments version (Code: 4, 5, 6... | Name: 2.1, 2.2, 2.3...)
 # 4. Injects release signing config into android/app/build.gradle
@@ -32,7 +32,7 @@ echo -e "${RESET}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-EXPECTED_SHA1="25:39:83:01:04:3C:83:16:7F:D0:54:2C:6C:37:D5:3D:BC:41:50:58"
+EXPECTED_SHA1="57:19:A1:5A:77:DF:17:7B:BB:5C:F9:B3:65:30:F8:13:70:63:40:B7"
 
 # Optional manual override flags
 MANUAL_CODE=""
