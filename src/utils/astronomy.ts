@@ -9,7 +9,10 @@ import {
   TithiInfo,
   TimeInterval,
   YogaInfo,
-  KaranaInfo
+  KaranaInfo,
+  HoraSlot,
+  HoraPlanet,
+  HoraNature
 } from '../types/panchangam';
 import {
   KARANAS,
@@ -389,6 +392,193 @@ export function findNakshatraEndTime(
   return { endTimeStr: formatMinutesToTime(foundHour * 60 + foundMin), nextIndex };
 }
 
+// Find exact end time of current Yoga (starting from sunrise)
+export function findYogaEndTime(
+  year: number,
+  month: number,
+  day: number,
+  currentYogaIndex: number,
+  sunriseMin: number,
+  tzOffsetMinutes: number
+): string {
+  const startM = Math.max(0, Math.floor(sunriseMin));
+  for (let m = startM; m <= startM + 28 * 60; m += 10) {
+    const hours = m / 60.0;
+    const utcHours = hours - (tzOffsetMinutes / 60.0);
+    const jd = toJulianDate(year, month, day, Math.floor(utcHours), Math.floor((utcHours % 1) * 60));
+    const pos = getSiderealPositions(jd);
+    const yogaSum = normalizeDeg(pos.sunSidereal + pos.moonSidereal);
+    const yIdx = Math.floor(yogaSum / (360.0 / 27.0)) + 1;
+
+    if (yIdx !== currentYogaIndex) {
+      return formatMinutesToTime(m);
+    }
+  }
+  return 'Next day';
+}
+
+// Find exact end time of current Karana (starting from sunrise)
+export function findKaranaEndTime(
+  year: number,
+  month: number,
+  day: number,
+  currentHalfTithi: number,
+  sunriseMin: number,
+  tzOffsetMinutes: number
+): string {
+  const startM = Math.max(0, Math.floor(sunriseMin));
+  for (let m = startM; m <= startM + 18 * 60; m += 10) {
+    const hours = m / 60.0;
+    const utcHours = hours - (tzOffsetMinutes / 60.0);
+    const jd = toJulianDate(year, month, day, Math.floor(utcHours), Math.floor((utcHours % 1) * 60));
+    const pos = getSiderealPositions(jd);
+    const diff = normalizeDeg(pos.moonSidereal - pos.sunSidereal);
+    const halfTithi = Math.floor(diff / 6.0);
+
+    if (halfTithi !== currentHalfTithi) {
+      return formatMinutesToTime(m);
+    }
+  }
+  return 'Next day';
+}
+
+// Traditional Chaldean planetary order (descending orbital period)
+const HORA_CHALDEAN_ORDER: HoraPlanet[] = [
+  'Sun',
+  'Venus',
+  'Mercury',
+  'Moon',
+  'Saturn',
+  'Jupiter',
+  'Mars'
+];
+
+const HORA_PLANET_META: Record<HoraPlanet, { sanskrit: string; tamil: string; nature: HoraNature }> = {
+  Sun: { sanskrit: 'Surya', tamil: 'சூரியன்', nature: 'Moderate' },
+  Venus: { sanskrit: 'Shukra', tamil: 'சுக்கிரன்', nature: 'Benefic' },
+  Mercury: { sanskrit: 'Budha', tamil: 'புதன்', nature: 'Benefic' },
+  Moon: { sanskrit: 'Chandra', tamil: 'சந்திரன்', nature: 'Benefic' },
+  Saturn: { sanskrit: 'Shani', tamil: 'சனி', nature: 'Malefic' },
+  Jupiter: { sanskrit: 'Guru', tamil: 'குரு', nature: 'Benefic' },
+  Mars: { sanskrit: 'Mangala', tamil: 'செவ்வாய்', nature: 'Malefic' },
+};
+
+// Day-of-week (0=Sun..6=Sat) -> index in HORA_CHALDEAN_ORDER for the 1st (Sunrise) Hora
+const WEEKDAY_HORA_START_IDX = [0, 3, 6, 2, 5, 1, 4];
+
+// Calculate all 24 Vedic Planetary Horas (12 Day Horas from sunrise->sunset, 12 Night Horas from sunset->next sunrise)
+export function calculateDailyHoras(
+  year: number,
+  month: number,
+  day: number,
+  lat: number,
+  lon: number,
+  tzOffsetMinutes: number,
+  sunriseMin: number,
+  sunsetMin: number,
+  dayOfWeekIdx: number
+): HoraSlot[] {
+  const nextDate = new Date(year, month - 1, day + 1);
+  const nextSunTimes = calculateSunTimes(
+    nextDate.getFullYear(),
+    nextDate.getMonth() + 1,
+    nextDate.getDate(),
+    lat,
+    lon,
+    tzOffsetMinutes
+  );
+
+  const dayLength = sunsetMin >= sunriseMin ? sunsetMin - sunriseMin : (sunsetMin + 1440 - sunriseMin);
+  const sunsetAbs = sunriseMin + dayLength;
+  const nextSunriseAbs = nextSunTimes.sunriseMin + 1440;
+  const nightLength = nextSunriseAbs > sunsetAbs ? nextSunriseAbs - sunsetAbs : (nextSunriseAbs + 1440 - sunsetAbs);
+
+  const dayHoraLen = dayLength / 12.0;
+  const nightHoraLen = nightLength / 12.0;
+  const startOrderIdx = WEEKDAY_HORA_START_IDX[((dayOfWeekIdx % 7) + 7) % 7];
+
+  const horas: HoraSlot[] = [];
+  for (let i = 0; i < 24; i++) {
+    const isDaytime = i < 12;
+    const startMinutesFromMidnight = isDaytime
+      ? sunriseMin + i * dayHoraLen
+      : sunsetAbs + (i - 12) * nightHoraLen;
+    const endMinutesFromMidnight = isDaytime
+      ? sunriseMin + (i + 1) * dayHoraLen
+      : sunsetAbs + (i - 11) * nightHoraLen;
+
+    const planet = HORA_CHALDEAN_ORDER[(startOrderIdx + i) % 7];
+    const meta = HORA_PLANET_META[planet];
+
+    horas.push({
+      horaNumber: i + 1,
+      isDaytime,
+      planet,
+      planetSanskrit: meta.sanskrit,
+      planetTamil: meta.tamil,
+      nature: meta.nature,
+      start: formatMinutesToTime(startMinutesFromMidnight),
+      end: formatMinutesToTime(endMinutesFromMidnight),
+      startMinutesFromMidnight,
+      endMinutesFromMidnight,
+    });
+  }
+
+  return horas;
+}
+
+// Find the active Hora when viewing today's date in the selected location's timezone
+export function getActiveHoraForLocation(
+  horas: HoraSlot[],
+  dateStr: string,
+  timezone?: string
+): { activeHora: HoraSlot | null; isTodayInLocation: boolean; isPreSunrise: boolean } {
+  if (!horas || horas.length === 0) {
+    return { activeHora: null, isTodayInLocation: false, isPreSunrise: false };
+  }
+  try {
+    const now = new Date();
+    const tz = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+
+    const map: Record<string, string> = {};
+    for (const p of parts) {
+      map[p.type] = p.value;
+    }
+    const todayStr = `${map.year}-${map.month}-${map.day}`;
+    if (todayStr !== dateStr) {
+      return { activeHora: null, isTodayInLocation: false, isPreSunrise: false };
+    }
+
+    const hour = parseInt(map.hour, 10) % 24;
+    const minute = parseInt(map.minute, 10);
+    const nowMin = hour * 60 + minute;
+
+    if (nowMin < horas[0].startMinutesFromMidnight) {
+      return { activeHora: null, isTodayInLocation: true, isPreSunrise: true };
+    }
+
+    const found = horas.find(
+      h => nowMin >= h.startMinutesFromMidnight && nowMin < h.endMinutesFromMidnight
+    );
+    return {
+      activeHora: found || horas[horas.length - 1],
+      isTodayInLocation: true,
+      isPreSunrise: false,
+    };
+  } catch {
+    return { activeHora: null, isTodayInLocation: false, isPreSunrise: false };
+  }
+}
+
 // Determine Samvatsara index for a given date
 // Anchored to 2026-2027 CE = Parabhava / Pirabhava (Index 39, starting Chithirai 1 / Mesha Sankranti ~April 14, 2026).
 // Vishvavasu (Index 38) ended on April 13, 2026.
@@ -544,11 +734,12 @@ export function calculateDailyPanchangam(
   const rawYogaIndex = isNaN(yogaSum) ? 1 : Math.floor(yogaSum / (360.0 / 27.0)) + 1;
   const yogaIndex = Math.min(27, Math.max(1, rawYogaIndex));
   const yogaDef = YOGAS[(yogaIndex - 1) % 27] || YOGAS[0];
+  const yogaEndTime = findYogaEndTime(year, month, day, yogaIndex, sunriseMin, tzOffsetMinutes);
   const yoga: YogaInfo = {
     index: yogaIndex,
     nameSanskrit: yogaDef.sanskrit,
     nameTamil: yogaDef.tamil,
-    endTime: 'Sunset approx'
+    endTime: yogaEndTime
   };
 
   // Karana
@@ -562,11 +753,12 @@ export function calculateDailyPanchangam(
     karanaIdx = (karanaHalfTithi - 1) % 7; // Bava(0) to Vishti(6)
   }
   const karanaDef = KARANAS[karanaIdx];
+  const karanaEndTime = findKaranaEndTime(year, month, day, karanaHalfTithi, sunriseMin, tzOffsetMinutes);
   const karana: KaranaInfo = {
     index: karanaIdx + 1,
     nameSanskrit: karanaDef.sanskrit,
     nameTamil: karanaDef.tamil,
-    endTime: 'Mid-Tithi'
+    endTime: karanaEndTime
   };
 
   // Sun & Moon Times
@@ -582,6 +774,20 @@ export function calculateDailyPanchangam(
 
   // Muhurtham
   const muhurtham = calculateMuhurtham(dayOfWeek, sunriseMin, sunsetMin);
+
+  // Planetary Horas (24 hours from Sunrise to next Sunrise)
+  const horas = calculateDailyHoras(
+    year,
+    month,
+    day,
+    location.latitude,
+    location.longitude,
+    tzOffsetMinutes,
+    sunriseMin,
+    sunsetMin,
+    dayOfWeek
+  );
+  const sunriseHora = horas[0];
 
   // Planetary positions
   const sunRashiIdx = Math.floor(sunLon / 30.0) % 12;
@@ -695,6 +901,7 @@ export function calculateDailyPanchangam(
 
   return {
     date: dateStr,
+    timezone: location.timezone,
     dayOfWeekSanskrit: VARAS[dayOfWeek].sanskrit,
     dayOfWeekTamil: VARAS[dayOfWeek].tamil,
     samvatsara,
@@ -708,6 +915,8 @@ export function calculateDailyPanchangam(
     times,
     muhurtham,
     positions: positionsResult,
+    sunriseHora,
+    horas,
     specialObservances,
     isEkadashi,
     isAmavasya,

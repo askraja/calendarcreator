@@ -1,7 +1,8 @@
-import React from 'react';
-import { Sparkles, Calendar } from 'lucide-react';
-import { DailyPanchangamData } from '../types/panchangam';
+import React, { useState } from 'react';
+import { Sparkles, Calendar, Clock, ChevronDown, ChevronUp } from 'lucide-react';
+import { DailyPanchangamData, HoraSlot } from '../types/panchangam';
 import { useLanguage } from '../context/LanguageContext';
+import { getActiveHoraForLocation } from '../utils/astronomy';
 import {
   getLocalizedSamvatsara,
   getLocalizedAyanam,
@@ -9,21 +10,29 @@ import {
   getLocalizedSolarMonth,
   getLocalizedTithiName,
   getLocalizedNakshatra,
-  getLocalizedVara
+  getLocalizedVara,
+  getLocalizedYoga,
+  getLocalizedKarana,
+  getLocalizedRashi,
+  getLocalizedHoraPlanet,
+  getLocalizedHoraNature
 } from '../utils/language';
 
 interface CoreElementsBannerProps {
   panchangam: DailyPanchangamData;
   selectedDate: Date;
   titleSuffix?: string;
+  showExtendedElements?: boolean;
 }
 
 export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
   panchangam,
   selectedDate,
   titleSuffix,
+  showExtendedElements = false,
 }) => {
   const { language } = useLanguage();
+  const [showHoraSchedule, setShowHoraSchedule] = useState(false);
 
   const formattedDate = selectedDate.toLocaleDateString('en-US', {
     weekday: 'short',
@@ -33,6 +42,22 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
   });
 
   const localizedVara = getLocalizedVara(selectedDate.getDay(), language);
+
+  const { activeHora, isTodayInLocation, isPreSunrise } = showExtendedElements
+    ? getActiveHoraForLocation(panchangam.horas, panchangam.date, panchangam.timezone)
+    : { activeHora: null, isTodayInLocation: false, isPreSunrise: false };
+
+  const displayHora: HoraSlot | undefined = activeHora || panchangam.sunriseHora;
+
+  const getHoraNatureStyle = (nature: HoraSlot['nature']) => {
+    if (nature === 'Benefic') {
+      return 'bg-emerald-100 text-emerald-900 border-emerald-300';
+    }
+    if (nature === 'Moderate') {
+      return 'bg-amber-100 text-amber-900 border-amber-300';
+    }
+    return 'bg-rose-100 text-rose-900 border-rose-300';
+  };
 
   return (
     <div className="bg-linear-to-r from-[#FAF3ED] via-[#FDFBF7] to-[#FAF3ED] rounded-xl p-3.5 sm:p-4 shadow-xs border border-[#E9DFD3]">
@@ -55,7 +80,11 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+      <div
+        className={`grid grid-cols-2 sm:grid-cols-4 ${
+          showExtendedElements ? 'lg:grid-cols-6' : 'lg:grid-cols-8'
+        } gap-2`}
+      >
         {/* 1. Samvatsaram */}
         <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
@@ -224,7 +253,244 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
             {localizedVara.full}
           </span>
         </div>
+
+        {showExtendedElements && (
+          <>
+            {/* 9. Yoga */}
+            <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+              <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
+                Yoga
+              </span>
+              <div className="my-1">
+                <span className="block text-xs sm:text-sm font-bold text-[#1F1B18] truncate">
+                  {panchangam.yoga.nameSanskrit}
+                </span>
+                <span className="block text-[11px] sm:text-xs font-serif font-semibold text-[#A83D1B] truncate">
+                  {getLocalizedYoga(panchangam.yoga.index, language)}
+                </span>
+              </div>
+              <span className="text-[8px] text-[#70675E] truncate">
+                until {panchangam.yoga.endTime}
+              </span>
+            </div>
+
+            {/* 10. Karana */}
+            <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+              <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
+                Karana
+              </span>
+              <div className="my-1">
+                <span className="block text-xs sm:text-sm font-bold text-[#1F1B18] truncate">
+                  {panchangam.karana.nameSanskrit}
+                </span>
+                <span className="block text-[11px] sm:text-xs font-serif font-semibold text-[#A83D1B] truncate">
+                  {getLocalizedKarana(panchangam.karana.index, language)}
+                </span>
+              </div>
+              <span className="text-[8px] text-[#70675E] truncate">
+                until {panchangam.karana.endTime}
+              </span>
+            </div>
+
+            {/* 11. Surya Rashi & Chandra Rashi */}
+            {(() => {
+              const sunRashiSanskrit = panchangam.positions.sunRashiNameSanskrit.replace(/\s*\([^)]*\)/g, '');
+              const moonRashiSanskrit = panchangam.positions.moonRashiNameSanskrit.replace(/\s*\([^)]*\)/g, '');
+              return (
+                <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+                  <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
+                    Surya &amp; Chandra Rashi
+                  </span>
+                  <div className="my-1 space-y-1">
+                    <div
+                      className="leading-tight"
+                      title={`Surya: ${sunRashiSanskrit}${language !== 'en' ? ` (${getLocalizedRashi(panchangam.positions.sunRashiIndex, language)})` : ''} ${panchangam.positions.sunDegreesInRashi.toFixed(1)}°`}
+                    >
+                      <span className="block text-[11px] font-bold text-[#1F1B18] truncate">
+                        ☀ {sunRashiSanskrit} ({panchangam.positions.sunDegreesInRashi.toFixed(1)}°)
+                      </span>
+                      {language !== 'en' && (
+                        <span className="block text-[10px] font-semibold text-[#A83D1B] font-serif truncate">
+                          {getLocalizedRashi(panchangam.positions.sunRashiIndex, language)}
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      className="leading-tight"
+                      title={`Chandra: ${moonRashiSanskrit}${language !== 'en' ? ` (${getLocalizedRashi(panchangam.positions.moonRashiIndex, language)})` : ''} ${panchangam.positions.moonDegreesInRashi.toFixed(1)}°`}
+                    >
+                      <span className="block text-[11px] font-bold text-[#1F1B18] truncate">
+                        ☽ {moonRashiSanskrit} ({panchangam.positions.moonDegreesInRashi.toFixed(1)}°)
+                      </span>
+                      {language !== 'en' && (
+                        <span className="block text-[10px] font-semibold text-[#A83D1B] font-serif truncate">
+                          {getLocalizedRashi(panchangam.positions.moonRashiIndex, language)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="text-[8px] text-[#70675E] truncate">
+                    Ayanamsa {panchangam.positions.ayanamsa.toFixed(2)}°
+                  </span>
+                </div>
+              );
+            })()}
+
+            {/* 12. Hora (Planetary Hour) */}
+            {displayHora && (
+              <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider truncate">
+                    {activeHora ? 'Active Hora' : 'Sunrise Hora'}
+                  </span>
+                  <span
+                    className={`text-[8px] px-1 py-0.2 rounded border font-bold shrink-0 ${getHoraNatureStyle(
+                      displayHora.nature
+                    )}`}
+                  >
+                    #{displayHora.horaNumber}
+                  </span>
+                </div>
+                <div className="my-1">
+                  <span className="block text-xs sm:text-sm font-bold text-[#1F1B18] truncate">
+                    {displayHora.planetSanskrit} ({displayHora.planet})
+                  </span>
+                  <span className="block text-[11px] sm:text-xs font-serif font-semibold text-[#A83D1B] truncate">
+                    {getLocalizedHoraPlanet(displayHora.planet, language)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[8px] text-[#70675E] truncate">
+                    {isPreSunrise && isTodayInLocation
+                      ? `Starts ${displayHora.start}`
+                      : `${displayHora.start}–${displayHora.end}`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowHoraSchedule(prev => !prev)}
+                    className="text-[8px] font-bold text-[#C15F3D] hover:text-[#8B3216] hover:underline flex items-center gap-0.5 shrink-0 cursor-pointer"
+                    title="View all 24 Day & Night Planetary Horas"
+                  >
+                    <span>24h</span>
+                    {showHoraSchedule ? (
+                      <ChevronUp className="w-2.5 h-2.5" />
+                    ) : (
+                      <ChevronDown className="w-2.5 h-2.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
+
+      {/* Expandable 24-Hora Schedule inside Core Panchangam Elements Card */}
+      {showExtendedElements && showHoraSchedule && panchangam.horas?.length > 0 && (
+        <div className="mt-3 pt-3 border-t border-[#E6DACB]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5248] flex items-center gap-1.5">
+              <Clock className="w-3 h-3 text-[#D97757]" />
+              24 Planetary Horas (Sunrise {panchangam.times.sunrise} to Next Sunrise)
+            </span>
+            <div className="flex items-center gap-2 text-[9px] font-medium">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300">
+                {getLocalizedHoraNature('Benefic', language)}
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
+                {getLocalizedHoraNature('Moderate', language)}
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-300">
+                {getLocalizedHoraNature('Malefic', language)}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* Day Horas (1-12) */}
+            <div className="bg-white/90 rounded-lg border border-[#DDD5C9] p-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#A83D1B] mb-1.5">
+                Day Horas (Sunrise {panchangam.times.sunrise} – Sunset {panchangam.times.sunset})
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                {panchangam.horas.slice(0, 12).map(slot => {
+                  const isActive = activeHora?.horaNumber === slot.horaNumber;
+                  return (
+                    <div
+                      key={slot.horaNumber}
+                      className={`p-1.5 rounded border text-[10px] ${
+                        isActive
+                          ? 'ring-2 ring-[#D97757] bg-[#FFF8F2] border-[#D97757]'
+                          : 'bg-[#FAF7F2] border-[#E6DDD0]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-[#1F1B18] truncate">
+                          {slot.horaNumber}. {slot.planetSanskrit}
+                        </span>
+                        <span
+                          className={`text-[8px] px-1 rounded border font-semibold ${getHoraNatureStyle(
+                            slot.nature
+                          )}`}
+                        >
+                          {slot.nature === 'Benefic' ? '★' : slot.nature === 'Moderate' ? '●' : '▲'}
+                        </span>
+                      </div>
+                      <div className="text-[9px] text-[#A83D1B] font-serif truncate">
+                        {getLocalizedHoraPlanet(slot.planet, language)}
+                      </div>
+                      <div className="text-[9px] font-mono text-[#5C5248] truncate">
+                        {slot.start} – {slot.end}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Night Horas (13-24) */}
+            <div className="bg-white/90 rounded-lg border border-[#DDD5C9] p-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-900 mb-1.5">
+                Night Horas (Sunset {panchangam.times.sunset} – Next Sunrise)
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                {panchangam.horas.slice(12, 24).map(slot => {
+                  const isActive = activeHora?.horaNumber === slot.horaNumber;
+                  return (
+                    <div
+                      key={slot.horaNumber}
+                      className={`p-1.5 rounded border text-[10px] ${
+                        isActive
+                          ? 'ring-2 ring-[#D97757] bg-[#FFF8F2] border-[#D97757]'
+                          : 'bg-[#F8F7FA] border-[#E2DFEA]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-[#1F1B18] truncate">
+                          {slot.horaNumber}. {slot.planetSanskrit}
+                        </span>
+                        <span
+                          className={`text-[8px] px-1 rounded border font-semibold ${getHoraNatureStyle(
+                            slot.nature
+                          )}`}
+                        >
+                          {slot.nature === 'Benefic' ? '★' : slot.nature === 'Moderate' ? '●' : '▲'}
+                        </span>
+                      </div>
+                      <div className="text-[9px] text-[#A83D1B] font-serif truncate">
+                        {getLocalizedHoraPlanet(slot.planet, language)}
+                      </div>
+                      <div className="text-[9px] font-mono text-[#5C5248] truncate">
+                        {slot.start} – {slot.end}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

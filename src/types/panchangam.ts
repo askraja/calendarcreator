@@ -99,8 +99,25 @@ export interface SolarMonthInfo {
   solarSignName: string;
 }
 
+export type HoraPlanet = 'Sun' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn' | 'Jupiter' | 'Mars';
+export type HoraNature = 'Benefic' | 'Moderate' | 'Malefic';
+
+export interface HoraSlot {
+  horaNumber: number; // 1 to 24 (1-12 Day, 13-24 Night)
+  isDaytime: boolean;
+  planet: HoraPlanet;
+  planetSanskrit: string;
+  planetTamil: string;
+  nature: HoraNature;
+  start: string;
+  end: string;
+  startMinutesFromMidnight: number;
+  endMinutesFromMidnight: number;
+}
+
 export interface DailyPanchangamData {
   date: string; // YYYY-MM-DD
+  timezone?: string;
   dayOfWeekSanskrit: string;
   dayOfWeekTamil: string;
   samvatsara: {
@@ -124,6 +141,8 @@ export interface DailyPanchangamData {
   times: SunMoonTimes;
   muhurtham: MuhurthamIntervals;
   positions: PlanetaryPositions;
+  sunriseHora: HoraSlot;
+  horas: HoraSlot[];
   specialObservances: string[];
   isEkadashi: boolean;
   isAmavasya: boolean;

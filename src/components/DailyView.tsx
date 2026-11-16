@@ -1,49 +1,31 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
   Compass,
   Moon,
-  Sparkles,
   Sun,
   Volume2,
   VolumeX,
   Sunrise,
   Sunset,
-  Info,
-  CheckCircle2,
   BookmarkCheck
 } from 'lucide-react';
-import { DailyPanchangamData, LocationPreset } from '../types/panchangam';
+import { LocationPreset } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { speakSankalpam } from '../utils/sankalpamSpeech';
 import { useLanguage } from '../context/LanguageContext';
 import { SafeDatePicker } from './SafeDatePicker';
 import { CoreElementsBanner } from './CoreElementsBanner';
 import {
-  getLocalizedSamvatsara,
-  getLocalizedAyanam,
-  getLocalizedRithu,
-  getLocalizedSolarMonth,
-  getLocalizedTithiName,
   getLocalizedNakshatra,
   getLocalizedVara,
-  getLocalizedRashi,
-  getLocalizedYoga,
-  getLocalizedKarana,
   getLocalizedObservanceBadge,
   getLocalizedSankalpamMeaning,
   getTransliteratedMantra,
   getLocalizedVasara,
-  getLocalizedVasaraSuffix,
-  SANKALPAM_VASARAS,
   SANKALPAM_SECTION_LABELS,
   SUN_MOON_LABELS,
   MUHURTHAM_TERMS,
   VIEW_UI_LABELS,
-  getBilingualUI,
 } from '../utils/language';
 
 interface DailyViewProps {
@@ -141,6 +123,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
         panchangam={panchangam}
         selectedDate={selectedDate}
         titleSuffix="Sauramana Solar Tradition"
+        showExtendedElements={true}
       />
 
       {/* SANKALPAM PLAYER & RECITATION BANNER */}
@@ -282,126 +265,10 @@ export const DailyView: React.FC<DailyViewProps> = ({
         </div>
       )}
 
-      {/* Primary 5 Limbs (Panchangam) & Sun/Moon Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Left 2 Cols: 5 Limbs (Vara, Tithi, Nakshatra, Yoga, Karana) */}
-        <div className="lg:col-span-2 bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9] space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-[#EFE9E0]">
-            <h3 className="text-sm font-semibold text-[#2C2723] flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#D97757]" />
-              Five Limbs of the Day ({language === 'ta' ? 'பஞ்ச அங்கங்கள்' : (language === 'sa' ? 'पञ्चाङ्गम्' : (language === 'te' ? 'పంచాంగములు' : (language === 'kn' ? 'ಪಂಚಾಂಗಗಳು' : (language === 'ml' ? 'പഞ്ചാംഗങ്ങൾ' : (language === 'mr' ? 'पंचांग अंगे' : (language === 'bn' ? 'পঞ্চাঙ্গ অঙ্গ' : 'Five Limbs'))))))})
-            </h3>
-            <span className="text-xs text-[#8C827A]">Ephemeris at Sunrise</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {/* 1. Vara (Weekday) */}
-            <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#D9D0C3]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5248]">
-                1. Vara ({language === 'ta' ? 'வாரம் / கிழமை' : (language === 'sa' ? 'वासरः' : (language === 'te' ? 'వారము' : (language === 'kn' ? 'ವಾರ' : (language === 'ml' ? 'വാരം' : (language === 'mr' ? 'वार' : (language === 'bn' ? 'বার' : 'Weekday'))))))})
-              </span>
-              <h4 className="text-sm font-bold text-[#1F1B18] mt-0.5">
-                {panchangam.dayOfWeekSanskrit}
-              </h4>
-              <p className="text-xs text-[#A83D1B] font-serif font-semibold">
-                {getLocalizedVara(selectedDate.getDay(), language).full} ({getLocalizedVasara(selectedDate.getDay(), language)} {getLocalizedVasaraSuffix(language)})
-              </p>
-            </div>
-
-            {/* 2. Tithi */}
-            <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#D9D0C3]">
-              <div className="flex justify-between items-start">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5248]">
-                  2. Tithi ({language === 'ta' ? 'திதி' : (language === 'sa' ? 'तिथिः' : (language === 'te' ? 'తిథి' : (language === 'kn' ? 'ತಿಥಿ' : (language === 'ml' ? 'തിഥി' : (language === 'mr' ? 'तिथी' : (language === 'bn' ? 'তিথি' : 'Tithi'))))))})
-                </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-[#A83D1B]/15 text-[#8B3216]">
-                  {panchangam.tithi.paksha} Paksha
-                </span>
-              </div>
-              <h4 className="text-sm font-bold text-[#1F1B18] mt-0.5">
-                {panchangam.tithi.nameSanskrit} ({getLocalizedTithiName(panchangam.tithi.index, language)})
-              </h4>
-              <p className="text-xs text-[#3E3832]">
-                Ends: <span className="font-bold text-[#1F1B18]">{panchangam.tithi.endTime}</span>
-              </p>
-              {panchangam.tithi.nextTithiNameSanskrit && (
-                <p className="text-[11px] text-[#5C5248] font-medium mt-0.5">
-                  Followed by {panchangam.tithi.nextTithiNameSanskrit}
-                </p>
-              )}
-            </div>
-
-            {/* 3. Nakshatra (Explicitly Sathayam spelling) */}
-            <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#D9D0C3]">
-              <div className="flex justify-between items-start">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5248]">
-                  3. Nakshatra ({language === 'ta' ? 'நட்சத்திரம்' : (language === 'sa' ? 'नक्षत्रम्' : (language === 'te' ? 'నక్షత్రము' : (language === 'kn' ? 'ನಕ್ಷತ್ರ' : (language === 'ml' ? 'നക്ഷത്രം' : (language === 'mr' ? 'नक्षत्र' : (language === 'bn' ? 'নক্ষত্র' : 'Star'))))))})
-                </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-emerald-100 text-emerald-950 border border-emerald-300">
-                  Pada {panchangam.nakshatra.pada}
-                </span>
-              </div>
-              <h4 className="text-sm font-bold text-[#1F1B18] mt-0.5">
-                {panchangam.nakshatra.nameSanskrit} ({getLocalizedNakshatra(panchangam.nakshatra.index, language)})
-              </h4>
-              <p className="text-xs text-[#3E3832]">
-                Ends: <span className="font-bold text-[#1F1B18]">{panchangam.nakshatra.endTime}</span>
-              </p>
-              {panchangam.nakshatra.rulingDeity && (
-                <p className="text-[11px] text-[#5C5248] font-medium mt-0.5">
-                  Deity: {panchangam.nakshatra.rulingDeity}
-                </p>
-              )}
-            </div>
-
-            {/* 4. Yoga */}
-            <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#D9D0C3]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5248]">
-                4. Yoga ({language === 'ta' ? 'யோகம்' : (language === 'sa' ? 'योगः' : (language === 'te' ? 'యోగము' : (language === 'kn' ? 'ಯೋಗ' : (language === 'ml' ? 'യോഗം' : (language === 'mr' ? 'योग' : (language === 'bn' ? 'যোগ' : 'Yoga'))))))})
-              </span>
-              <h4 className="text-sm font-bold text-[#1F1B18] mt-0.5">
-                {panchangam.yoga.nameSanskrit}
-              </h4>
-              <p className="text-xs text-[#A83D1B] font-serif font-semibold">
-                {getLocalizedYoga(panchangam.yoga.index, language)}
-              </p>
-            </div>
-
-            {/* 5. Karana */}
-            <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#D9D0C3]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5248]">
-                5. Karana ({language === 'ta' ? 'கரணம்' : (language === 'sa' ? 'करणम्' : (language === 'te' ? 'కరణము' : (language === 'kn' ? 'ಕರಣ' : (language === 'ml' ? 'കരണം' : (language === 'mr' ? 'करण' : (language === 'bn' ? 'করণ' : 'Karana'))))))})
-              </span>
-              <h4 className="text-sm font-bold text-[#1F1B18] mt-0.5">
-                {panchangam.karana.nameSanskrit}
-              </h4>
-              <p className="text-xs text-[#A83D1B] font-serif font-semibold">
-                {getLocalizedKarana(panchangam.karana.index, language)}
-              </p>
-            </div>
-
-            {/* Solar Month Sign Position */}
-            <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#D9D0C3]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5248]">
-                Surya Rashi & Chandra Rashi
-              </span>
-              <p className="text-xs font-semibold text-[#1F1B18] mt-0.5">
-                Surya: {panchangam.positions.sunRashiNameSanskrit} ({getLocalizedRashi(panchangam.positions.sunRashiIndex, language)}) ({panchangam.positions.sunDegreesInRashi.toFixed(1)}°)
-              </p>
-              <p className="text-xs font-semibold text-[#1F1B18]">
-                Chandra: {panchangam.positions.moonRashiNameSanskrit} ({getLocalizedRashi(panchangam.positions.moonRashiIndex, language)}) ({panchangam.positions.moonDegreesInRashi.toFixed(1)}°)
-              </p>
-              <p className="text-[10px] text-[#5C5248] font-medium mt-0.5">
-                Lahiri Ayanamsa: {panchangam.positions.ayanamsa.toFixed(4)}°
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Col: Sunrise, Sunset, Moonrise & Muhurtham Times */}
-        <div className="space-y-4">
-          {/* Sun & Moon Times */}
-          <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#D9D0C3] space-y-3">
+      {/* Sun/Moon Timings & Kalam / Muhurtham Intervals Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        {/* Sun & Moon Times */}
+        <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#D9D0C3] space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C5248] flex items-center gap-1.5">
               <Sun className="w-3.5 h-3.5 text-amber-600" />
               {SUN_MOON_LABELS.timingsHeader?.[language] || 'Sun & Moon Timings'} ({currentLocation.name})
@@ -527,7 +394,6 @@ export const DailyView: React.FC<DailyViewProps> = ({
               </span>
             </div>
           </div>
-        </div>
       </div>
     </div>
   );

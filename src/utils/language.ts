@@ -1,5 +1,6 @@
 import { SupportedLanguage } from '../context/LanguageContext';
 import { SAMVATSARAS, NAKSHATRAS, SOLAR_MONTHS } from './panchangamData';
+import { HoraPlanet, HoraNature } from '../types/panchangam';
 
 export interface LocalizedNavTab {
   id: string;
@@ -629,7 +630,7 @@ export const YOGAS_LOCALIZED: Record<number, Record<SupportedLanguage, string>> 
 };
 
 export const getLocalizedYoga = (index: number, lang: SupportedLanguage): string => {
-  const norm = ((index % 27) + 27) % 27;
+  const norm = (((index - 1) % 27) + 27) % 27;
   const item = YOGAS_LOCALIZED[norm];
   if (!item) return '';
   return item[lang] || item.sa || item.en;
@@ -651,10 +652,38 @@ export const KARANAS_LOCALIZED: Record<number, Record<SupportedLanguage, string>
 };
 
 export const getLocalizedKarana = (index: number, lang: SupportedLanguage): string => {
-  const norm = ((index % 11) + 11) % 11;
+  const norm = (((index - 1) % 11) + 11) % 11;
   const item = KARANAS_LOCALIZED[norm];
   if (!item) return '';
   return item[lang] || item.sa || item.en;
+};
+
+export const HORA_PLANETS_LOCALIZED: Record<HoraPlanet, Record<SupportedLanguage, string>> = {
+  Sun:     { en: 'Sun (Surya)',     sa: 'सूर्यः',   ta: 'சூரியன்',   te: 'సూర్యుడు', kn: 'ಸೂರ್ಯ',  ml: 'സൂര്യൻ',   mr: 'सूर्य',   bn: 'সূর্য' },
+  Venus:   { en: 'Venus (Shukra)',  sa: 'शुक्रः',   ta: 'சுக்கிரன்', te: 'శుక్రుడు', kn: 'ಶುಕ್ರ',  ml: 'ശുക്രൻ',   mr: 'शुक्र',   bn: 'শুক্র' },
+  Mercury: { en: 'Mercury (Budha)', sa: 'बुधः',     ta: 'புதன்',     te: 'బుధుడు',  kn: 'ಬುಧ',    ml: 'ബുധൻ',     mr: 'बुध',     bn: 'বুধ' },
+  Moon:    { en: 'Moon (Chandra)',  sa: 'चन्द्रः',  ta: 'சந்திரன்',  te: 'చంద్రుడు', kn: 'ಚಂದ್ರ',  ml: 'ചന്ദ്രൻ',  mr: 'चंद्र',   bn: 'চন্দ্ৰ' },
+  Saturn:  { en: 'Saturn (Shani)',  sa: 'शनिः',     ta: 'சனி',       te: 'శని',      kn: 'ಶನಿ',    ml: 'ശനി',      mr: 'शनि',     bn: 'শনি' },
+  Jupiter: { en: 'Jupiter (Guru)',  sa: 'गुरुः',    ta: 'குரு',      te: 'గురుడు',   kn: 'ಗುರು',   ml: 'വ്യാഴം',   mr: 'गुरु',    bn: 'বৃহস্পতি' },
+  Mars:    { en: 'Mars (Mangala)',  sa: 'मङ्गलः',   ta: 'செவ்வாய்', te: 'కుజుడు',   kn: 'ಮಂಗಳ',  ml: 'ചൊവ്വ',    mr: 'मंगळ',    bn: 'মঙ্গল' },
+};
+
+export const getLocalizedHoraPlanet = (planet: HoraPlanet, lang: SupportedLanguage): string => {
+  const item = HORA_PLANETS_LOCALIZED[planet];
+  if (!item) return planet;
+  return item[lang] || item.sa || item.en;
+};
+
+export const HORA_NATURE_LOCALIZED: Record<HoraNature, Record<SupportedLanguage, string>> = {
+  Benefic:  { en: 'Shubha (Favorable)', sa: 'शुभम्',  ta: 'சுப ஹோரை',   te: 'శుభ హోర',   kn: 'ಶುಭ ಹೋರೆ',  ml: 'ശുഭ ഹോര',   mr: 'शुभ होरा',  bn: 'শুভ হোরা' },
+  Moderate: { en: 'Madhyama (Neutral)', sa: 'मध्यमम्', ta: 'மத்திம ஹோரை', te: 'మధ్యమ హోర', kn: 'ಮಧ್ಯಮ ಹೋರೆ', ml: 'മധ്യമ ഹോര', mr: 'मध्यम होरा', bn: 'মধ্যম হোরা' },
+  Malefic:  { en: 'Caution (Avoid Starts)', sa: 'अशुभम्', ta: 'அசுப ஹோரை',  te: 'అశుభ హోర',  kn: 'ಅಶುಭ ಹೋರೆ', ml: 'അശുഭ ഹോര',  mr: 'अशुभ होरा', bn: 'অশুভ হোরা' },
+};
+
+export const getLocalizedHoraNature = (nature: HoraNature, lang: SupportedLanguage): string => {
+  const item = HORA_NATURE_LOCALIZED[nature];
+  if (!item) return nature;
+  return item[lang] || item.en;
 };
 
 // Observance badges (Ekadashi, Amavasya, Purnima, Thiruvonam, Sankranti)
