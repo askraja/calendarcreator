@@ -22,6 +22,8 @@ import {
   getLocalizedSankalpamMeaning,
   getTransliteratedMantra,
   getLocalizedVasara,
+  getBilingual,
+  getBilingualUI,
   SANKALPAM_SECTION_LABELS,
   SUN_MOON_LABELS,
   MUHURTHAM_TERMS,
@@ -125,6 +127,161 @@ export const DailyView: React.FC<DailyViewProps> = ({
         titleSuffix="Sauramana Solar Tradition"
         showExtendedElements={true}
       />
+
+      {/* Special Observances (if any today) */}
+      {panchangam.specialObservances.length > 0 && (
+        <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 flex items-center gap-3">
+          <BookmarkCheck className="w-5 h-5 text-amber-700 shrink-0" />
+          <div className="flex-1">
+            <span className="text-xs font-bold text-amber-900 mr-2">
+              {SANKALPAM_SECTION_LABELS[language]?.specialObservanceHeader || 'Special Observance Today:'}
+            </span>
+            <div className="inline-flex flex-wrap gap-2 mt-0.5">
+              {panchangam.specialObservances.map((obs, idx) => (
+                <span
+                  key={idx}
+                  className="px-2.5 py-0.5 text-xs font-semibold bg-white text-amber-800 rounded-md border border-amber-300 shadow-2xs"
+                >
+                  {getLocalizedObservanceBadge(obs, language)}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sun/Moon Timings & Kalam / Muhurtham Intervals Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        {/* Sun & Moon Times */}
+        <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#D9D0C3] space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C5248] flex items-center gap-1.5">
+              <Sun className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>
+                {getBilingual(SUN_MOON_LABELS.timingsHeader.en, SUN_MOON_LABELS.timingsHeader[language], language)} ({currentLocation.name})
+              </span>
+            </h3>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
+                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
+                  <Sunrise className="w-3 h-3 text-amber-700 shrink-0" />
+                  <span>{getBilingual(SUN_MOON_LABELS.sunrise.en, SUN_MOON_LABELS.sunrise[language], language)}</span>
+                </div>
+                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
+                  {panchangam.times.sunrise}
+                </span>
+              </div>
+
+              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
+                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
+                  <Sunset className="w-3 h-3 text-orange-700 shrink-0" />
+                  <span>{getBilingual(SUN_MOON_LABELS.sunset.en, SUN_MOON_LABELS.sunset[language], language)}</span>
+                </div>
+                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
+                  {panchangam.times.sunset}
+                </span>
+              </div>
+
+              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
+                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
+                  <Moon className="w-3 h-3 text-indigo-700 shrink-0" />
+                  <span>{getBilingual(SUN_MOON_LABELS.moonrise.en, SUN_MOON_LABELS.moonrise[language], language)}</span>
+                </div>
+                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
+                  {panchangam.times.moonrise}
+                </span>
+              </div>
+
+              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
+                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
+                  <Moon className="w-3 h-3 text-slate-600 shrink-0" />
+                  <span>{getBilingual(SUN_MOON_LABELS.moonset.en, SUN_MOON_LABELS.moonset[language], language)}</span>
+                </div>
+                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
+                  {panchangam.times.moonset}
+                </span>
+              </div>
+            </div>
+
+            <div className="text-[11px] text-[#5C5248] pt-1 flex flex-wrap justify-between gap-2 border-t border-[#E8DFC0]">
+              <span>{getBilingual(SUN_MOON_LABELS.solarNoon.en, SUN_MOON_LABELS.solarNoon[language], language)}: <b className="text-[#1F1B18]">{panchangam.times.solarNoon}</b></span>
+              <span>{getBilingual(SUN_MOON_LABELS.dayLength.en, SUN_MOON_LABELS.dayLength[language], language)}: <b className="text-[#1F1B18]">{Math.floor(panchangam.times.dayLengthMinutes / 60)}h {Math.round(panchangam.times.dayLengthMinutes % 60)}m</b></span>
+            </div>
+          </div>
+
+          {/* Muhurthams & Inauspicious Periods */}
+          <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#D9D0C3] space-y-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C5248] flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 text-[#B84E29] shrink-0" />
+              <span>{getBilingualUI('kalamMuhurtham', language)}</span>
+            </h3>
+
+            {/* Brahma Muhurtham */}
+            <div className="flex items-center justify-between p-2 rounded bg-indigo-50/80 border border-indigo-300 text-xs">
+              <div>
+                <span className="font-bold text-indigo-950 block">
+                  Brahma Muhurtham ({MUHURTHAM_TERMS.brahmaMuhurtham.translations[language]})
+                </span>
+                <span className="text-[10px] text-indigo-800 font-medium">Pre-dawn meditation & prayer</span>
+              </div>
+              <span className="font-mono font-semibold text-indigo-950">
+                {panchangam.muhurtham.brahmaMuhurtham.start} – {panchangam.muhurtham.brahmaMuhurtham.end}
+              </span>
+            </div>
+
+            {/* Rahu Kalam */}
+            <div className="flex items-center justify-between p-2 rounded bg-red-50/70 border border-red-200/60 text-xs">
+              <div>
+                <span className="font-bold text-red-900 block">
+                  Rahu Kalam ({MUHURTHAM_TERMS.rahuKalam.translations[language]})
+                </span>
+                <span className="text-[10px] text-red-700 font-medium">Inauspicious — avoid starts</span>
+              </div>
+              <span className="font-mono font-semibold text-red-950">
+                {panchangam.muhurtham.rahuKalam.start} – {panchangam.muhurtham.rahuKalam.end}
+              </span>
+            </div>
+
+            {/* Yama Gandam */}
+            <div className="flex items-center justify-between p-2 rounded bg-amber-50/80 border border-amber-200/60 text-xs">
+              <div>
+                <span className="font-bold text-amber-900 block">
+                  Yama Gandam ({MUHURTHAM_TERMS.yamagandam.translations[language]})
+                </span>
+                <span className="text-[10px] text-amber-700 font-medium">Avoid travel and signing</span>
+              </div>
+              <span className="font-mono font-semibold text-amber-950">
+                {panchangam.muhurtham.yamaGandam.start} – {panchangam.muhurtham.yamaGandam.end}
+              </span>
+            </div>
+
+            {/* Gulika Kalam */}
+            <div className="flex items-center justify-between p-2 rounded bg-[#FAF8F5] border border-[#D9D0C3] text-xs">
+              <div>
+                <span className="font-bold text-[#1F1B18] block">
+                  Gulika Kalam ({MUHURTHAM_TERMS.gulikaKalam.translations[language]})
+                </span>
+                <span className="text-[10px] text-[#5C5248] font-medium">Favorable for repetitive work</span>
+              </div>
+              <span className="font-mono font-semibold text-[#1F1B18]">
+                {panchangam.muhurtham.gulikaKalam.start} – {panchangam.muhurtham.gulikaKalam.end}
+              </span>
+            </div>
+
+            {/* Abhijit Muhurtham */}
+            <div className="flex items-center justify-between p-2 rounded bg-emerald-50/90 border border-emerald-300 text-xs">
+              <div>
+                <span className="font-bold text-emerald-950 block">
+                  Abhijit Muhurtham ({MUHURTHAM_TERMS.abhijitMuhurtham.translations[language]})
+                </span>
+                <span className="text-[10px] text-emerald-800 font-medium">Highly auspicious daytime window</span>
+              </div>
+              <span className="font-mono font-bold text-emerald-950">
+                {panchangam.muhurtham.abhijitMuhurtham.start} – {panchangam.muhurtham.abhijitMuhurtham.end}
+              </span>
+            </div>
+          </div>
+      </div>
 
       {/* SANKALPAM PLAYER & RECITATION BANNER */}
       <div className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9] relative overflow-hidden">
@@ -241,159 +398,6 @@ export const DailyView: React.FC<DailyViewProps> = ({
             </div>
           );
         })()}
-      </div>
-
-      {/* Special Observances (if any today) */}
-      {panchangam.specialObservances.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 flex items-center gap-3">
-          <BookmarkCheck className="w-5 h-5 text-amber-700 shrink-0" />
-          <div className="flex-1">
-            <span className="text-xs font-bold text-amber-900 mr-2">
-              {SANKALPAM_SECTION_LABELS[language]?.specialObservanceHeader || 'Special Observance Today:'}
-            </span>
-            <div className="inline-flex flex-wrap gap-2 mt-0.5">
-              {panchangam.specialObservances.map((obs, idx) => (
-                <span
-                  key={idx}
-                  className="px-2.5 py-0.5 text-xs font-semibold bg-white text-amber-800 rounded-md border border-amber-300 shadow-2xs"
-                >
-                  {getLocalizedObservanceBadge(obs, language)}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sun/Moon Timings & Kalam / Muhurtham Intervals Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-        {/* Sun & Moon Times */}
-        <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#D9D0C3] space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C5248] flex items-center gap-1.5">
-              <Sun className="w-3.5 h-3.5 text-amber-600" />
-              {SUN_MOON_LABELS.timingsHeader?.[language] || 'Sun & Moon Timings'} ({currentLocation.name})
-            </h3>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
-                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
-                  <Sunrise className="w-3 h-3 text-amber-700" />
-                  <span>{SUN_MOON_LABELS.sunrise?.[language] || 'Sunrise'}</span>
-                </div>
-                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
-                  {panchangam.times.sunrise}
-                </span>
-              </div>
-
-              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
-                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
-                  <Sunset className="w-3 h-3 text-orange-700" />
-                  <span>{SUN_MOON_LABELS.sunset?.[language] || 'Sunset'}</span>
-                </div>
-                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
-                  {panchangam.times.sunset}
-                </span>
-              </div>
-
-              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
-                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
-                  <Moon className="w-3 h-3 text-indigo-700" />
-                  <span>{SUN_MOON_LABELS.moonrise?.[language] || 'Moonrise'}</span>
-                </div>
-                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
-                  {panchangam.times.moonrise}
-                </span>
-              </div>
-
-              <div className="p-2 bg-[#FBF9F5] rounded border border-[#D9D0C3]">
-                <div className="flex items-center gap-1 text-[#5C5248] text-[10px] font-semibold">
-                  <Moon className="w-3 h-3 text-slate-600" />
-                  <span>{SUN_MOON_LABELS.moonset?.[language] || 'Moonset'}</span>
-                </div>
-                <span className="text-xs font-bold text-[#1F1B18] block mt-0.5">
-                  {panchangam.times.moonset}
-                </span>
-              </div>
-            </div>
-
-            <div className="text-[11px] text-[#5C5248] pt-1 flex justify-between border-t border-[#E8DFC0]">
-              <span>{SUN_MOON_LABELS.solarNoon?.[language] || 'Solar Noon'}: <b className="text-[#1F1B18]">{panchangam.times.solarNoon}</b></span>
-              <span>{SUN_MOON_LABELS.dayLength?.[language] || 'Day Length'}: <b className="text-[#1F1B18]">{Math.floor(panchangam.times.dayLengthMinutes / 60)}h {Math.round(panchangam.times.dayLengthMinutes % 60)}m</b></span>
-            </div>
-          </div>
-
-          {/* Muhurthams & Inauspicious Periods */}
-          <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#D9D0C3] space-y-2.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C5248] flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-[#B84E29]" />
-              Kalam & Muhurtham Intervals
-            </h3>
-
-            {/* Brahma Muhurtham */}
-            <div className="flex items-center justify-between p-2 rounded bg-indigo-50/80 border border-indigo-300 text-xs">
-              <div>
-                <span className="font-bold text-indigo-950 block">
-                  Brahma Muhurtham ({MUHURTHAM_TERMS.brahmaMuhurtham.translations[language]})
-                </span>
-                <span className="text-[10px] text-indigo-800 font-medium">Pre-dawn meditation & prayer</span>
-              </div>
-              <span className="font-mono font-semibold text-indigo-950">
-                {panchangam.muhurtham.brahmaMuhurtham.start} – {panchangam.muhurtham.brahmaMuhurtham.end}
-              </span>
-            </div>
-
-            {/* Rahu Kalam */}
-            <div className="flex items-center justify-between p-2 rounded bg-red-50/70 border border-red-200/60 text-xs">
-              <div>
-                <span className="font-bold text-red-900 block">
-                  Rahu Kalam ({MUHURTHAM_TERMS.rahuKalam.translations[language]})
-                </span>
-                <span className="text-[10px] text-red-700 font-medium">Inauspicious — avoid starts</span>
-              </div>
-              <span className="font-mono font-semibold text-red-950">
-                {panchangam.muhurtham.rahuKalam.start} – {panchangam.muhurtham.rahuKalam.end}
-              </span>
-            </div>
-
-            {/* Yama Gandam */}
-            <div className="flex items-center justify-between p-2 rounded bg-amber-50/80 border border-amber-200/60 text-xs">
-              <div>
-                <span className="font-bold text-amber-900 block">
-                  Yama Gandam ({MUHURTHAM_TERMS.yamagandam.translations[language]})
-                </span>
-                <span className="text-[10px] text-amber-700 font-medium">Avoid travel and signing</span>
-              </div>
-              <span className="font-mono font-semibold text-amber-950">
-                {panchangam.muhurtham.yamaGandam.start} – {panchangam.muhurtham.yamaGandam.end}
-              </span>
-            </div>
-
-            {/* Gulika Kalam */}
-            <div className="flex items-center justify-between p-2 rounded bg-[#FAF8F5] border border-[#D9D0C3] text-xs">
-              <div>
-                <span className="font-bold text-[#1F1B18] block">
-                  Gulika Kalam ({MUHURTHAM_TERMS.gulikaKalam.translations[language]})
-                </span>
-                <span className="text-[10px] text-[#5C5248] font-medium">Favorable for repetitive work</span>
-              </div>
-              <span className="font-mono font-semibold text-[#1F1B18]">
-                {panchangam.muhurtham.gulikaKalam.start} – {panchangam.muhurtham.gulikaKalam.end}
-              </span>
-            </div>
-
-            {/* Abhijit Muhurtham */}
-            <div className="flex items-center justify-between p-2 rounded bg-emerald-50/90 border border-emerald-300 text-xs">
-              <div>
-                <span className="font-bold text-emerald-950 block">
-                  Abhijit Muhurtham ({MUHURTHAM_TERMS.abhijitMuhurtham.translations[language]})
-                </span>
-                <span className="text-[10px] text-emerald-800 font-medium">Highly auspicious daytime window</span>
-              </div>
-              <span className="font-mono font-bold text-emerald-950">
-                {panchangam.muhurtham.abhijitMuhurtham.start} – {panchangam.muhurtham.abhijitMuhurtham.end}
-              </span>
-            </div>
-          </div>
       </div>
     </div>
   );

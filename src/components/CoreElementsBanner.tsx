@@ -231,9 +231,16 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
               {getLocalizedNakshatra(panchangam.nakshatra.index, language)}
             </span>
           </div>
-          <span className="text-[8px] text-[#70675E] truncate">
-            {panchangam.nakshatra.pada ? `P${panchangam.nakshatra.pada} • ` : ''}until {panchangam.nakshatra.endTime}
-          </span>
+          <div className="space-y-0.5">
+            {panchangam.nakshatra.rulingDeity && (
+              <span className="block text-[9px] font-medium text-[#5C5248] leading-tight">
+                Deity: {panchangam.nakshatra.rulingDeity}
+              </span>
+            )}
+            <span className="block text-[8px] text-[#70675E] truncate">
+              {panchangam.nakshatra.pada ? `P${panchangam.nakshatra.pada} • ` : ''}until {panchangam.nakshatra.endTime}
+            </span>
+          </div>
         </div>
 
         {/* 8. Vasara (Day of Week) */}
