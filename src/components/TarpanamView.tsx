@@ -129,9 +129,9 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
   }, [selectedYear, currentLocation]);
 
   const eclipseList = useMemo(() => {
-    const list = getEclipseList(selectedYear);
+    const list = getEclipseList(selectedYear, currentLocation);
     return list.sort((a, b) => a.date.localeCompare(b.date));
-  }, [selectedYear]);
+  }, [selectedYear, currentLocation]);
 
   // Aggregated Master List of All Tarpanam Dates in ascending chronological order
   const allTarpanamList = useMemo<AggregatedTarpanamItem[]>(() => {

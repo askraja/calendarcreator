@@ -38,6 +38,7 @@ export interface TithiInfo {
   paksha: 'Shukla' | 'Krishna';
   pakshaTamil: 'சுக்கில பக்ஷம்' | 'கிருஷ்ண பக்ஷம்';
   endTime: string;
+  endTimeNazhigai?: string;
   endTimeIso?: string;
   isWholeDay: boolean;
   nextTithiNameSanskrit?: string;
@@ -50,6 +51,7 @@ export interface NakshatraInfo {
   nameTamil: string;
   pada: number; // 1 to 4
   endTime: string;
+  endTimeNazhigai?: string;
   endTimeIso?: string;
   isWholeDay: boolean;
   nextNakshatraNameSanskrit?: string;
@@ -62,6 +64,7 @@ export interface YogaInfo {
   nameSanskrit: string;
   nameTamil: string;
   endTime: string;
+  endTimeNazhigai?: string;
 }
 
 export interface KaranaInfo {
@@ -69,6 +72,7 @@ export interface KaranaInfo {
   nameSanskrit: string;
   nameTamil: string;
   endTime: string;
+  endTimeNazhigai?: string;
 }
 
 export interface MuhurthamIntervals {
@@ -84,10 +88,15 @@ export interface MuhurthamIntervals {
 export interface SunMoonTimes {
   sunrise: string;
   sunset: string;
+  sunriseNazhigai?: string;
+  sunsetNazhigai?: string;
+  dayLengthNazhigai?: string;
   solarNoon: string;
   moonrise: string;
   moonset: string;
   dayLengthMinutes: number;
+  desantaraMinutes?: number;
+  charaMinutes?: number;
 }
 
 export interface SolarMonthInfo {
@@ -97,6 +106,8 @@ export interface SolarMonthInfo {
   shortTamil: string;
   dayOfMonth: number;
   solarSignName: string;
+  sankrantiTimeStr?: string;
+  sankrantiPunyaKalaRule?: string;
 }
 
 export type HoraPlanet = 'Sun' | 'Venus' | 'Mercury' | 'Moon' | 'Saturn' | 'Jupiter' | 'Mars';
@@ -113,6 +124,63 @@ export interface HoraSlot {
   end: string;
   startMinutesFromMidnight: number;
   endMinutesFromMidnight: number;
+}
+
+export interface SriVaishnavaNirnayaInfo {
+  ekadashiStatus: 'vaishnava_suddha' | 'vaishnava_viddha_next_day' | 'dashami_viddha_rejected' | 'none';
+  dashamiViddhaInArunodaya: boolean;
+  arunodayaWindow: string; // e.g. "04:28 AM – 06:04 AM (96 mins)"
+  amavasyaAparahnaStatus: 'aparahna_vyapini' | 'sunrise_only' | 'none';
+  isAmavasyaTarpanamDay: boolean;
+  sankrantiRuleApplied: string;
+  punyaKalaWindow?: string;
+}
+
+export interface EngineRoutingMetadata {
+  architecture: 'Hybrid (Vakya + Drik)';
+  ritualCoreEngine: 'Vakya (Surya Siddhanta / Vararuci)';
+  observationalCoreEngine: 'Drik Ganitha';
+  vakyaEpochCalibrationDays: number;
+  chandraVakyaCycleDay: number; // 1..248
+  nirnaya: SriVaishnavaNirnayaInfo;
+}
+
+export interface JatakamPlanetPosition {
+  planet: 'Surya' | 'Chandra' | 'Mangala' | 'Budha' | 'Guru' | 'Shukra' | 'Shani' | 'Rahu' | 'Ketu';
+  planetTamil: string;
+  siderealLon: number;
+  rashiIndex: number;
+  rashiNameSanskrit: string;
+  rashiNameTamil: string;
+  degreesInRashi: number;
+  nakshatraIndex: number;
+  nakshatraNameSanskrit: string;
+  nakshatraNameTamil: string;
+  pada: number;
+  isRetrograde: boolean;
+  speedDegPerDay: number;
+}
+
+export interface MoudhyamStatus {
+  date: string;
+  isGuruMoudhyam: boolean;
+  guruSeparationDeg: number;
+  guruStatusText: string;
+  isShukraMoudhyam: boolean;
+  shukraSeparationDeg: number;
+  shukraIsRetrograde: boolean;
+  shukraStatusText: string;
+  anyMoudhyam: boolean;
+}
+
+export interface DrikEclipseVisibility {
+  eclipseId: string;
+  isLocallyVisible: boolean;
+  localStatusLabel: string;
+  localSparshaKalam: string;
+  localMadhyaKalam: string;
+  localMokshaKalam: string;
+  localObservanceRequired: boolean;
 }
 
 export interface DailyPanchangamData {
@@ -149,6 +217,7 @@ export interface DailyPanchangamData {
   isPurnima: boolean;
   isSankranti: boolean;
   isThiruvonam: boolean;
+  engineMetadata?: EngineRoutingMetadata;
   sankalpamText: {
     sanskrit: string;
     transliteration: string;

@@ -6,7 +6,8 @@ import {
   getTimezoneOffsetMinutes,
   toJulianDate,
   getSiderealPositions,
-  formatMinutesToTime
+  formatMinutesToTime,
+  PanchangamRouter,
 } from './astronomy';
 import { SOLAR_MONTHS, TITHIS, SolarMonthDef, TithiDef } from './panchangamData';
 
@@ -240,25 +241,13 @@ export function getAmavasyaListForYear(
     const m = d.getMonth() + 1;
     const day = d.getDate();
     const dateStr = `${y}-${m.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-    const tzOffset = getTimezoneOffsetMinutes(dateStr, location.timezone);
-    const sunTimes = calculateSunTimes(y, m, day, location.latitude, location.longitude, tzOffset);
-    const dayLength = sunTimes.sunsetMin - sunTimes.sunriseMin;
-
-    // Check tithi during Aparahna (3/5 to 4/5 of daytime)
-    const aparahnaMid = sunTimes.sunriseMin + 0.7 * dayLength;
-    const hoursUtc = (aparahnaMid - tzOffset) / 60.0;
-    const jd = toJulianDate(y, m, day, Math.floor(hoursUtc), Math.floor((hoursUtc % 1) * 60));
-    const pos = getSiderealPositions(jd);
-    const diffDeg = ((pos.moonSidereal - pos.sunSidereal) % 360 + 360) % 360;
-    const tithiAtAparahna = Math.floor(diffDeg / 12.0) + 1;
-
     const p = calculateDailyPanchangam(d, location);
 
-    // If tithi at Aparahna is Amavasya (#30) OR sunrise tithi is Amavasya without prior day recorded
-    if (tithiAtAparahna === 30 || (p.tithi.index === 30 && (!lastAddedDate || Math.abs(d.getTime() - lastAddedDate.getTime()) > 86400000 * 2))) {
-      // Avoid adding consecutive days if both touch
-      if (lastAddedDate && Math.abs(d.getTime() - lastAddedDate.getTime()) <= 86400000) {
-        // If yesterday was already added, only replace if today has higher Aparahna overlap
+    const isAparahnaOrSelectedAmavasya =
+      p.engineMetadata?.nirnaya.isAmavasyaTarpanamDay ?? p.isAmavasya;
+
+    if (isAparahnaOrSelectedAmavasya) {
+      if (lastAddedDate && Math.abs(d.getTime() - lastAddedDate.getTime()) <= 86400000 * 2) {
         continue;
       }
 
@@ -278,6 +267,7 @@ export function getAmavasyaListForYear(
         specialNote = 'சித்திரை அமாவாசை (Chithirai Tarpanam)';
       }
 
+      const isAparahna = p.engineMetadata?.nirnaya.amavasyaAparahnaStatus === 'aparahna_vyapini';
       amavasyas.push({
         id: `amavasya_${dateStr}`,
         date: dateStr,
@@ -286,7 +276,9 @@ export function getAmavasyaListForYear(
         solarMonthTamil: sMonth.nameTamil,
         sankalpamMaasam: sMonth.solarSignName,
         specialSignificance: specialNote,
-        thithiDuration: `Tithi prevails during Aparahna (Ends ${p.tithi.endTime || 'Sunset'})`
+        thithiDuration: isAparahna
+          ? `Prevails in Aparahna Kala (Ends ${p.tithi.endTime || 'Sunset'})`
+          : `Prevails at Suryodaya (Ends ${p.tithi.endTime || 'Day'})`
       });
 
       lastAddedDate = new Date(d);
@@ -349,7 +341,7 @@ export function getMaasaPirappuList(
         solarMonthTamil: `${s.nameTamil} மாதப் பிறப்பு`,
         date: dateStr,
         approxDate: dateStr,
-        punyakalam,
+        punyakalam: p.engineMetadata?.nirnaya.punyaKalaWindow || punyakalam,
         significance,
         sankalpamPhrase
       });
@@ -474,227 +466,6 @@ export function getMahalayaPakshaDays(
   return records;
 }
 
-export function getEclipseList(year: number): EclipseRecord[] {
-  const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
-  // Comprehensive Astronomical Catalog of Solar & Lunar Eclipses
-  const ECLIPSE_CATALOG: Record<number, EclipseRecord[]> = {
-    2024: [
-      {
-        id: 'eclipse_2024_1',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2024-03-25',
-        visibleRegions: 'Americas, Antarctica, Alaska, parts of Europe & Africa',
-        sparshaKalam: '10:23 AM IST (04:53 UTC)',
-        madhyaKalam: '12:42 PM IST (07:12 UTC)',
-        mokshaKalam: '03:02 PM IST (09:32 UTC)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Penumbral Chandra Grahanam. Tarpanam and Snanam performed where visible.'
-      },
-      {
-        id: 'eclipse_2024_2',
-        type: 'Surya Grahanam (Solar)',
-        date: '2024-04-08',
-        visibleRegions: 'North America (Mexico, USA, Canada), Pacific, Atlantic',
-        sparshaKalam: '09:12 PM IST (15:42 UTC)',
-        madhyaKalam: '11:47 PM IST (18:17 UTC)',
-        mokshaKalam: '02:22 AM IST next day (20:52 UTC)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Total Surya Grahanam. Fasting 12 hours prior where visible. Snanam at Moksha.'
-      },
-      {
-        id: 'eclipse_2024_3',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2024-09-18',
-        visibleRegions: 'Americas, Europe, Africa, parts of Asia & Antarctica',
-        sparshaKalam: '06:11 AM IST (00:41 UTC)',
-        madhyaKalam: '08:14 AM IST (02:44 UTC)',
-        mokshaKalam: '10:17 AM IST (04:47 UTC)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Partial Chandra Grahanam. Stop food 9 hours prior. Bath at Sparsha, perform Tarpanam.'
-      },
-      {
-        id: 'eclipse_2024_4',
-        type: 'Surya Grahanam (Solar)',
-        date: '2024-10-02',
-        visibleRegions: 'South America (Chile, Argentina), Pacific, Antarctica',
-        sparshaKalam: '09:12 PM IST (15:42 UTC)',
-        madhyaKalam: '12:15 AM IST next day (18:45 UTC)',
-        mokshaKalam: '03:17 AM IST next day (21:47 UTC)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Annular Surya Grahanam. Tarpanam during peak eclipse in visible regions.'
-      }
-    ],
-    2025: [
-      {
-        id: 'eclipse_2025_1',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2025-03-14',
-        visibleRegions: 'Americas, Europe, Africa, Pacific, parts of Asia',
-        sparshaKalam: '11:39 AM IST (06:09 UTC)',
-        madhyaKalam: '12:28 PM IST (06:58 UTC)',
-        mokshaKalam: '01:18 PM IST (07:48 UTC)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Total Chandra Grahanam (Blood Moon). Stop food 9 hours prior. Tarpanam at Sparsha.'
-      },
-      {
-        id: 'eclipse_2025_2',
-        type: 'Surya Grahanam (Solar)',
-        date: '2025-03-29',
-        visibleRegions: 'Europe, North Africa, Northern Russia, Greenland, Atlantic',
-        sparshaKalam: '02:20 PM IST (08:50 UTC)',
-        madhyaKalam: '04:18 PM IST (10:48 UTC)',
-        mokshaKalam: '06:14 PM IST (12:44 UTC)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Partial Surya Grahanam. Fasting 12 hours prior where visible. Japa during Grahanam.'
-      },
-      {
-        id: 'eclipse_2025_3',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2025-09-07',
-        visibleRegions: 'India, Asia, Australia, Africa, Europe (85% of world population)',
-        sparshaKalam: '09:57 PM IST (16:27 UTC)',
-        madhyaKalam: '11:41 PM IST (18:11 UTC)',
-        mokshaKalam: '01:26 AM IST next day (19:56 UTC)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Total Chandra Grahanam (Fully visible in India). Strict Sutak 9 hours prior. Tarpanam at Sparsha, Moksha Snanam.'
-      },
-      {
-        id: 'eclipse_2025_4',
-        type: 'Surya Grahanam (Solar)',
-        date: '2025-09-21',
-        visibleRegions: 'South Pacific, New Zealand, Antarctica',
-        sparshaKalam: '10:59 PM IST (17:29 UTC)',
-        madhyaKalam: '01:11 AM IST next day (19:41 UTC)',
-        mokshaKalam: '03:23 AM IST next day (21:53 UTC)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Partial Surya Grahanam. Tarpanam during peak eclipse in visible regions.'
-      }
-    ],
-    2026: [
-      {
-        id: 'eclipse_2026_1',
-        type: 'Surya Grahanam (Solar)',
-        date: '2026-02-17',
-        visibleRegions: 'Antarctica, southern Chile & Argentina, southern Africa, South Atlantic/Indian Ocean',
-        sparshaKalam: '03:30 PM IST (10:00 UTC)',
-        madhyaKalam: '05:42 PM IST (12:12 UTC)',
-        mokshaKalam: '07:55 PM IST (14:25 UTC)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Annular Surya Grahanam (Ring of Fire). Fasting 12 hours prior where visible. Tarpanam during peak eclipse.'
-      },
-      {
-        id: 'eclipse_2026_2',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2026-03-03',
-        visibleRegions: 'Americas, Asia, Australia, Pacific, Indian Ocean, parts of Europe',
-        sparshaKalam: '03:20 PM IST (09:50 UTC / 04:50 AM EST)',
-        madhyaKalam: '05:04 PM IST (11:34 UTC / 06:34 AM EST)',
-        mokshaKalam: '06:47 PM IST (13:17 UTC / 08:17 AM EST)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Total Chandra Grahanam (Blood Moon). Stop food 3 praharas (9 hours) prior. Bath at Sparsha, perform Tarpanam. Snana again after Moksha.'
-      },
-      {
-        id: 'eclipse_2026_3',
-        type: 'Surya Grahanam (Solar)',
-        date: '2026-08-12',
-        visibleRegions: 'Greenland, Iceland, Spain, Portugal, Arctic, partial across Europe, North America, North Africa',
-        sparshaKalam: '09:04 PM IST (15:34 UTC / 11:34 AM EDT)',
-        madhyaKalam: '11:16 PM IST (17:46 UTC / 01:46 PM EDT)',
-        mokshaKalam: '01:27 AM IST next day (19:57 UTC / 03:57 PM EDT)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Total Surya Grahanam. Fasting 12 hours prior where visible. Do Japa during Grahanam. Perform Tarpanam during Madhya; Snana at Moksha.'
-      },
-      {
-        id: 'eclipse_2026_4',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2026-08-28',
-        visibleRegions: 'Americas, Europe, Africa, Pacific, Atlantic, parts of East Asia (96% partial coverage)',
-        sparshaKalam: '07:54 AM IST (02:24 UTC / 10:24 PM EDT Aug 27)',
-        madhyaKalam: '09:42 AM IST (04:12 UTC / 12:12 AM EDT Aug 28)',
-        mokshaKalam: '11:30 AM IST (06:00 UTC / 02:00 AM EDT Aug 28)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Partial Chandra Grahanam (96% Umbral magnitude). Stop food 9 hours prior. Bath at Sparsha, perform Tarpanam. Snana at Moksha.'
-      }
-    ],
-    2027: [
-      {
-        id: 'eclipse_2027_1',
-        type: 'Surya Grahanam (Solar)',
-        date: '2027-02-06',
-        visibleRegions: 'South America (Chile, Argentina), Antarctica, western & southern Africa',
-        sparshaKalam: '06:23 PM IST (12:53 UTC)',
-        madhyaKalam: '09:25 PM IST (15:55 UTC)',
-        mokshaKalam: '12:28 AM IST next day (18:58 UTC)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Annular Surya Grahanam. Fasting 12 hours prior where visible. Perform Tarpanam during peak eclipse.'
-      },
-      {
-        id: 'eclipse_2027_2',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2027-02-21',
-        visibleRegions: 'Americas, Europe, Africa, Asia, Atlantic',
-        sparshaKalam: '02:42 AM IST (21:12 UTC Feb 20)',
-        madhyaKalam: '04:42 AM IST (23:12 UTC Feb 20)',
-        mokshaKalam: '06:43 AM IST (01:13 UTC Feb 21)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Penumbral Chandra Grahanam. Bath at Sparsha, perform Tarpanam where observed.'
-      },
-      {
-        id: 'eclipse_2027_3',
-        type: 'Surya Grahanam (Solar)',
-        date: '2027-08-02',
-        visibleRegions: 'Spain, Morocco, Algeria, Egypt (Luxor 6m22s totality), Saudi Arabia, Yemen, Somalia, partial across Europe/Asia/Africa',
-        sparshaKalam: '01:09 PM IST (07:39 UTC)',
-        madhyaKalam: '03:37 PM IST (10:07 UTC)',
-        mokshaKalam: '06:05 PM IST (12:35 UTC)',
-        tarpanamTime: 'At Madhya Kalam (Peak Eclipse)',
-        rules: 'Great Total Surya Grahanam (Longest totality of 21st century). Fasting 12 hours prior. Tarpanam during Madhya; Snana at Moksha.'
-      },
-      {
-        id: 'eclipse_2027_4',
-        type: 'Chandra Grahanam (Lunar)',
-        date: '2027-08-17',
-        visibleRegions: 'Americas, West Africa, Eastern Australia, Pacific',
-        sparshaKalam: '10:52 AM IST (05:22 UTC / 01:22 AM EDT)',
-        madhyaKalam: '12:44 PM IST (07:14 UTC / 03:14 AM EDT)',
-        mokshaKalam: '02:36 PM IST (09:06 UTC / 05:06 AM EDT)',
-        tarpanamTime: 'At Sparsha Kalam (Touch of Eclipse)',
-        rules: 'Penumbral Chandra Grahanam. Bath and Tarpanam performed where visible.'
-      }
-    ]
-  };
-
-  if (ECLIPSE_CATALOG[safeYear]) {
-    return ECLIPSE_CATALOG[safeYear];
-  }
-
-  // Generative Astronomical approximation for any year (minimum 2 solar + 2 lunar eclipses)
-  // Eclipse seasons recur approximately every 173.31 days (half a draconic year)
-  const baseEclipseDates = [
-    { month: 2, day: 15, type: 'Surya Grahanam (Solar)' as const },
-    { month: 3, day: 2, type: 'Chandra Grahanam (Lunar)' as const },
-    { month: 8, day: 10, type: 'Surya Grahanam (Solar)' as const },
-    { month: 8, day: 25, type: 'Chandra Grahanam (Lunar)' as const },
-  ];
-
-  return baseEclipseDates.map((b, idx) => {
-    const mm = b.month.toString().padStart(2, '0');
-    const dd = b.day.toString().padStart(2, '0');
-    const dateStr = `${safeYear}-${mm}-${dd}`;
-    const isSolar = b.type.includes('Solar');
-
-    return {
-      id: `eclipse_${safeYear}_${idx + 1}`,
-      type: b.type,
-      date: dateStr,
-      visibleRegions: isSolar ? 'North/South America, Europe, Antarctica' : 'Asia, Australia, Europe, Africa, Americas',
-      sparshaKalam: isSolar ? '09:30 AM (Approx)' : '04:15 PM (Approx)',
-      madhyaKalam: isSolar ? '11:45 AM (Approx)' : '05:40 PM (Approx)',
-      mokshaKalam: isSolar ? '01:50 PM (Approx)' : '07:10 PM (Approx)',
-      tarpanamTime: isSolar ? 'At Madhya Kalam (Peak Eclipse)' : 'At Sparsha Kalam (Touch of Eclipse)',
-      rules: isSolar
-        ? 'Surya Grahanam: Stop food 4 praharas (12 hours) prior. Do Japa during Grahanam. Perform Tarpanam during Madhya; Snana at Moksha.'
-        : 'Chandra Grahanam: Stop food 3 praharas (9 hours) prior. Bath at Sparsha, perform Tarpanam. Snana again after Moksha.'
-    };
-  });
+export function getEclipseList(year: number, location?: LocationPreset): EclipseRecord[] {
+  return PanchangamRouter.getEclipses(year, location);
 }

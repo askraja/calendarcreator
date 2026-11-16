@@ -712,9 +712,13 @@ export function calculateVaishnavaFestivals(
   // -------------------------------------------------------------
   // 16. KAISHIKA EKADASHI & KAISHIKA DWADASHI & TULASI KALYANAM
   // -------------------------------------------------------------
-  // Karthigai (index 7) Shukla Ekadashi (tithi 11) and Dvadashi (tithi 12)
-  const karthigaiShukla11 = findDay(d => d.p.solarMonth.index === 7 && d.p.tithi.index === 11);
-  const karthigaiShukla12 = findDay(d => d.p.solarMonth.index === 7 && (d.p.tithi.index === 12 || (d.p.tithi.paksha === 'Shukla' && d.p.solarMonth.dayOfMonth >= 10 && d.p.solarMonth.dayOfMonth <= 15)));
+  // Karthigai (index 7) Shukla Ekadashi & Dvadashi (following Sri Vaishnava Arunodaya purity check)
+  const karthigaiShukla11 = findDay(d => d.p.solarMonth.index === 7 && d.p.isEkadashi && d.p.tithi.paksha === 'Shukla');
+  const karthigaiShukla11Idx = karthigaiShukla11 ? yearDays.indexOf(karthigaiShukla11) : -1;
+  const karthigaiShukla12 =
+    karthigaiShukla11Idx >= 0 && karthigaiShukla11Idx < yearDays.length - 1
+      ? yearDays[karthigaiShukla11Idx + 1]
+      : findDay(d => d.p.solarMonth.index === 7 && (d.p.tithi.index === 12 || (d.p.tithi.paksha === 'Shukla' && d.p.solarMonth.dayOfMonth >= 10 && d.p.solarMonth.dayOfMonth <= 15)));
 
   if (karthigaiShukla11) {
     addFest({
@@ -926,8 +930,8 @@ export function calculateVaishnavaFestivals(
   // -------------------------------------------------------------
   // 12. VAIKUNTHA EKADASHI & SRIRANGAM PAGAL PATHU / IRA PATHU
   // -------------------------------------------------------------
-  // Vaikuntha Ekadashi occurs on Margazhi (index 8) Shukla Ekadashi (tithi 11, or 12 if kshaya)
-  const vaikunthaEkadashiDay = findDay(d => d.p.solarMonth.index === 8 && (d.p.tithi.index === 11 || (d.p.tithi.paksha === 'Shukla' && d.p.tithi.index === 12 && d.p.solarMonth.dayOfMonth <= 12)));
+  // Vaikuntha Ekadashi occurs on Margazhi (index 8) Shukla Ekadashi (per strict Arunodaya Dashami Viddha check)
+  const vaikunthaEkadashiDay = findDay(d => d.p.solarMonth.index === 8 && d.p.isEkadashi && d.p.tithi.paksha === 'Shukla');
   if (vaikunthaEkadashiDay) {
     const vaikunthaIdx = yearDays.indexOf(vaikunthaEkadashiDay);
 
@@ -1022,7 +1026,7 @@ export function calculateVaishnavaFestivals(
   };
 
   yearDays.forEach((d) => {
-    if (d.p.isEkadashi || d.p.tithi.index === 11 || d.p.tithi.index === 26) {
+    if (d.p.isEkadashi) {
       const monthIdx = d.p.solarMonth.index;
       const paksha = d.p.tithi.paksha; // 'Shukla' or 'Krishna'
       const key = `${monthIdx}-${paksha}`;
