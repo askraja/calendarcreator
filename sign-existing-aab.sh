@@ -12,7 +12,16 @@ CORAL="\033[38;2;217;119;87m"
 BLUE="\033[38;2;70;130;180m"
 RESET="\033[0m"
 
-KEYSTORE_PATH="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/pachangamkey.jks"
+KEYSTORE_BASE="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete"
+if [ -f "$KEYSTORE_BASE/panchkeyv3.jks" ]; then
+    KEYSTORE_PATH="$KEYSTORE_BASE/panchkeyv3.jks"
+elif [ -f "$KEYSTORE_BASE/panchangamkey.jks" ]; then
+    KEYSTORE_PATH="$KEYSTORE_BASE/panchangamkey.jks"
+elif [ -f "$KEYSTORE_BASE/pachangamkey.jks" ]; then
+    KEYSTORE_PATH="$KEYSTORE_BASE/pachangamkey.jks"
+else
+    KEYSTORE_PATH="$KEYSTORE_BASE/panchkeyv3.jks"
+fi
 KEYSTORE_PASS="nimqu3-nygvur-seXgot"
 KEY_ALIAS="key0"
 KEY_PASS="nimqu3-nygvur-seXgot"

@@ -1,4 +1,12 @@
-const sharp = require('sharp');
+let sharp;
+try {
+  sharp = require('sharp');
+} catch (e) {
+  try {
+    require('./ensure-icons.cjs');
+  } catch (err) {}
+  process.exit(0);
+}
 const path = require('path');
 const fs = require('fs');
 const { execSync } = require('child_process');

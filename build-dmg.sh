@@ -28,7 +28,7 @@ RESET="\033[0m"
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
 echo "    🕉️  Sri Vaishnava Panchangam — macOS .dmg Build Pipeline"
-echo "        Sauramana Tamil Solar Calendar & Swiss Ephemeris Engine"
+echo "        App Version: 2.0.g (Bundle: 2.0.0) | Swiss Ephemeris Engine"
 echo "========================================================================"
 echo -e "${RESET}"
 
@@ -129,6 +129,7 @@ fi
 
 # 4. Compile Icons (.icns)
 echo -e "\n${BLUE}[4/6] Generating macOS application iconset...${RESET}"
+node scripts/ensure-icons.cjs || true
 if [ -f "scripts/generate-icons.sh" ]; then
     bash scripts/generate-icons.sh || true
 fi
@@ -162,7 +163,7 @@ elif [ "$TARGET_ARCH" == "x64" ]; then
     ARCH_FLAG="--x64"
 fi
 
-FINAL_DMG_PATH="release/Sri Vaishnava Panchangam-1.0.1-${TARGET_ARCH}.dmg"
+FINAL_DMG_PATH="release/Sri Vaishnava Panchangam-2.0.0-${TARGET_ARCH}.dmg"
 
 build_native_apple_dmg() {
     local app_path="$1"

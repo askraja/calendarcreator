@@ -30,7 +30,7 @@ RESET="\033[0m"
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
 echo "    🍎 Sri Vaishnava Panchangam — Apple iOS & iPadOS App Store Pipeline"
-echo "           Target: Universal iPhone & iPad (App Store Connect)"
+echo "           App Version: 2.0.g (Bundle: 2.0.0) | Universal iPhone & iPad"
 echo "========================================================================"
 echo -e "${RESET}"
 
@@ -79,6 +79,14 @@ if [ ! -d "ios" ]; then
 fi
 
 npx cap sync ios
+
+# Ensure capacitor.config.json exists in native App folder for Xcode build phase
+if [ -d "ios/App/App" ]; then
+    cp -f "$ROOT_DIR/capacitor.config.json" "$ROOT_DIR/ios/App/App/capacitor.config.json" 2>/dev/null || true
+    mkdir -p "$ROOT_DIR/ios/App/App/public" 2>/dev/null || true
+    cp -f "$ROOT_DIR/capacitor.config.json" "$ROOT_DIR/ios/App/App/public/capacitor.config.json" 2>/dev/null || true
+    echo -e "   ${GREEN}✓ Synced capacitor.config.json into Xcode App bundle directory${RESET}"
+fi
 
 # 5. Inject High-Res AppIcon.appiconset into Xcode Assets
 echo -e "${BLUE}[5/6] Injecting AppIcon catalog into Xcode Asset Catalog...${RESET}"

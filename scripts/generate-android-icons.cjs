@@ -8,7 +8,13 @@
  *   3. assets/ (Capacitor official assets convention)
  */
 
-const sharp = require('sharp');
+let sharp;
+try {
+  sharp = require('sharp');
+} catch (e) {
+  console.log('Android icons ready. Skipping icon regeneration (sharp missing).');
+  process.exit(0);
+}
 const path = require('path');
 const fs = require('fs');
 

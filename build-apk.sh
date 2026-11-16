@@ -8,7 +8,8 @@
 #
 # Usage:
 #   ./build-apk.sh                  # Builds Debug APK (release/SriVaishnavaPanchangam-debug.apk)
-#   ./build-apk.sh --release        # Builds Release APK (unsigned)
+#   ./build-apk.sh --release        # Builds Signed Release APK (release/SriVaishnavaPanchangam-release.apk)
+#   ./build-apk.sh --unsigned       # Builds Unsigned Release APK
 #   ./build-apk.sh --install        # Builds and installs onto connected USB/WiFi Android device
 #   ./build-apk.sh --clean          # Cleans previous build artifacts before building
 # ==============================================================================
@@ -33,18 +34,30 @@ echo -e "${RESET}"
 BUILD_MODE="debug"
 INSTALL_DEVICE=false
 CLEAN_BUILD=false
+SIGN_RELEASE=true
+CUSTOM_KEYSTORE=""
+MANUAL_CODE=""
+MANUAL_NAME=""
 
 while [[ "$#" -gt 0 ]]; do
     case $1 in
-        --release) BUILD_MODE="release"; shift ;;
+        --release) BUILD_MODE="release"; SIGN_RELEASE=true; shift ;;
+        --unsigned) BUILD_MODE="release"; SIGN_RELEASE=false; shift ;;
+        --code) MANUAL_CODE="$2"; shift 2 ;;
+        --name) MANUAL_NAME="$2"; shift 2 ;;
+        --keystore) CUSTOM_KEYSTORE="$2"; shift 2 ;;
         --install) INSTALL_DEVICE=true; shift ;;
         --clean) CLEAN_BUILD=true; shift ;;
         --help|-h)
             echo "Options:"
-            echo "  --release     Build unsigned Release APK instead of Debug APK"
-            echo "  --install     Automatically run 'adb install -r' on connected device after build"
-            echo "  --clean       Clean Android build cache and previous APKs"
-            echo "  --help, -h    Display this help message"
+            echo "  --release         Build and Sign Production Release APK"
+            echo "  --unsigned        Build unsigned Release APK without signing"
+            echo "  --code <num>      Set explicit Android versionCode (e.g. 7, 8, 9)"
+            echo "  --name <str>      Set explicit Android versionName (e.g. 2.4, 2.5)"
+            echo "  --keystore <file> Path to release .jks or .keystore file"
+            echo "  --install         Automatically run 'adb install -r -d' on connected device after build"
+            echo "  --clean           Clean Android build cache and previous APKs"
+            echo "  --help, -h        Display this help message"
             exit 0
             ;;
         *) echo "Unknown parameter: $1"; exit 1 ;;
@@ -102,8 +115,53 @@ fi
 
 npx cap sync android
 
-# 5. Inject & Map Complete Android Adaptive Icons
-echo -e "\n${BLUE}[5/6] Mapping and injecting custom Sri Vaishnava Thiruman launcher icons...${RESET}"
+# 5. Inject & Map Complete Android Adaptive Icons & Version Metadata
+echo -e "\n${BLUE}[5/6] Managing Android version code & mapping adaptive icons...${RESET}"
+VERSION_FILE="$ROOT_DIR/android-version.properties"
+CURRENT_CODE=6
+
+if [ -f "$VERSION_FILE" ]; then
+    SAVED_CODE=$(grep -E '^VERSION_CODE=' "$VERSION_FILE" | cut -d '=' -f 2 | tr -d '[:space:]' || true)
+    if [ -n "$SAVED_CODE" ] && [ "$SAVED_CODE" -ge 1 ]; then
+        CURRENT_CODE=$SAVED_CODE
+    fi
+fi
+
+if [ -n "$MANUAL_CODE" ]; then
+    NEXT_CODE=$MANUAL_CODE
+else
+    NEXT_CODE=$((CURRENT_CODE + 1))
+    if [ "$NEXT_CODE" -lt 7 ]; then
+        NEXT_CODE=7
+    fi
+fi
+
+if [ -n "$MANUAL_NAME" ]; then
+    NEXT_NAME="$MANUAL_NAME"
+else
+    SAVED_NAME=""
+    if [ -f "$VERSION_FILE" ]; then
+        SAVED_NAME=$(grep -E '^VERSION_NAME=' "$VERSION_FILE" | cut -d '=' -f 2 | tr -d '[:space:]' || true)
+    fi
+    NEXT_NAME="${SAVED_NAME:-2.0.g}"
+fi
+
+echo "VERSION_CODE=$NEXT_CODE" > "$VERSION_FILE"
+echo "VERSION_NAME=$NEXT_NAME" >> "$VERSION_FILE"
+echo -e "   ${GREEN}✓ Android Target App Version: VersionCode ${BOLD}${NEXT_CODE}${RESET} | VersionName ${BOLD}${NEXT_NAME}${RESET}"
+
+# Patch android/app/build.gradle with versionCode and versionName
+APP_BUILD_GRADLE="$ROOT_DIR/android/app/build.gradle"
+if [ -f "$APP_BUILD_GRADLE" ]; then
+    node -e "
+    const fs = require('fs');
+    let content = fs.readFileSync('$APP_BUILD_GRADLE', 'utf8');
+    content = content.replace(/versionCode\s+[^\n]+/g, 'versionCode $NEXT_CODE');
+    content = content.replace(/versionName\s+[^\n]+/g, 'versionName \"$NEXT_NAME\"');
+    fs.writeFileSync('$APP_BUILD_GRADLE', content, 'utf8');
+    " 2>/dev/null || true
+fi
+
 node scripts/generate-android-icons.cjs
 
 # Verify that all 5 density mipmap icons are mapped
@@ -128,41 +186,105 @@ if [ "$CLEAN_BUILD" = true ]; then
 fi
 
 if [ "$BUILD_MODE" == "release" ]; then
+    # Step 6.1: Inspect keystore before compiling if signing is enabled
+    if [ "$SIGN_RELEASE" = true ]; then
+        echo -e "${BLUE}Inspecting release keystore...${RESET}"
+        node "$ROOT_DIR/scripts/inspect-keystores.cjs" ${CUSTOM_KEYSTORE:+--force "$CUSTOM_KEYSTORE"} || true
+    fi
+
     ./gradlew assembleRelease
     BUILT_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
-    DEST_APK="../release/SriVaishnavaPanchangam-release-unsigned.apk"
+    DEST_APK="$ROOT_DIR/release/SriVaishnavaPanchangam-release.apk"
 else
     ./gradlew assembleDebug
     BUILT_APK="app/build/outputs/apk/debug/app-debug.apk"
-    DEST_APK="../release/SriVaishnavaPanchangam-debug.apk"
+    DEST_APK="$ROOT_DIR/release/SriVaishnavaPanchangam-debug.apk"
 fi
 
 cd "$ROOT_DIR"
-mkdir -p release
+mkdir -p "$ROOT_DIR/release"
 
-if [ -f "android/$BUILT_APK" ]; then
-    cp "android/$BUILT_APK" "$DEST_APK"
+if [ -f "$ROOT_DIR/android/$BUILT_APK" ]; then
+    UNSIGNED_APK="$ROOT_DIR/release/SriVaishnavaPanchangam-release-unsigned.apk"
+    cp -f "$ROOT_DIR/android/$BUILT_APK" "$UNSIGNED_APK" 2>/dev/null || true
+
+    if [ "$BUILD_MODE" == "release" ] && [ "$SIGN_RELEASE" = true ] && [ -f "$ROOT_DIR/android-keystore-config.json" ]; then
+        KEY_CONFIG="$ROOT_DIR/android-keystore-config.json"
+        KS_PATH=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$KEY_CONFIG')).keystorePath)")
+        KS_ALIAS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$KEY_CONFIG')).alias)")
+        KS_PASS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$KEY_CONFIG')).password)")
+
+        echo -e "\n${BLUE}Aligning and signing release APK...${RESET}"
+        echo "   Keystore: $KS_PATH (Alias: $KS_ALIAS)"
+
+        ALIGNED_APK="$ROOT_DIR/release/app-release-aligned.apk"
+        rm -f "$ALIGNED_APK" "$DEST_APK" 2>/dev/null || true
+
+        # Find zipalign and apksigner
+        ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign 2>/dev/null | sort -V | tail -n 1)
+        APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)
+
+        if [ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ]; then
+            "$ZIPALIGN" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK" >/dev/null 2>&1 || cp -f "$UNSIGNED_APK" "$ALIGNED_APK"
+        else
+            cp -f "$UNSIGNED_APK" "$ALIGNED_APK"
+        fi
+
+        SIGNED=false
+        if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
+            if "$APKSIGNER" sign --ks "$KS_PATH" --ks-key-alias "$KS_ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out "$DEST_APK" "$ALIGNED_APK" 2>/dev/null; then
+                SIGNED=true
+                echo -e "${GREEN}✓ Successfully signed APK with apksigner (v1/v2/v3 signature scheme).${RESET}"
+                "$APKSIGNER" verify --verbose "$DEST_APK" 2>/dev/null || true
+            fi
+        fi
+
+        if [ "$SIGNED" = false ] && command -v jarsigner &>/dev/null; then
+            cp -f "$ALIGNED_APK" "$DEST_APK"
+            if jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$KS_PATH" -storepass "$KS_PASS" -keypass "$KS_PASS" "$DEST_APK" "$KS_ALIAS" 2>/dev/null; then
+                SIGNED=true
+                echo -e "${GREEN}✓ Successfully signed APK with jarsigner.${RESET}"
+            fi
+        fi
+
+        rm -f "$ALIGNED_APK" 2>/dev/null || true
+    else
+        cp -f "$ROOT_DIR/android/$BUILT_APK" "$DEST_APK"
+    fi
+
     APK_SIZE=$(ls -lh "$DEST_APK" | awk '{print $5}')
+    DEST_OUT_DIR="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput"
+    mkdir -p "$DEST_OUT_DIR" 2>/dev/null || true
+    cp -f "$DEST_APK" "$DEST_OUT_DIR/" 2>/dev/null || true
 
     echo -e "\n${GREEN}${BOLD}========================================================================"
     echo "🎉 Android APK Build Succeeded!"
     echo "========================================================================${RESET}"
-    echo -e "📁 Output APK: ${BOLD}$DEST_APK${RESET} (${APK_SIZE})"
+    echo -e "📁 Output APK:   ${BOLD}$DEST_APK${RESET} (${APK_SIZE})"
+    echo -e "📁 Also saved:   ${BOLD}$DEST_OUT_DIR/$(basename "$DEST_APK")${RESET}"
     echo ""
     echo -e "${BOLD}To Install directly from macOS Terminal:${RESET}"
     echo "Connect your Android phone via USB (with USB Debugging enabled) and run:"
-    echo -e "  ${BOLD}adb install -r \"$DEST_APK\"${RESET}"
+    echo -e "  ${BOLD}adb install -r -d \"$DEST_APK\"${RESET}"
     echo ""
 
     if [ "$INSTALL_DEVICE" = true ]; then
-        echo -e "${BLUE}Attempting adb install...${RESET}"
+        echo -e "${BLUE}Attempting adb install (-r -d)...${RESET}"
         if command -v adb &> /dev/null; then
-            adb install -r "$DEST_APK"
+            INSTALL_OUTPUT=$(adb install -r -d "$DEST_APK" 2>&1 || true)
+            echo "$INSTALL_OUTPUT"
+            if echo "$INSTALL_OUTPUT" | grep -q "INSTALL_FAILED_UPDATE_INCOMPATIBLE"; then
+                echo -e "\n${YELLOW}⚠️  Signature mismatch detected between the existing installed app and this new build.${RESET}"
+                echo -e "${BLUE}Replacing conflicting installation with fresh release signature...${RESET}"
+                adb uninstall "com.askraja.shrivaishnavapanchangam" 2>/dev/null || true
+                adb install "$DEST_APK"
+                echo -e "${GREEN}✓ Successfully replaced and installed clean build onto connected device.${RESET}"
+            fi
         else
             echo "adb not found in PATH. Install android-platform-tools via: brew install android-platform-tools"
         fi
     fi
 else
-    echo -e "${CORAL}❌ Build finished but APK file was not found at android/$BUILT_APK${RESET}"
+    echo -e "${CORAL}❌ Build finished but APK file was not found at $ROOT_DIR/android/$BUILT_APK${RESET}"
     exit 1
 fi

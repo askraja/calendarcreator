@@ -101,7 +101,7 @@ if ! npx electron-builder --mac dmg $ARCH_FLAG -c.asar=false; then
   rm -rf "$STAGING" && mkdir -p "$STAGING"
   cp -R "$APP_BUNDLE" "$STAGING/"
   ln -s /Applications "$STAGING/Applications"
-  hdiutil create -volname "Sri Vaishnava Panchangam" -srcfolder "$STAGING" -ov -format UDZO "release/Sri Vaishnava Panchangam-1.0.1-$TARGET_ARCH.dmg"
+  hdiutil create -volname "Sri Vaishnava Panchangam" -srcfolder "$STAGING" -ov -format UDZO "release/Sri Vaishnava Panchangam-2.0.0-$TARGET_ARCH.dmg"
   rm -rf "$STAGING"
   echo "✓ Created DMG successfully via Apple native hdiutil!"
 fi

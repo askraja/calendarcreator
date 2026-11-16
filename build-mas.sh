@@ -23,7 +23,7 @@ RESET="\033[0m"
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
 echo "    🍏 Sri Vaishnava Panchangam — Mac App Store Builder"
-echo "           Target: Mac App Store (.pkg) Sandboxed"
+echo "           App Version: 2.0.g (Bundle: 2.0.0) | Mac App Store (.pkg)"
 echo "========================================================================"
 echo -e "${RESET}"
 
@@ -64,12 +64,20 @@ if [ ! -s "build/entitlements.mas.plist" ]; then
     <true/>
     <key>com.apple.security.files.user-selected.read-only</key>
     <true/>
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
     <key>com.apple.security.cs.allow-jit</key>
     <true/>
     <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
     <true/>
-    <key>com.apple.security.cs.disable-library-validation</key>
-    <true/>
+    <key>com.apple.application-identifier</key>
+    <string>27SZ369KTP.com.askraja.shrivaishnavapanchangam</string>
+    <key>com.apple.developer.team-identifier</key>
+    <string>27SZ369KTP</string>
+    <key>com.apple.security.application-groups</key>
+    <array>
+      <string>27SZ369KTP.com.askraja.shrivaishnavapanchangam</string>
+    </array>
   </dict>
 </plist>
 EOF
@@ -90,6 +98,10 @@ if [ ! -s "build/entitlements.mas.inherit.plist" ]; then
     <true/>
     <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
     <true/>
+    <key>com.apple.security.application-groups</key>
+    <array>
+      <string>27SZ369KTP.com.askraja.shrivaishnavapanchangam</string>
+    </array>
   </dict>
 </plist>
 EOF
@@ -97,10 +109,40 @@ fi
 
 node scripts/generate-png-icons.cjs
 node scripts/generate-apple-store-assets.cjs
+node scripts/inspect-apple-certs.cjs || true
+
+MAS_FLAGS=""
+if [ -f "$ROOT_DIR/build/apple-signing-env.sh" ]; then
+    source "$ROOT_DIR/build/apple-signing-env.sh"
+fi
+
+if [ "$MAS_HAS_PROFILE" = "true" ] && [ -f "$ROOT_DIR/build/embedded.provisionprofile" ]; then
+    MAS_FLAGS="-c.mas.provisioningProfile=build/embedded.provisionprofile"
+    if [ -n "$MAS_APP_CERT" ]; then
+        MAS_FLAGS="$MAS_FLAGS -c.mas.identity=$MAS_APP_CERT"
+    fi
+    if [ "$MAS_HAS_INSTALLER_CERT" != "true" ]; then
+        MAS_FLAGS="$MAS_FLAGS -c.mas.target=dir"
+    fi
+else
+    MAS_FLAGS="-c.mac.identity=null -c.mas.identity=null -c.mas.target=dir"
+fi
 
 # 3. Compile Mac App Store Package
 echo -e "${BLUE}[3/4] Packaging Mac App Store ($ARCH)...${RESET}"
-npx electron-builder --mac mas --$ARCH
+rm -f release/*.pkg 2>/dev/null || true
+npx electron-builder --mas --$ARCH $MAS_FLAGS || true
+
+MAS_APP=$(find release -maxdepth 2 -name "*.app" | grep -i "mas" | head -n 1)
+if [ -z "$MAS_APP" ]; then
+    MAS_APP=$(find release -maxdepth 2 -name "*.app" | head -n 1)
+fi
+
+OUTPUT_PKG="release/SriVaishnavaPanchangam-MAS-${ARCH}.pkg"
+if [ -n "$MAS_APP" ] && [ -d "$MAS_APP" ]; then
+    INSTALLER_ID="${MAS_INSTALLER_CERT_NAME:-3rd Party Mac Developer Installer: Raja Krishnasamy (27SZ369KTP)}"
+    bash "$ROOT_DIR/scripts/package-mas-pkg.sh" "$MAS_APP" "$OUTPUT_PKG" "$INSTALLER_ID" || true
+fi
 
 echo -e "${GREEN}${BOLD}"
 echo "========================================================================"

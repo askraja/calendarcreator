@@ -2,7 +2,18 @@
   "appId": "com.askraja.shrivaishnavapanchangam",
   "appName": "Shri Vaishnava Panchangam",
   "webDir": "dist",
+  "zoomEnabled": true,
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "android": {
+    "zoomEnabled": true
+  },
+  "ios": {
+    "contentInset": "always",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile",
+    "zoomEnabled": true
   }
 }
