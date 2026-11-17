@@ -22,14 +22,13 @@ export const TITLE_BAR_SUBTITLES: Record<SupportedLanguage, string> = {
   bn: 'শ্রী বৈষ্ণব পঞ্জিকা (বাক্য / দৃকসিদ্ধান্ত)',
 };
 
-// Re-ordered navigation tabs:
 // 1. Daily Panchangam
-// 2. Monthly Calendar
+// 2. Panchangam Month
 // 3. Vaishnavite Festivals
 // 4. SNDG Critical Dates
-// 5. Tarabalam / Chandrabalam (moved before Tarpanam Days)
+// 5. Tarabalam / Chandrabalam
 // 6. Tarpanam Days
-// 7. Year Calendar (moved as the last tab)
+// 7. Year Calendar
 export const NAV_TABS: LocalizedNavTab[] = [
   {
     id: 'daily',
@@ -47,17 +46,27 @@ export const NAV_TABS: LocalizedNavTab[] = [
     },
   },
   {
-    id: 'monthly',
-    label: 'Month',
+    id: 'panchangam-month',
+    label: 'Panchangam Month',
+    shortLabel: 'Panchangam',
     translations: {
-      ta: 'மாதம்',
-      en: 'Month',
-      sa: 'मासः',
-      te: 'మాసం',
-      kn: 'ತಿಂಗಳು',
-      ml: 'മാസം',
-      mr: 'महिना',
-      bn: 'মাস',
+      ta: 'மாதப் பஞ்சாங்கம்',
+      en: 'Panchangam Table',
+      sa: 'मासिक-पञ्चाङ्गम्',
+      te: 'మాస పంచాంగము',
+      kn: 'ಮಾಸಿಕ ಪಂಚಾಂಗ',
+      ml: 'മാസ പഞ്ചാംഗം',
+      mr: 'मासिक पंचांग',
+      bn: 'মাসিক পঞ্জিকা',
+    },
+    shortTranslations: {
+      ta: 'பஞ்சாங்கம்',
+      sa: 'पञ्चाङ्गम्',
+      te: 'పంచాంగము',
+      kn: 'ಪಂಚಾಂಗ',
+      ml: 'പഞ്ചാംഗം',
+      mr: 'पंचांग',
+      bn: 'পঞ্জিকা',
     },
   },
   {
@@ -129,30 +138,6 @@ export const NAV_TABS: LocalizedNavTab[] = [
       ml: 'വാർഷിക കലണ്ടർ',
       mr: 'वार्षिक कॅलेंडर',
       bn: 'বার্ষিক পঞ্জিকা',
-    },
-  },
-  {
-    id: 'panchangam-month',
-    label: 'Panchangam Month',
-    shortLabel: 'Panchangam',
-    translations: {
-      ta: 'மாதப் பஞ்சாங்கம்',
-      en: 'Panchangam Table',
-      sa: 'मासिक-पञ्चाङ्गम्',
-      te: 'మాస పంచాంగము',
-      kn: 'ಮಾಸಿಕ ಪಂಚಾಂಗ',
-      ml: 'മാസ പഞ്ചാംഗം',
-      mr: 'मासिक पंचांग',
-      bn: 'মাসিক পঞ্জিকা',
-    },
-    shortTranslations: {
-      ta: 'பஞ்சாங்கம்',
-      sa: 'पञ्चाङ्गम्',
-      te: 'పంచాంగము',
-      kn: 'ಪಂಚಾಂಗ',
-      ml: 'പഞ്ചാംഗം',
-      mr: 'पंचांग',
-      bn: 'পঞ্জিকা',
     },
   },
 ];

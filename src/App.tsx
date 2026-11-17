@@ -6,7 +6,6 @@
 import React, { useState, useEffect } from 'react';
 import { WindowChrome } from './components/WindowChrome';
 import { DailyView } from './components/DailyView';
-import { MonthlyCalendarView } from './components/MonthlyCalendarView';
 import { TarabalamView } from './components/TarabalamView';
 import { YearCalendarView } from './components/YearCalendarView';
 import { FestivalsView } from './components/FestivalsView';
@@ -70,15 +69,6 @@ export default function App() {
                 currentLocation={currentLocation}
                 selectedDate={selectedDate}
                 onChangeDate={setSelectedDate}
-              />
-            )}
-
-            {activeTab === 'monthly' && (
-              <MonthlyCalendarView
-                currentLocation={currentLocation}
-                selectedDate={selectedDate}
-                onChangeDate={setSelectedDate}
-                onSelectDay={handleSelectDayFromOtherViews}
               />
             )}
 
