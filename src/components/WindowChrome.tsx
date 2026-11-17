@@ -310,7 +310,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
         </div>
 
         {/* Ephemeris Mode Info Badge & Copyright */}
-        <div className="hidden xl:flex items-center gap-3 absolute right-4 text-xs text-[#7A7168]">
+        <div className="hidden 2xl:flex items-center gap-3 absolute right-4 text-xs text-[#7A7168]">
           <button
             onClick={onOpenAbout}
             className="text-[11px] text-[#8C827A] hover:text-[#C15F3D] hover:underline transition-colors cursor-pointer flex items-center gap-1.5"

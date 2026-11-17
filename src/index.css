@@ -4,8 +4,8 @@
  * Segmented Navigation Tab Bar:
  * - Mobile Portrait Mode (max-width: 639px AND orientation: portrait):
  *   Wraps into exactly TWO rows:
- *   Row 1 (4 items): Daily, Month, Festivals, SNDG (each spans 3 of 12 cols)
- *   Row 2 (3 items): Tara/Chandrabalam, Tarpanam, Year (each spans 4 of 12 cols)
+ *   Row 1 (4 items): Daily, Monthly, Festivals, SNDG (each spans 3 of 12 cols)
+ *   Row 2 (3 items): Tara/Chandrabalam, Tarpanam, Samvatsara (each spans 4 of 12 cols)
  * - Landscape Mode (orientation: landscape) & Screens >= 640px:
  *   Single row with inline-flex layout
  */

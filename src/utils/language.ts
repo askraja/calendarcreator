@@ -23,12 +23,12 @@ export const TITLE_BAR_SUBTITLES: Record<SupportedLanguage, string> = {
 };
 
 // 1. Daily Panchangam
-// 2. Panchangam Month
+// 2. Monthly Panchangam
 // 3. Vaishnavite Festivals
 // 4. SNDG Critical Dates
 // 5. Tarabalam / Chandrabalam
 // 6. Tarpanam Days
-// 7. Year Calendar
+// 7. Samvatsara Panchangam
 export const NAV_TABS: LocalizedNavTab[] = [
   {
     id: 'daily',
@@ -47,8 +47,8 @@ export const NAV_TABS: LocalizedNavTab[] = [
   },
   {
     id: 'panchangam-month',
-    label: 'Panchangam Month',
-    shortLabel: 'Panchangam',
+    label: 'Monthly Panchangam',
+    shortLabel: 'Monthly',
     translations: {
       ta: 'மாதப் பஞ்சாங்கம்',
       en: 'Panchangam Table',
@@ -60,13 +60,13 @@ export const NAV_TABS: LocalizedNavTab[] = [
       bn: 'মাসিক পঞ্জিকা',
     },
     shortTranslations: {
-      ta: 'பஞ்சாங்கம்',
-      sa: 'पञ्चाङ्गम्',
-      te: 'పంచాంగము',
-      kn: 'ಪಂಚಾಂಗ',
-      ml: 'പഞ്ചാംഗം',
-      mr: 'पंचांग',
-      bn: 'পঞ্জিকা',
+      ta: 'மாதம்',
+      sa: 'मासिकम्',
+      te: 'మాసము',
+      kn: 'ಮಾಸಿಕ',
+      ml: 'മാസം',
+      mr: 'मासिक',
+      bn: 'মাসিক',
     },
   },
   {
@@ -127,17 +127,27 @@ export const NAV_TABS: LocalizedNavTab[] = [
     },
   },
   {
-    id: 'year',
-    label: 'Year',
+    id: 'samvatsara',
+    label: 'Samvatsara Panchangam',
+    shortLabel: 'Samvatsara',
     translations: {
-      ta: 'வருட நாட்காட்டி',
-      en: 'Year',
-      sa: 'वार्षिक-दिनदर्शिका',
-      te: 'వార్షిక పట్టిక',
-      kn: 'ವಾರ್ಷಿಕ ಕ್ಯಾಲೆಂಡರ್',
-      ml: 'വാർഷിക കലണ്ടർ',
-      mr: 'वार्षिक कॅलेंडर',
-      bn: 'বার্ষিক পঞ্জিকা',
+      ta: 'ஸம்வத்ஸர பஞ்சாங்கம்',
+      en: 'Annual Almanac',
+      sa: 'संवत्सर-पञ्चाङ्गम्',
+      te: 'సంవత్సర పంచాంగము',
+      kn: 'ಸಂವತ್ಸರ ಪಂಚಾಂಗ',
+      ml: 'സംവത്സര പഞ്ചാംഗം',
+      mr: 'संवत्सर पंचांग',
+      bn: 'সংবৎসর পঞ্জিকা',
+    },
+    shortTranslations: {
+      ta: 'ஸம்வத்ஸரம்',
+      sa: 'संवत्सरम्',
+      te: 'సంవత్సరం',
+      kn: 'ಸಂವತ್ಸರ',
+      ml: 'സംവത്സരം',
+      mr: 'संवत्सर',
+      bn: 'সংবৎসর',
     },
   },
 ];

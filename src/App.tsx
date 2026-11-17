@@ -7,11 +7,11 @@ import React, { useState, useEffect } from 'react';
 import { WindowChrome } from './components/WindowChrome';
 import { DailyView } from './components/DailyView';
 import { TarabalamView } from './components/TarabalamView';
-import { YearCalendarView } from './components/YearCalendarView';
 import { FestivalsView } from './components/FestivalsView';
 import { SNDGView } from './components/SNDGView';
 import { TarpanamView } from './components/TarpanamView';
 import { PanchangamMonthView } from './components/PanchangamMonthView';
+import { SamvatsaraPanchangamView } from './components/SamvatsaraPanchangamView';
 import { DmgInstallerModal } from './components/DmgInstallerModal';
 import { AboutModal } from './components/AboutModal';
 import { DEFAULT_LOCATION } from './utils/locations';
@@ -109,8 +109,8 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'year' && (
-              <YearCalendarView
+            {activeTab === 'panchangam-month' && (
+              <PanchangamMonthView
                 currentLocation={currentLocation}
                 selectedDate={selectedDate}
                 onChangeDate={setSelectedDate}
@@ -118,8 +118,8 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'panchangam-month' && (
-              <PanchangamMonthView
+            {activeTab === 'samvatsara' && (
+              <SamvatsaraPanchangamView
                 currentLocation={currentLocation}
                 selectedDate={selectedDate}
                 onChangeDate={setSelectedDate}
