@@ -131,6 +131,30 @@ export const NAV_TABS: LocalizedNavTab[] = [
       bn: 'বার্ষিক পঞ্জিকা',
     },
   },
+  {
+    id: 'panchangam-month',
+    label: 'Panchangam Month',
+    shortLabel: 'Panchangam',
+    translations: {
+      ta: 'மாதப் பஞ்சாங்கம்',
+      en: 'Panchangam Table',
+      sa: 'मासिक-पञ्चाङ्गम्',
+      te: 'మాస పంచాంగము',
+      kn: 'ಮಾಸಿಕ ಪಂಚಾಂಗ',
+      ml: 'മാസ പഞ്ചാംഗം',
+      mr: 'मासिक पंचांग',
+      bn: 'মাসিক পঞ্জিকা',
+    },
+    shortTranslations: {
+      ta: 'பஞ்சாங்கம்',
+      sa: 'पञ्चाङ्गम्',
+      te: 'పంచాంగము',
+      kn: 'ಪಂಚಾಂಗ',
+      ml: 'പഞ്ചാംഗം',
+      mr: 'पंचांग',
+      bn: 'পঞ্জিকা',
+    },
+  },
 ];
 
 // 27 Nakshatras (1-indexed, index 1 to 27)
@@ -2725,9 +2749,124 @@ export const getLocalizedEnglishMonth = (
   };
 };
 
+export interface GhatiNazhigaiLabels {
+  label: string;
+  unitFull: string;
+  naUnit: string;
+  viUnit: string;
+  wholeDay: string;
+  tooltip: string;
+}
 
+export const GHATI_NAZHIGAI_LABELS: Record<SupportedLanguage, GhatiNazhigaiLabels> = {
+  en: {
+    label: 'Ghati / Nazhigai',
+    unitFull: 'Nazhigai',
+    naUnit: 'Na',
+    viUnit: 'Vi',
+    wholeDay: '60+ Na (Full day)',
+    tooltip: 'Show Nazhigai / Ghati timings in Core Panchangam Elements',
+  },
+  ta: {
+    label: 'Nazhigai (நாழிகை)',
+    unitFull: 'நாழிகை',
+    naUnit: 'நா',
+    viUnit: 'வி',
+    wholeDay: '60+ நா',
+    tooltip: 'திதி, நட்சத்திரம், யோகம், கரணம் & ஹோரையில் நாழிகை நேரங்களைக் காட்டுக',
+  },
+  sa: {
+    label: 'Ghati (घटी)',
+    unitFull: 'घटी',
+    naUnit: 'घ',
+    viUnit: 'वि',
+    wholeDay: '60+ घ',
+    tooltip: 'पञ्चाङ्गाङ्गेषु घटी-विघटी-मानं दर्शयतु',
+  },
+  te: {
+    label: 'Ghatika (ఘటిక)',
+    unitFull: 'ఘటిక',
+    naUnit: 'ఘ',
+    viUnit: 'వి',
+    wholeDay: '60+ ఘ',
+    tooltip: 'ఘటిక / విఘటిక సమయాలను చూపుము',
+  },
+  kn: {
+    label: 'Ghati (ಘಟಿ)',
+    unitFull: 'ಘಟಿ',
+    naUnit: 'ಘ',
+    viUnit: 'ವಿ',
+    wholeDay: '60+ ಘ',
+    tooltip: 'ಘಟಿ / ವಿಘಟಿ ಸಮಯವನ್ನು ತೋರಿಸಿ',
+  },
+  ml: {
+    label: 'Nazhika (നാഴിക)',
+    unitFull: 'നാഴിക',
+    naUnit: 'നാ',
+    viUnit: 'വി',
+    wholeDay: '60+ നാ',
+    tooltip: 'നാഴിക / വിനാഴിക സമയം കാണിക്കുക',
+  },
+  mr: {
+    label: 'Ghatika (घटिका)',
+    unitFull: 'घटिका',
+    naUnit: 'घ',
+    viUnit: 'वि',
+    wholeDay: '60+ घ',
+    tooltip: 'घटी / पळे वेळ दाखवा',
+  },
+  bn: {
+    label: 'Ghatika (ঘটিকা)',
+    unitFull: 'ঘটিকা',
+    naUnit: 'ঘ',
+    viUnit: 'বি',
+    wholeDay: '60+ ঘ',
+    tooltip: 'ঘটিকা / দণ্ড সময় দেখান',
+  },
+};
 
+export function formatLocalizedNazhigai(
+  rawNazhigai: string | undefined,
+  lang: SupportedLanguage
+): string {
+  const meta = GHATI_NAZHIGAI_LABELS[lang] || GHATI_NAZHIGAI_LABELS.en;
+  if (!rawNazhigai || rawNazhigai === 'Full day') {
+    return meta.wholeDay;
+  }
+  const match = rawNazhigai.match(/(\d+)\s*Na\s*(\d+)\s*Vi/i);
+  if (!match) {
+    return rawNazhigai;
+  }
+  const na = match[1].padStart(2, '0');
+  const vi = match[2].padStart(2, '0');
+  return `${na} ${meta.naUnit} ${vi} ${meta.viUnit}`;
+}
 
+export function formatElapsedMinutesAsNazhigai(
+  elapsedMinutes: number,
+  lang: SupportedLanguage,
+  allow60Boundary = false
+): string {
+  const meta = GHATI_NAZHIGAI_LABELS[lang] || GHATI_NAZHIGAI_LABELS.en;
+  let totalMinutes = elapsedMinutes;
+  if (!allow60Boundary) {
+    totalMinutes = ((totalMinutes % 1440) + 1440) % 1440;
+  } else {
+    while (totalMinutes < 0) totalMinutes += 1440;
+  }
 
+  const totalNazhigai = totalMinutes / 24.0;
+  let nazhigai = Math.floor(totalNazhigai);
+  let vinaadi = Math.round((totalNazhigai - nazhigai) * 60.0);
+  if (vinaadi >= 60) {
+    vinaadi = 0;
+    nazhigai += 1;
+  }
+  if (!allow60Boundary && nazhigai >= 60) {
+    nazhigai = nazhigai % 60;
+  }
 
-
+  return `${nazhigai.toString().padStart(2, '0')} ${meta.naUnit} ${vinaadi
+    .toString()
+    .padStart(2, '0')} ${meta.viUnit}`;
+}

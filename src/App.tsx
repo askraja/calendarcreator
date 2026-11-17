@@ -12,6 +12,7 @@ import { YearCalendarView } from './components/YearCalendarView';
 import { FestivalsView } from './components/FestivalsView';
 import { SNDGView } from './components/SNDGView';
 import { TarpanamView } from './components/TarpanamView';
+import { PanchangamMonthView } from './components/PanchangamMonthView';
 import { DmgInstallerModal } from './components/DmgInstallerModal';
 import { AboutModal } from './components/AboutModal';
 import { DEFAULT_LOCATION } from './utils/locations';
@@ -120,6 +121,15 @@ export default function App() {
 
             {activeTab === 'year' && (
               <YearCalendarView
+                currentLocation={currentLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+                onSelectDay={handleSelectDayFromOtherViews}
+              />
+            )}
+
+            {activeTab === 'panchangam-month' && (
+              <PanchangamMonthView
                 currentLocation={currentLocation}
                 selectedDate={selectedDate}
                 onChangeDate={setSelectedDate}

@@ -1,0 +1,902 @@
+import React, { useState, useMemo } from 'react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Table, Sparkles } from 'lucide-react';
+import { LocationPreset, DailyPanchangamData } from '../types/panchangam';
+import { calculateDailyPanchangam } from '../utils/astronomy';
+import { useLanguage, SupportedLanguage } from '../context/LanguageContext';
+import { getYearOptions, SOLAR_MONTHS } from '../utils/panchangamData';
+import {
+  getLocalizedVara,
+  getLocalizedVasara,
+  getLocalizedVasaraSuffix,
+  getLocalizedSolarMonth,
+  getLocalizedSamvatsara,
+  getLocalizedAyanam,
+  getLocalizedRithu,
+  getLocalizedTithiName,
+  getLocalizedNakshatra,
+  getLocalizedYoga,
+  getLocalizedKarana,
+  getLocalizedRashi,
+  formatLocalizedNazhigai,
+  getLocalizedEnglishMonth,
+  MUHURTHAM_TERMS,
+} from '../utils/language';
+
+interface PanchangamMonthViewProps {
+  currentLocation: LocationPreset;
+  selectedDate: Date;
+  onChangeDate: (date: Date) => void;
+  onSelectDay: (date: Date) => void;
+}
+
+const TABLE_HEADERS: Record<
+  SupportedLanguage,
+  {
+    julianDate: string;
+    maasamDate: string;
+    dayOfWeek: string;
+    vasaram: string;
+    details: string;
+    till: string;
+    sunrise: string;
+    sunset: string;
+    tithi: string;
+    nakshatram: string;
+    yogam: string;
+    karanam: string;
+    suryaRashi: string;
+    chandraRashi: string;
+    currentMonth: string;
+    currentMaasam: string;
+    maasamDisplay: string;
+    maasamLabel: string;
+    julianLabel: string;
+    title: string;
+  }
+> = {
+  en: {
+    julianDate: 'Julian Date (MM/DD)',
+    maasamDate: 'Maasam Date',
+    dayOfWeek: 'Day of Week',
+    vasaram: 'Vasaram',
+    details:
+      'Tithi, Nakshatram, Yogam, Karanam, Surya & Chandra Rashi, Sunrise & Sunset, Muhurtham & Kalam',
+    till: 'till',
+    sunrise: 'Sunrise',
+    sunset: 'Sunset',
+    tithi: 'Tithi',
+    nakshatram: 'Nakshatram',
+    yogam: 'Yogam',
+    karanam: 'Karanam',
+    suryaRashi: 'Surya Rashi',
+    chandraRashi: 'Chandra Rashi',
+    currentMonth: 'Current Month',
+    currentMaasam: 'Current Maasam',
+    maasamDisplay: 'Maasam Display',
+    maasamLabel: 'Maasam',
+    julianLabel: 'Julian',
+    title: 'Monthly Panchangam Table',
+  },
+  ta: {
+    julianDate: 'தேதி (MM/DD)',
+    maasamDate: 'மாதம் / தேதி',
+    dayOfWeek: 'கிழமை',
+    vasaram: 'வாஸரம்',
+    details:
+      'திதி, நட்சத்திரம், யோகம், கரணம், சூரிய & சந்திர ராசி, உதயம் & அஸ்தமனம், முகூர்த்தம் & காலம்',
+    till: 'வரை',
+    sunrise: 'உதயம்',
+    sunset: 'அஸ்தமனம்',
+    tithi: 'திதி',
+    nakshatram: 'நட்சத்திரம்',
+    yogam: 'யோகம்',
+    karanam: 'கரணம்',
+    suryaRashi: 'சூரிய ராசி',
+    chandraRashi: 'சந்திர ராசி',
+    currentMonth: 'நடப்பு மாதம்',
+    currentMaasam: 'நடப்பு தமிழ் மாதம்',
+    maasamDisplay: 'மாத காட்சி (Maasam Display)',
+    maasamLabel: 'மாதம்',
+    julianLabel: 'ஆங்கிலம்',
+    title: 'மாதாந்திர பஞ்சாங்க அட்டவணை',
+  },
+  sa: {
+    julianDate: 'दिनाङ्कः (MM/DD)',
+    maasamDate: 'सौरमासः',
+    dayOfWeek: 'दिनम्',
+    vasaram: 'वासरः',
+    details:
+      'तिथिः, नक्षत्रम्, योगः, करणम्, सूर्य-चन्द्र-राशी, सूर्योदयः सूर्यास्तश्च, मुहूर्त-कालाः',
+    till: 'पर्यन्तम्',
+    sunrise: 'सूर्योदयः',
+    sunset: 'सूर्यास्तः',
+    tithi: 'तिथिः',
+    nakshatram: 'नक्षत्रम्',
+    yogam: 'योगः',
+    karanam: 'करणम्',
+    suryaRashi: 'सूर्यराशिः',
+    chandraRashi: 'चन्द्रराशिः',
+    currentMonth: 'वर्तमानमासः',
+    currentMaasam: 'वर्तमान-सौरमासः',
+    maasamDisplay: 'सौरमास-प्रदर्शनम्',
+    maasamLabel: 'सौरमासः',
+    julianLabel: 'आङ्ग्लमासः',
+    title: 'मासिक-पञ्चाङ्ग-सारणी',
+  },
+  te: {
+    julianDate: 'తేదీ (MM/DD)',
+    maasamDate: 'మాసము / తేదీ',
+    dayOfWeek: 'వారము',
+    vasaram: 'వాసరము',
+    details:
+      'తిథి, నక్షత్రము, యోగము, కరణము, సూర్య & చంద్ర రాశులు, సూర్యోదయము & అస్తమయము, ముహూర్త & కాలములు',
+    till: 'వరకు',
+    sunrise: 'సూర్యోదయం',
+    sunset: 'సూర్యాస్తమయం',
+    tithi: 'తిథి',
+    nakshatram: 'నక్షత్రము',
+    yogam: 'యోగము',
+    karanam: 'కరణము',
+    suryaRashi: 'సూర్య రాశి',
+    chandraRashi: 'చంద్ర రాశి',
+    currentMonth: 'ప్రస్తుత నెల',
+    currentMaasam: 'ప్రస్తుత సౌర మాసం',
+    maasamDisplay: 'మాస ప్రదర్శన (Maasam Display)',
+    maasamLabel: 'మాసం',
+    julianLabel: 'జూలియన్',
+    title: 'మాస పంచాంగ పట్టిక',
+  },
+  kn: {
+    julianDate: 'ದಿನಾಂಕ (MM/DD)',
+    maasamDate: 'ಮಾಸ / ದಿನಾಂಕ',
+    dayOfWeek: 'ವಾರ',
+    vasaram: 'ವಾಸರ',
+    details:
+      'ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ, ಸೂರ್ಯ & ಚಂದ್ರ ರಾಶಿ, ಸೂರ್ಯೋದಯ & ಸೂರ್ಯಾಸ್ತ, ಮುಹೂರ್ತ & ಕಾಲಗಳು',
+    till: 'ವರೆಗೆ',
+    sunrise: 'ಸೂರ್ಯೋದಯ',
+    sunset: 'ಸೂರ್ಯಾಸ್ತ',
+    tithi: 'ತಿಥಿ',
+    nakshatram: 'ನಕ್ಷತ್ರ',
+    yogam: 'ಯೋಗ',
+    karanam: 'ಕರಣ',
+    suryaRashi: 'ಸೂರ್ಯ ರಾಶಿ',
+    chandraRashi: 'ಚಂದ್ರ ರಾಶಿ',
+    currentMonth: 'ಪ್ರಸ್ತುತ ತಿಂಗಳು',
+    currentMaasam: 'ಪ್ರಸ್ತುತ ಸೌರ ಮಾಸ',
+    maasamDisplay: 'ಮಾಸ ಪ್ರದರ್ಶನ (Maasam Display)',
+    maasamLabel: 'ಮಾಸ',
+    julianLabel: 'ಜೂಲಿಯನ್',
+    title: 'ಮಾಸಿಕ ಪಂಚಾಂಗ ಪಟ್ಟಿ',
+  },
+  ml: {
+    julianDate: 'തീയതി (MM/DD)',
+    maasamDate: 'മാസം / തീയതി',
+    dayOfWeek: 'ആഴ്ച',
+    vasaram: 'വാസരം',
+    details:
+      'തിഥി, നക്ഷത്രം, യോഗം, കരണം, സൂര്യ-ചന്ദ്ര രാശി, ഉദയാസ്തമയം, മുഹൂർത്തം & കാലങ്ങൾ',
+    till: 'വരെ',
+    sunrise: 'സൂര്യോദയം',
+    sunset: 'സൂര്യാസ്തമയം',
+    tithi: 'തിഥി',
+    nakshatram: 'നക്ഷത്രം',
+    yogam: 'യോഗം',
+    karanam: 'കരണം',
+    suryaRashi: 'സൂര്യ രാശി',
+    chandraRashi: 'ചന്ദ്ര രാശി',
+    currentMonth: 'ഈ മാസം',
+    currentMaasam: 'നിലവിലെ സൗരമാസം',
+    maasamDisplay: 'മാസ പ്രദർശനം (Maasam Display)',
+    maasamLabel: 'മാസം',
+    julianLabel: 'ജൂലിയൻ',
+    title: 'മാസ പഞ്ചാംഗ പട്ടിക',
+  },
+  mr: {
+    julianDate: 'दिनांक (MM/DD)',
+    maasamDate: 'मास / दिनांक',
+    dayOfWeek: 'वार',
+    vasaram: 'वासर',
+    details:
+      'तिथी, नक्षत्र, योग, करण, सूर्य व चंद्र राशी, सूर्योदय व सूर्यास्त, मुहूर्त व काळ',
+    till: 'पर्यंत',
+    sunrise: 'सूर्योदय',
+    sunset: 'सूर्यास्त',
+    tithi: 'तिथी',
+    nakshatram: 'नक्षत्र',
+    yogam: 'योग',
+    karanam: 'करण',
+    suryaRashi: 'सूर्य राशी',
+    chandraRashi: 'चंद्र राशी',
+    currentMonth: 'चालू महिना',
+    currentMaasam: 'चालू सौर मास',
+    maasamDisplay: 'मास प्रदर्शन (Maasam Display)',
+    maasamLabel: 'मास',
+    julianLabel: 'ज्युलियन',
+    title: 'मासिक पंचांग तक्ता',
+  },
+  bn: {
+    julianDate: 'তারিখ (MM/DD)',
+    maasamDate: 'মাস / তারিখ',
+    dayOfWeek: 'বার',
+    vasaram: 'বাসর',
+    details:
+      'তিথি, নক্ষত্র, যোগ, করণ, সূর্য ও চন্দ্র রাশি, সূর্যোদয় ও সূর্যাস্ত, মুহূর্ত ও কাল',
+    till: 'পর্যন্ত',
+    sunrise: 'সূর্যোদয়',
+    sunset: 'সূর্যাস্ত',
+    tithi: 'তিথি',
+    nakshatram: 'নক্ষত্র',
+    yogam: 'যোগ',
+    karanam: 'করণ',
+    suryaRashi: 'সূর্য রাশি',
+    chandraRashi: 'চন্দ্র রাশি',
+    currentMonth: 'বর্তমান মাস',
+    currentMaasam: 'বর্তমান সৌর মাস',
+    maasamDisplay: 'মাস প্রদর্শন (Maasam Display)',
+    maasamLabel: 'মাস',
+    julianLabel: 'জুলিয়ান',
+    title: 'মাসিক পঞ্জিকা সারণি',
+  },
+};
+
+export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
+  currentLocation,
+  selectedDate,
+  onChangeDate,
+  onSelectDay,
+}) => {
+  const { language } = useLanguage();
+  const labels = TABLE_HEADERS[language] || TABLE_HEADERS.en;
+  const [maasamDisplay, setMaasamDisplay] = useState<boolean>(true);
+  const today = new Date();
+
+  const validSelectedDate =
+    !selectedDate || isNaN(selectedDate.getTime()) ? today : selectedDate;
+
+  const currentYear = validSelectedDate.getFullYear();
+  const currentMonth = validSelectedDate.getMonth();
+  const currentDay = validSelectedDate.getDate();
+
+  const anchorPanchangam = useMemo(
+    () => calculateDailyPanchangam(validSelectedDate, currentLocation),
+    [validSelectedDate, currentLocation]
+  );
+  const activeMaasamIndex = anchorPanchangam.solarMonth.index;
+
+  const monthRows = useMemo(() => {
+    const rows: Array<{
+      dateObj: Date;
+      dayNum: number;
+      mmdd: string;
+      weekdayEn: string;
+      dayOfWeek: number;
+      panchangam: DailyPanchangamData;
+    }> = [];
+
+    if (maasamDisplay) {
+      // Locate Day 1 of the active Maasam cleanly by stepping back to dayOfMonth === 1
+      let startCursor = new Date(
+        currentYear,
+        currentMonth,
+        currentDay - Math.max(0, anchorPanchangam.solarMonth.dayOfMonth - 1)
+      );
+
+      for (let guard = 0; guard < 5; guard++) {
+        const prev = new Date(
+          startCursor.getFullYear(),
+          startCursor.getMonth(),
+          startCursor.getDate() - 1
+        );
+        const prevP = calculateDailyPanchangam(prev, currentLocation);
+        if (prevP.solarMonth.index !== activeMaasamIndex) {
+          break;
+        }
+        startCursor = prev;
+      }
+
+      for (let offset = 0; offset < 34; offset++) {
+        const dateObj = new Date(
+          startCursor.getFullYear(),
+          startCursor.getMonth(),
+          startCursor.getDate() + offset
+        );
+        const panchangam = calculateDailyPanchangam(dateObj, currentLocation);
+        if (offset > 0 && panchangam.solarMonth.index !== activeMaasamIndex) {
+          break;
+        }
+        const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(
+          dateObj.getDate()
+        ).padStart(2, '0')}`;
+        const weekdayEn = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+        rows.push({
+          dateObj,
+          dayNum: dateObj.getDate(),
+          mmdd,
+          weekdayEn,
+          dayOfWeek: dateObj.getDay(),
+          panchangam,
+        });
+      }
+    } else {
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(currentYear, currentMonth, d);
+        const panchangam = calculateDailyPanchangam(dateObj, currentLocation);
+        const mmdd = `${String(currentMonth + 1).padStart(2, '0')}/${String(d).padStart(
+          2,
+          '0'
+        )}`;
+        const weekdayEn = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+        rows.push({
+          dateObj,
+          dayNum: d,
+          mmdd,
+          weekdayEn,
+          dayOfWeek: dateObj.getDay(),
+          panchangam,
+        });
+      }
+    }
+
+    const maasamHeader = Array.from(
+      new Set(
+        rows.map(
+          (r) =>
+            `${r.panchangam.solarMonth.nameSanskrit} (${
+              getLocalizedSolarMonth(r.panchangam.solarMonth.index, language).name
+            })`
+        )
+      )
+    ).join(' / ');
+
+    const samvatsaraHeader = Array.from(
+      new Set(
+        rows.map(
+          (r) =>
+            `${r.panchangam.samvatsara.nameSanskrit} (${getLocalizedSamvatsara(
+              r.panchangam.samvatsara.index,
+              language
+            )})`
+        )
+      )
+    ).join(' / ');
+
+    const distinctAyanams = Array.from(
+      new Set(
+        rows.map(
+          (r) =>
+            `${r.panchangam.ayanam.nameSanskrit} (${getLocalizedAyanam(
+              r.panchangam.ayanam.nameSanskrit as 'Uttarayana' | 'Dakshinayana',
+              language
+            )})`
+        )
+      )
+    ).join(' / ');
+
+    const distinctRithus = Array.from(
+      new Set(
+        rows.map(
+          (r) =>
+            `${r.panchangam.rithu.nameSanskrit} (${getLocalizedRithu(
+              r.panchangam.rithu.nameSanskrit,
+              language
+            )})`
+        )
+      )
+    ).join(' / ');
+
+    return {
+      rows,
+      maasamHeader,
+      samvatsaraHeader,
+      distinctAyanams,
+      distinctRithus,
+    };
+  }, [
+    maasamDisplay,
+    currentYear,
+    currentMonth,
+    currentDay,
+    activeMaasamIndex,
+    anchorPanchangam.solarMonth.dayOfMonth,
+    currentLocation,
+    language,
+  ]);
+
+  const handlePrevPeriod = () => {
+    if (maasamDisplay) {
+      const firstRowDate = monthRows.rows[0]?.dateObj || validSelectedDate;
+      const lastDayOfPrevMaasam = new Date(
+        firstRowDate.getFullYear(),
+        firstRowDate.getMonth(),
+        firstRowDate.getDate() - 1
+      );
+      const prevP = calculateDailyPanchangam(lastDayOfPrevMaasam, currentLocation);
+      const firstDayOfPrevMaasam = new Date(
+        lastDayOfPrevMaasam.getFullYear(),
+        lastDayOfPrevMaasam.getMonth(),
+        lastDayOfPrevMaasam.getDate() - Math.max(0, prevP.solarMonth.dayOfMonth - 1)
+      );
+      onChangeDate(firstDayOfPrevMaasam);
+      return;
+    }
+    const prevMonthIdx = currentMonth === 0 ? 11 : currentMonth - 1;
+    const prevYearVal = currentMonth === 0 ? currentYear - 1 : currentYear;
+    const maxDays = new Date(prevYearVal, prevMonthIdx + 1, 0).getDate();
+    onChangeDate(new Date(prevYearVal, prevMonthIdx, Math.min(currentDay, maxDays)));
+  };
+
+  const handleNextPeriod = () => {
+    if (maasamDisplay) {
+      const lastRowDate =
+        monthRows.rows[monthRows.rows.length - 1]?.dateObj || validSelectedDate;
+      const firstDayOfNextMaasam = new Date(
+        lastRowDate.getFullYear(),
+        lastRowDate.getMonth(),
+        lastRowDate.getDate() + 1
+      );
+      onChangeDate(firstDayOfNextMaasam);
+      return;
+    }
+    const nextMonthIdx = currentMonth === 11 ? 0 : currentMonth + 1;
+    const nextYearVal = currentMonth === 11 ? currentYear + 1 : currentYear;
+    const maxDays = new Date(nextYearVal, nextMonthIdx + 1, 0).getDate();
+    onChangeDate(new Date(nextYearVal, nextMonthIdx, Math.min(currentDay, maxDays)));
+  };
+
+  const handleResetCurrent = () => {
+    onChangeDate(new Date());
+  };
+
+  const handleMonthSelect = (newM: number) => {
+    const maxDays = new Date(currentYear, newM + 1, 0).getDate();
+    onChangeDate(new Date(currentYear, newM, Math.min(currentDay, maxDays)));
+  };
+
+  const handleYearSelect = (newYear: number) => {
+    const safeYr =
+      isNaN(newYear) || newYear < 1000 || newYear > 3000
+        ? new Date().getFullYear()
+        : newYear;
+    const maxDays = new Date(safeYr, currentMonth + 1, 0).getDate();
+    onChangeDate(new Date(safeYr, currentMonth, Math.min(currentDay, maxDays)));
+  };
+
+  const handleMaasamSelect = (newMaasamIdx: number) => {
+    // Solar year runs Mesha (0, Apr) .. Meena (11, Mar)
+    const solarBaseYear =
+      activeMaasamIndex >= 9 && currentMonth <= 3 ? currentYear - 1 : currentYear;
+    const targetGregYear = newMaasamIdx >= 9 ? solarBaseYear + 1 : solarBaseYear;
+    const targetGregMonth = (newMaasamIdx + 3) % 12;
+    // Day 25 cleanly lands inside the target Sauramana Maasam
+    const sampleDate = new Date(targetGregYear, targetGregMonth, 25);
+    const sampleP = calculateDailyPanchangam(sampleDate, currentLocation);
+    if (sampleP.solarMonth.index === newMaasamIdx) {
+      const day1 = new Date(
+        sampleDate.getFullYear(),
+        sampleDate.getMonth(),
+        sampleDate.getDate() - Math.max(0, sampleP.solarMonth.dayOfMonth - 1)
+      );
+      onChangeDate(day1);
+    } else {
+      onChangeDate(sampleDate);
+    }
+  };
+
+  const monthTitle = getLocalizedEnglishMonth(currentMonth, language);
+  const firstRowMmdd = monthRows.rows[0]?.mmdd;
+  const lastRowMmdd = monthRows.rows[monthRows.rows.length - 1]?.mmdd;
+
+  const julianSelectorControl = (
+    <div className="flex items-center gap-1.5 bg-[#FAF7F2] border border-[#DDD5C9] rounded-md px-2 py-1">
+      <CalendarIcon className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
+      <span className="text-[10px] font-bold uppercase tracking-wider text-[#70675E] hidden sm:inline">
+        {labels.julianLabel}:
+      </span>
+      <select
+        value={currentMonth}
+        onChange={(e) => handleMonthSelect(Number(e.target.value))}
+        className="text-xs font-semibold text-[#2C2723] bg-transparent border-none cursor-pointer focus:outline-hidden"
+        title="Select Julian Month"
+      >
+        {[
+          'January',
+          'February',
+          'March',
+          'April',
+          'May',
+          'June',
+          'July',
+          'August',
+          'September',
+          'October',
+          'November',
+          'December',
+        ].map((name, i) => (
+          <option key={i} value={i}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <select
+        value={currentYear}
+        onChange={(e) => handleYearSelect(Number(e.target.value))}
+        className="text-xs font-bold text-[#2C2723] bg-transparent border-none cursor-pointer focus:outline-hidden"
+        title="Select Year"
+      >
+        {getYearOptions(currentYear).map((yr) => (
+          <option key={yr} value={yr}>
+            {yr}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const maasamSelectorControl = (
+    <div className="flex items-center gap-1.5 bg-[#FFF8F2] border border-[#E5CDB6] rounded-md px-2 py-1">
+      <Sparkles className="w-3.5 h-3.5 text-[#C15F3D] shrink-0" />
+      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B3216] hidden sm:inline">
+        {labels.maasamLabel}:
+      </span>
+      <select
+        value={activeMaasamIndex}
+        onChange={(e) => handleMaasamSelect(Number(e.target.value))}
+        className="text-xs font-semibold text-[#2C2723] bg-transparent border-none cursor-pointer focus:outline-hidden"
+        title="Select Sauramana Maasam"
+      >
+        {SOLAR_MONTHS.map((m) => (
+          <option key={m.index} value={m.index}>
+            {language === 'en'
+              ? m.sanskrit
+              : `${m.sanskrit} (${getLocalizedSolarMonth(m.index, language).name})`}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-4 pb-12">
+      {/* Month / Maasam Navigation & Header */}
+      <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handlePrevPeriod}
+            className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
+            title={maasamDisplay ? 'Previous Maasam' : 'Previous Month'}
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            onClick={handleResetCurrent}
+            className="px-3 py-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors cursor-pointer"
+          >
+            {maasamDisplay ? labels.currentMaasam : labels.currentMonth}
+          </button>
+          <button
+            onClick={handleNextPeriod}
+            className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
+            title={maasamDisplay ? 'Next Maasam' : 'Next Month'}
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          {/* Month Navigation Selector displays Maasam when toggle is ON, or Julian Month when OFF; both navigation selectors stay present */}
+          <div className="ml-0 sm:ml-1 flex flex-wrap items-center gap-2">
+            {maasamDisplay ? (
+              <>
+                {maasamSelectorControl}
+                {julianSelectorControl}
+              </>
+            ) : (
+              <>
+                {julianSelectorControl}
+                {maasamSelectorControl}
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Right side: Maasam Display toggle switch (ON by default) + Location */}
+        <div className="flex flex-wrap items-center gap-3 ml-auto">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={maasamDisplay}
+            onClick={() => setMaasamDisplay((prev) => !prev)}
+            className={`flex items-center gap-2 px-2.5 py-1 rounded-md border shadow-2xs text-xs font-semibold transition-colors cursor-pointer ${
+              maasamDisplay
+                ? 'bg-[#FFF5EC] border-[#D97757] text-[#8B3216]'
+                : 'bg-white border-[#DDD5C9] text-[#2C2723] hover:border-[#C9BFB0]'
+            }`}
+            title="Toggle between Maasam (Solar Month) and Julian Month view"
+          >
+            <span>{labels.maasamDisplay}</span>
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                maasamDisplay ? 'bg-[#D97757]' : 'bg-[#D6CFC5]'
+              }`}
+            >
+              <span
+                className={`inline-block h-3 w-3 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                  maasamDisplay ? 'translate-x-3.5' : 'translate-x-0.5'
+                }`}
+              />
+            </span>
+          </button>
+
+          <div className="text-right text-xs text-[#8C827A]">
+            Calculated for{' '}
+            <span className="font-semibold text-[#2C2723]">{currentLocation.name}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Month Summary Banner */}
+      <div className="bg-linear-to-r from-[#FAF3ED] via-white to-[#FAF3ED] rounded-xl p-4 shadow-xs border border-[#EADBCE]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE9E0] pb-2.5 mb-2.5">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#C15F3D] flex items-center gap-1.5">
+              <Table className="w-3.5 h-3.5 text-[#D97757]" />
+              <span>
+                {labels.title} —{' '}
+                {maasamDisplay && firstRowMmdd && lastRowMmdd
+                  ? `${monthRows.maasamHeader} (${firstRowMmdd} – ${lastRowMmdd})`
+                  : `${monthTitle.en} ${currentYear}${
+                      language !== 'en' ? ` (${monthTitle.name})` : ''
+                    }`}
+              </span>
+            </span>
+            <h2 className="text-base font-bold text-[#2C2723] mt-0.5">
+              {monthRows.maasamHeader}
+            </h2>
+          </div>
+
+          <div className="text-right">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C827A] block">
+              Samvatsaram:
+            </span>
+            <span className="text-sm font-bold text-[#C15F3D]">
+              {monthRows.samvatsaraHeader}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between text-xs text-[#3E3832] gap-2">
+          <div>
+            <span className="font-bold text-[#1F1B18]">Ayanam:</span>{' '}
+            {monthRows.distinctAyanams}
+          </div>
+          <div>
+            <span className="font-bold text-[#1F1B18]">Rithu:</span>{' '}
+            {monthRows.distinctRithus}
+          </div>
+        </div>
+      </div>
+
+      {/* Monthly Panchangam Table */}
+      <div className="bg-white rounded-xl shadow-2xs border border-[#D9D0C3] overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-[#F7F4EE] border-b border-[#E2D9CC] text-[11px] font-bold uppercase tracking-wider text-[#5C5248]">
+                <th className="py-2.5 px-3 border-r border-[#E2D9CC] whitespace-nowrap">
+                  {labels.julianDate}
+                </th>
+                <th className="py-2.5 px-3 border-r border-[#E2D9CC] whitespace-nowrap">
+                  {labels.maasamDate}
+                </th>
+                <th className="py-2.5 px-3 border-r border-[#E2D9CC] whitespace-nowrap">
+                  {labels.dayOfWeek}
+                </th>
+                <th className="py-2.5 px-3 border-r border-[#E2D9CC] whitespace-nowrap">
+                  {labels.vasaram}
+                </th>
+                <th className="py-2.5 px-3 min-w-[420px]">
+                  {labels.details}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EAE2D6] text-xs">
+              {monthRows.rows.map(({ dateObj, dayNum, mmdd, weekdayEn, dayOfWeek, panchangam }) => {
+                const isToday =
+                  today.getFullYear() === dateObj.getFullYear() &&
+                  today.getMonth() === dateObj.getMonth() &&
+                  today.getDate() === dayNum;
+                const isSunday = dayOfWeek === 0;
+
+                const tithiName =
+                  language === 'en'
+                    ? `${panchangam.tithi.paksha} ${panchangam.tithi.nameSanskrit}`
+                    : `${panchangam.tithi.paksha} ${panchangam.tithi.nameSanskrit} (${getLocalizedTithiName(
+                        panchangam.tithi.index,
+                        language
+                      )})`;
+                const tithiNa = formatLocalizedNazhigai(
+                  panchangam.tithi.endTimeNazhigai,
+                  language
+                );
+
+                const nakName =
+                  language === 'en'
+                    ? panchangam.nakshatra.nameSanskrit
+                    : `${panchangam.nakshatra.nameSanskrit} (${getLocalizedNakshatra(
+                        panchangam.nakshatra.index,
+                        language
+                      )})`;
+                const nakNa = formatLocalizedNazhigai(
+                  panchangam.nakshatra.endTimeNazhigai,
+                  language
+                );
+
+                const yogaName =
+                  language === 'en'
+                    ? panchangam.yoga.nameSanskrit
+                    : `${panchangam.yoga.nameSanskrit} (${getLocalizedYoga(
+                        panchangam.yoga.index,
+                        language
+                      )})`;
+                const yogaNa = formatLocalizedNazhigai(
+                  panchangam.yoga.endTimeNazhigai,
+                  language
+                );
+
+                const karanaName =
+                  language === 'en'
+                    ? panchangam.karana.nameSanskrit
+                    : `${panchangam.karana.nameSanskrit} (${getLocalizedKarana(
+                        panchangam.karana.index,
+                        language
+                      )})`;
+                const karanaNa = formatLocalizedNazhigai(
+                  panchangam.karana.endTimeNazhigai,
+                  language
+                );
+
+                const sunRashiClean = panchangam.positions.sunRashiNameSanskrit.replace(
+                  /\s*\([^)]*\)/g,
+                  ''
+                );
+                const moonRashiClean = panchangam.positions.moonRashiNameSanskrit.replace(
+                  /\s*\([^)]*\)/g,
+                  ''
+                );
+                const sunRashiDisplay =
+                  language === 'en'
+                    ? `${sunRashiClean} ${panchangam.positions.sunDegreesInRashi.toFixed(1)}°`
+                    : `${sunRashiClean} / ${getLocalizedRashi(
+                        panchangam.positions.sunRashiIndex,
+                        language
+                      )} ${panchangam.positions.sunDegreesInRashi.toFixed(1)}°`;
+                const moonRashiDisplay =
+                  language === 'en'
+                    ? `${moonRashiClean} ${panchangam.positions.moonDegreesInRashi.toFixed(1)}°`
+                    : `${moonRashiClean} / ${getLocalizedRashi(
+                        panchangam.positions.moonRashiIndex,
+                        language
+                      )} ${panchangam.positions.moonDegreesInRashi.toFixed(1)}°`;
+
+                const maasamLocal = getLocalizedSolarMonth(
+                  panchangam.solarMonth.index,
+                  language
+                ).name;
+
+                const vasaraFull = `${getLocalizedVasara(dayOfWeek, language)} ${getLocalizedVasaraSuffix(
+                  language
+                )}`;
+
+                return (
+                  <tr
+                    key={mmdd}
+                    onClick={() => onSelectDay(dateObj)}
+                    className={`cursor-pointer transition-colors align-top ${
+                      isToday
+                        ? 'bg-[#FFF5EC] hover:bg-[#FFECDC]'
+                        : isSunday
+                        ? 'bg-red-50/35 hover:bg-red-50/60'
+                        : 'hover:bg-[#FAF7F2]'
+                    }`}
+                    title={`Open Daily Panchangam for ${mmdd}/${currentYear}`}
+                  >
+                    {/* 1. Julian date in MM/DD format */}
+                    <td className="py-2.5 px-3 border-r border-[#EAE2D6] font-mono font-bold text-[#1F1B18] whitespace-nowrap">
+                      <span>{mmdd}</span>
+                      {isToday && (
+                        <span className="ml-1.5 inline-block px-1.5 py-0.2 rounded text-[9px] font-sans font-bold uppercase bg-[#D97757] text-white">
+                          Today
+                        </span>
+                      )}
+                    </td>
+
+                    {/* 2. Maasam Date */}
+                    <td className="py-2.5 px-3 border-r border-[#EAE2D6] whitespace-nowrap">
+                      <span className="font-semibold text-[#1F1B18] block">
+                        {panchangam.solarMonth.nameSanskrit} {panchangam.solarMonth.dayOfMonth}
+                      </span>
+                      {language !== 'en' && (
+                        <span className="text-[11px] font-serif text-[#A83D1B] block">
+                          {maasamLocal} {panchangam.solarMonth.dayOfMonth}
+                        </span>
+                      )}
+                    </td>
+
+                    {/* 3. Day of the week */}
+                    <td className="py-2.5 px-3 border-r border-[#EAE2D6] whitespace-nowrap">
+                      <span
+                        className={`font-semibold block ${
+                          isSunday ? 'text-[#991B1B]' : 'text-[#1F1B18]'
+                        }`}
+                      >
+                        {weekdayEn}
+                      </span>
+                      {language !== 'en' && (
+                        <span className="text-[11px] font-serif text-[#5C5248] block">
+                          {getLocalizedVara(dayOfWeek, language).full}
+                        </span>
+                      )}
+                    </td>
+
+                    {/* 4. Vasaram */}
+                    <td className="py-2.5 px-3 border-r border-[#EAE2D6] whitespace-nowrap">
+                      <span className="font-semibold text-[#1F1B18] block">
+                        {panchangam.dayOfWeekSanskrit}
+                      </span>
+                      {language !== 'en' && (
+                        <span className="text-[11px] font-serif text-[#A83D1B] block">
+                          {vasaraFull}
+                        </span>
+                      )}
+                    </td>
+
+                    {/* 5. Single column with comma-separated fields */}
+                    <td className="py-2.5 px-3 text-[11.5px] leading-relaxed text-[#2C2723]">
+                      <span className="font-semibold text-[#8B3216]">{labels.tithi}:</span>{' '}
+                      {tithiName} ({tithiNa}, {labels.till} {panchangam.tithi.endTime}),{' '}
+                      <span className="font-semibold text-[#8B3216]">{labels.nakshatram}:</span>{' '}
+                      {nakName} ({nakNa}, {labels.till} {panchangam.nakshatra.endTime}),{' '}
+                      <span className="font-semibold text-[#8B3216]">{labels.yogam}:</span>{' '}
+                      {yogaName} ({yogaNa}, {labels.till} {panchangam.yoga.endTime}),{' '}
+                      <span className="font-semibold text-[#8B3216]">{labels.karanam}:</span>{' '}
+                      {karanaName} ({karanaNa}, {labels.till} {panchangam.karana.endTime}),{' '}
+                      <span className="font-semibold text-[#8B3216]">{labels.suryaRashi}:</span>{' '}
+                      {sunRashiDisplay},{' '}
+                      <span className="font-semibold text-[#8B3216]">{labels.chandraRashi}:</span>{' '}
+                      {moonRashiDisplay},{' '}
+                      <span className="font-semibold text-[#8B3216]">{labels.sunrise}:</span>{' '}
+                      {panchangam.times.sunrise},{' '}
+                      <span className="font-semibold text-[#8B3216]">{labels.sunset}:</span>{' '}
+                      {panchangam.times.sunset},{' '}
+                      <span className="font-semibold text-[#3730A3]">
+                        {MUHURTHAM_TERMS.brahmaMuhurtham.translations[language]}:
+                      </span>{' '}
+                      {panchangam.muhurtham.brahmaMuhurtham.start}–{panchangam.muhurtham.brahmaMuhurtham.end},{' '}
+                      <span className="font-semibold text-[#991B1B]">
+                        {MUHURTHAM_TERMS.rahuKalam.translations[language]}:
+                      </span>{' '}
+                      {panchangam.muhurtham.rahuKalam.start}–{panchangam.muhurtham.rahuKalam.end},{' '}
+                      <span className="font-semibold text-[#92400E]">
+                        {MUHURTHAM_TERMS.yamagandam.translations[language]}:
+                      </span>{' '}
+                      {panchangam.muhurtham.yamaGandam.start}–{panchangam.muhurtham.yamaGandam.end},{' '}
+                      <span className="font-semibold text-[#4A423B]">
+                        {MUHURTHAM_TERMS.gulikaKalam.translations[language]}:
+                      </span>{' '}
+                      {panchangam.muhurtham.gulikaKalam.start}–{panchangam.muhurtham.gulikaKalam.end},{' '}
+                      <span className="font-semibold text-[#065F46]">
+                        {MUHURTHAM_TERMS.abhijitMuhurtham.translations[language]}:
+                      </span>{' '}
+                      {panchangam.muhurtham.abhijitMuhurtham.start}–{panchangam.muhurtham.abhijitMuhurtham.end}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};

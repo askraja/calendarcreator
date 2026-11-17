@@ -15,7 +15,9 @@ import {
   getLocalizedKarana,
   getLocalizedRashi,
   getLocalizedHoraPlanet,
-  getLocalizedHoraNature
+  getLocalizedHoraNature,
+  formatLocalizedNazhigai,
+  formatElapsedMinutesAsNazhigai,
 } from '../utils/language';
 
 interface CoreElementsBannerProps {
@@ -31,7 +33,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
   titleSuffix,
   showExtendedElements = false,
 }) => {
-  const { language } = useLanguage();
+  const { language, showNazhigai } = useLanguage();
   const [showHoraSchedule, setShowHoraSchedule] = useState(false);
 
   const formattedDate = selectedDate.toLocaleDateString('en-US', {
@@ -48,6 +50,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
     : { activeHora: null, isTodayInLocation: false, isPreSunrise: false };
 
   const displayHora: HoraSlot | undefined = activeHora || panchangam.sunriseHora;
+  const sunriseMinForHora = panchangam.horas?.[0]?.startMinutesFromMidnight ?? 360;
 
   const getHoraNatureStyle = (nature: HoraSlot['nature']) => {
     if (nature === 'Benefic') {
@@ -215,7 +218,14 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
               {getLocalizedTithiName(panchangam.tithi.index, language)}
             </span>
           </div>
-          <span className="text-[8px] text-[#70675E] truncate">until {panchangam.tithi.endTime}</span>
+          <div className="space-y-0.5">
+            <span className="block text-[8px] text-[#70675E] truncate">until {panchangam.tithi.endTime}</span>
+            {showNazhigai && (
+              <span className="inline-block text-[9px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                {formatLocalizedNazhigai(panchangam.tithi.endTimeNazhigai, language)}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* 7. Nakshatram */}
@@ -240,6 +250,11 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
             <span className="block text-[8px] text-[#70675E] truncate">
               {panchangam.nakshatra.pada ? `P${panchangam.nakshatra.pada} • ` : ''}until {panchangam.nakshatra.endTime}
             </span>
+            {showNazhigai && (
+              <span className="inline-block text-[9px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                {formatLocalizedNazhigai(panchangam.nakshatra.endTimeNazhigai, language)}
+              </span>
+            )}
           </div>
         </div>
 
@@ -276,9 +291,16 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
                   {getLocalizedYoga(panchangam.yoga.index, language)}
                 </span>
               </div>
-              <span className="text-[8px] text-[#70675E] truncate">
-                until {panchangam.yoga.endTime}
-              </span>
+              <div className="space-y-0.5">
+                <span className="block text-[8px] text-[#70675E] truncate">
+                  until {panchangam.yoga.endTime}
+                </span>
+                {showNazhigai && (
+                  <span className="inline-block text-[9px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                    {formatLocalizedNazhigai(panchangam.yoga.endTimeNazhigai, language)}
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* 10. Karana */}
@@ -294,9 +316,16 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
                   {getLocalizedKarana(panchangam.karana.index, language)}
                 </span>
               </div>
-              <span className="text-[8px] text-[#70675E] truncate">
-                until {panchangam.karana.endTime}
-              </span>
+              <div className="space-y-0.5">
+                <span className="block text-[8px] text-[#70675E] truncate">
+                  until {panchangam.karana.endTime}
+                </span>
+                {showNazhigai && (
+                  <span className="inline-block text-[9px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                    {formatLocalizedNazhigai(panchangam.karana.endTimeNazhigai, language)}
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* 11. Surya Rashi & Chandra Rashi */}
@@ -366,25 +395,42 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
                     {getLocalizedHoraPlanet(displayHora.planet, language)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[8px] text-[#70675E] truncate">
-                    {isPreSunrise && isTodayInLocation
-                      ? `Starts ${displayHora.start}`
-                      : `${displayHora.start}–${displayHora.end}`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowHoraSchedule(prev => !prev)}
-                    className="text-[8px] font-bold text-[#C15F3D] hover:text-[#8B3216] hover:underline flex items-center gap-0.5 shrink-0 cursor-pointer"
-                    title="View all 24 Day & Night Planetary Horas"
-                  >
-                    <span>24h</span>
-                    {showHoraSchedule ? (
-                      <ChevronUp className="w-2.5 h-2.5" />
-                    ) : (
-                      <ChevronDown className="w-2.5 h-2.5" />
-                    )}
-                  </button>
+                <div className="space-y-0.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[8px] text-[#70675E] truncate">
+                      {isPreSunrise && isTodayInLocation
+                        ? `Starts ${displayHora.start}`
+                        : `${displayHora.start}–${displayHora.end}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowHoraSchedule(prev => !prev)}
+                      className="text-[8px] font-bold text-[#C15F3D] hover:text-[#8B3216] hover:underline flex items-center gap-0.5 shrink-0 cursor-pointer"
+                      title="View all 24 Day & Night Planetary Horas"
+                    >
+                      <span>24h</span>
+                      {showHoraSchedule ? (
+                        <ChevronUp className="w-2.5 h-2.5" />
+                      ) : (
+                        <ChevronDown className="w-2.5 h-2.5" />
+                      )}
+                    </button>
+                  </div>
+                  {showNazhigai && (
+                    <span className="inline-block text-[8.5px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 py-0.2 rounded leading-tight">
+                      {formatElapsedMinutesAsNazhigai(
+                        displayHora.startMinutesFromMidnight - sunriseMinForHora,
+                        language,
+                        false
+                      )}{' '}
+                      –{' '}
+                      {formatElapsedMinutesAsNazhigai(
+                        displayHora.endMinutesFromMidnight - sunriseMinForHora,
+                        language,
+                        displayHora.horaNumber === 24
+                      )}
+                    </span>
+                  )}
                 </div>
               </div>
             )}
@@ -449,6 +495,21 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
                       <div className="text-[9px] font-mono text-[#5C5248] truncate">
                         {slot.start} – {slot.end}
                       </div>
+                      {showNazhigai && (
+                        <div className="text-[8.5px] font-mono font-semibold text-[#8B3216] truncate mt-0.5">
+                          {formatElapsedMinutesAsNazhigai(
+                            slot.startMinutesFromMidnight - sunriseMinForHora,
+                            language,
+                            false
+                          )}{' '}
+                          –{' '}
+                          {formatElapsedMinutesAsNazhigai(
+                            slot.endMinutesFromMidnight - sunriseMinForHora,
+                            language,
+                            false
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -490,6 +551,21 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
                       <div className="text-[9px] font-mono text-[#5C5248] truncate">
                         {slot.start} – {slot.end}
                       </div>
+                      {showNazhigai && (
+                        <div className="text-[8.5px] font-mono font-semibold text-[#8B3216] truncate mt-0.5">
+                          {formatElapsedMinutesAsNazhigai(
+                            slot.startMinutesFromMidnight - sunriseMinForHora,
+                            language,
+                            false
+                          )}{' '}
+                          –{' '}
+                          {formatElapsedMinutesAsNazhigai(
+                            slot.endMinutesFromMidnight - sunriseMinForHora,
+                            language,
+                            slot.horaNumber === 24
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

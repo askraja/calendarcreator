@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Globe, MapPin, Sliders, Volume2, Sparkles, Languages } from 'lucide-react';
+import { Globe, MapPin, Sliders, Languages } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { LocationPreset } from '../types/panchangam';
 import { LOCATION_PRESETS } from '../utils/locations';
 import { useLanguage, SUPPORTED_LANGUAGES, SupportedLanguage } from '../context/LanguageContext';
-import { TITLE_BAR_SUBTITLES, NAV_TABS } from '../utils/language';
+import { TITLE_BAR_SUBTITLES, NAV_TABS, GHATI_NAZHIGAI_LABELS } from '../utils/language';
 import thirumanLogoSrc from '../assets/ThirumanLogo.jpg';
 
 interface WindowChromeProps {
@@ -111,7 +111,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
   onOpenDmgModal,
   onOpenAbout,
 }) => {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, showNazhigai, setShowNazhigai } = useLanguage();
   const [showCustomLocModal, setShowCustomLocModal] = useState(false);
   const [customName, setCustomName] = useState('My City');
   const [customLat, setCustomLat] = useState('47.6062');
@@ -170,7 +170,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
       </div>
 
       {/* Selector Controls Row below Title Bar */}
-      <div className="flex items-center justify-center gap-2 px-4 py-1.5 border-b border-[#EFE9E0] bg-[#FAF8F5]/50 overflow-x-auto scrollbar-none">
+      <div className="flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 border-b border-[#EFE9E0] bg-[#FAF8F5]/50">
         {/* In-app PWA install trigger for Google Pixel 9 & smartphones */}
         <PWAInstallButton />
 
@@ -248,6 +248,34 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
             <Sliders className="w-3 h-3" />
           </button>
         </div>
+
+        {/* Ghati / Nazhigai Toggle Switch (top right next to location selection) */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showNazhigai}
+          onClick={() => setShowNazhigai(!showNazhigai)}
+          title={GHATI_NAZHIGAI_LABELS[language].tooltip}
+          className={`flex items-center gap-2 px-2 py-0.5 rounded-md border shadow-2xs text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+            showNazhigai
+              ? 'bg-[#FFF5EC] border-[#D97757] text-[#8B3216]'
+              : 'bg-white border-[#DDD5C9] text-[#2C2723] hover:border-[#C9BFB0]'
+          }`}
+        >
+          <span className="whitespace-nowrap">{GHATI_NAZHIGAI_LABELS[language].label}</span>
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200 ${
+              showNazhigai ? 'bg-[#D97757]' : 'bg-[#D6CFC5]'
+            }`}
+          >
+            <span
+              className={`inline-block h-3 w-3 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                showNazhigai ? 'translate-x-3.5' : 'translate-x-0.5'
+              }`}
+            />
+          </span>
+        </button>
       </div>
 
       {/* Segmented Navigation Tab Bar (macOS Native Appearance) */}
@@ -282,7 +310,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
         </div>
 
         {/* Ephemeris Mode Info Badge & Copyright */}
-        <div className="hidden lg:flex items-center gap-3 absolute right-4 text-xs text-[#7A7168]">
+        <div className="hidden xl:flex items-center gap-3 absolute right-4 text-xs text-[#7A7168]">
           <button
             onClick={onOpenAbout}
             className="text-[11px] text-[#8C827A] hover:text-[#C15F3D] hover:underline transition-colors cursor-pointer flex items-center gap-1.5"

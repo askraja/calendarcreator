@@ -22,19 +22,24 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 interface LanguageContextType {
   language: SupportedLanguage;
   setLanguage: (lang: SupportedLanguage) => void;
+  showNazhigai: boolean;
+  setShowNazhigai: (show: boolean) => void;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
   language: 'ta',
   setLanguage: () => {},
+  showNazhigai: false,
+  setShowNazhigai: () => {},
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Default is Tamil (so default display is English + Tamil)
   const [language, setLanguage] = useState<SupportedLanguage>('ta');
+  const [showNazhigai, setShowNazhigai] = useState<boolean>(false);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage }}>
+    <LanguageContext.Provider value={{ language, setLanguage, showNazhigai, setShowNazhigai }}>
       {children}
     </LanguageContext.Provider>
   );
