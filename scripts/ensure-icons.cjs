@@ -43,9 +43,10 @@ if (!fs.existsSync(targetPng) || fs.statSync(targetPng).size === 0) {
   }
 }
 
-// 2. Ensure build/icon.icns exists
+// 2. Ensure build/icon.icns exists (always rebuild via native iconutil on macOS)
 const targetIcns = path.join(buildDir, 'icon.icns');
-if (!fs.existsSync(targetIcns) || fs.statSync(targetIcns).size === 0) {
+const shouldRebuildIcns = process.platform === 'darwin' || !fs.existsSync(targetIcns) || fs.statSync(targetIcns).size === 0;
+if (shouldRebuildIcns) {
   let created = false;
 
   // Attempt A: macOS native tools (sips + iconutil)
@@ -93,11 +94,11 @@ if (!fs.existsSync(targetIcns) || fs.statSync(targetIcns).size === 0) {
     // Fall back to pure Node generation
   }
 
-  // Attempt B: Pure Node.js ICNS generator (zero dependencies)
+  // Attempt B: Pure Node.js ICNS generator (zero dependencies, includes Retina chunks)
   if (!created) {
     try {
       const pngBuf = fs.readFileSync(targetPng);
-      const types = ['ic07', 'ic08', 'ic09', 'ic10'];
+      const types = ['icp4', 'icp5', 'icp6', 'ic07', 'ic08', 'ic09', 'ic10', 'ic11', 'ic12', 'ic13', 'ic14'];
       const entries = [];
       let totalLength = 8;
 
@@ -151,7 +152,7 @@ if (!fs.existsSync(targetIco) || fs.statSync(targetIco).size === 0) {
   }
 }
 
-// 4. Also copy icon.icns to project root and build/build as fallback
+// 4. Sync icon.icns to project root, build/build, and resources/mac
 try {
   if (fs.existsSync(targetIcns)) {
     fs.copyFileSync(targetIcns, path.join(rootDir, 'icon.icns'));
@@ -160,6 +161,11 @@ try {
       fs.mkdirSync(nestedBuild, { recursive: true });
     }
     fs.copyFileSync(targetIcns, path.join(nestedBuild, 'icon.icns'));
+    const macResDir = path.join(rootDir, 'resources', 'mac');
+    if (!fs.existsSync(macResDir)) {
+      fs.mkdirSync(macResDir, { recursive: true });
+    }
+    fs.copyFileSync(targetIcns, path.join(macResDir, 'icon.icns'));
   }
 } catch (e) {}
 

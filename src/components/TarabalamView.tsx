@@ -22,8 +22,6 @@ import {
   calculateMonthWeeksTimeline,
   MonthWeekTimeline
 } from '../utils/tarabalam';
-import { calculateDailyPanchangam } from '../utils/astronomy';
-import { CoreElementsBanner } from './CoreElementsBanner';
 import { useLanguage } from '../context/LanguageContext';
 import {
   getLocalizedNakshatra,
@@ -71,11 +69,6 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
       setCurrentMonth(propSelectedDate.getMonth());
     }
   }, [propSelectedDate]);
-
-  // Pre-calculate full panchangam for the currently selected day to display in the banner
-  const selectedDayPanchangam = useMemo(() => {
-    return calculateDailyPanchangam(validSelectedDate, currentLocation);
-  }, [validSelectedDate, currentLocation]);
 
   // Natal Star: Default to 22 (Shravana / Thiruvonam)
   const [natalNakshatra, setNatalNakshatra] = useState<number>(22);
@@ -566,13 +559,6 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Selected Day Core Panchangam Elements Banner */}
-      <CoreElementsBanner
-        panchangam={selectedDayPanchangam}
-        selectedDate={validSelectedDate}
-        titleSuffix="Tarabalam & Chandrabalam"
-      />
 
       {/* ========================================================================= */}
       {/* 3. PRIMARY MODE: ALL WEEKLY BARS OF THE MONTH FIRST + DAILY DETAILS BELOW */}

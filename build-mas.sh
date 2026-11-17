@@ -109,6 +109,7 @@ fi
 
 node scripts/generate-png-icons.cjs
 node scripts/generate-apple-store-assets.cjs
+node scripts/ensure-icons.cjs
 node scripts/inspect-apple-certs.cjs || true
 
 MAS_FLAGS=""

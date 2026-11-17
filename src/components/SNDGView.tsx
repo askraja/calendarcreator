@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Sparkles, Calendar, BookOpen, Star, Info, Heart, Building2, Search, Filter, Compass, UserCheck, ArrowRight } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
-import { calculateDailyPanchangam } from '../utils/astronomy';
-import { CoreElementsBanner } from './CoreElementsBanner';
 import {
   AZHVARS,
   KEY_ACHARYAS,
@@ -29,7 +27,8 @@ import {
   getLocalizedVara,
   getLocalizedSolarMonth,
   getLocalizedNakshatra,
-  getLocalizedTithi
+  getLocalizedTithi,
+  getLocalizedEnglishMonth
 } from '../utils/language';
 
 interface SNDGViewProps {
@@ -67,11 +66,6 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
     onChangeDate?.(d);
     onSelectDate(d);
   };
-
-  // Pre-calculate full panchangam for the currently selected day to display in the banner
-  const selectedDayPanchangam = useMemo(() => {
-    return calculateDailyPanchangam(validSelectedDate, currentLocation);
-  }, [validSelectedDate, currentLocation]);
   
   // Pontiff sub-filters
   const [selectedMuttFilter, setSelectedMuttFilter] = useState<'all' | MuttInstitution>('all');
@@ -127,6 +121,38 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
       current: pontiffAnniversaries.filter(p => p.pontiff.isCurrentPontiff).length
     };
   }, [pontiffAnniversaries]);
+
+  const groupItemsByMonth = <T,>(items: T[], getDateObj: (item: T) => Date) => {
+    const groups: { monthIndex: number; items: T[] }[] = [];
+    for (let m = 0; m < 12; m++) {
+      const mItems = items.filter((item) => getDateObj(item).getMonth() === m);
+      if (mItems.length > 0) {
+        groups.push({ monthIndex: m, items: mItems });
+      }
+    }
+    return groups;
+  };
+
+  const pontiffsGroupedByMonth = useMemo(
+    () => groupItemsByMonth(filteredPontiffs, (item) => item.date),
+    [filteredPontiffs]
+  );
+
+  const thiruvonamGroupedByMonth = useMemo(
+    () =>
+      groupItemsByMonth(thiruvonamDays, (row) => new Date(row.date + 'T12:00:00')),
+    [thiruvonamDays]
+  );
+
+  const azhvarsGroupedByMonth = useMemo(
+    () => groupItemsByMonth(azhvarAnniversaries, (item) => item.date),
+    [azhvarAnniversaries]
+  );
+
+  const acharyasGroupedByMonth = useMemo(
+    () => groupItemsByMonth(acharyaAnniversaries, (item) => item.date),
+    [acharyaAnniversaries]
+  );
 
   return (
     <div className="max-w-6xl mx-auto space-y-4 pb-12">
@@ -235,13 +261,6 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
         </div>
       </div>
 
-      {/* Selected Day Core Panchangam Elements Banner */}
-      <CoreElementsBanner
-        panchangam={selectedDayPanchangam}
-        selectedDate={validSelectedDate}
-        titleSuffix="SNDG & Acharyas"
-      />
-
       {/* Subtab 4: Mutt & Ashramam Pontiffs Subsection */}
       {activeSubtab === 'pontiffs' && (
         <div className="space-y-4">
@@ -348,14 +367,31 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             </div>
           </div>
 
-          {/* Results Grid */}
+          {/* Results Grouped by Month */}
           {filteredPontiffs.length === 0 ? (
             <div className="bg-white rounded-xl p-8 text-center text-xs text-[#8C827A] border border-[#E8E2D9]">
               No pontiffs matched your search or filter criteria.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredPontiffs.map((item) => {
+            <div className="space-y-6">
+              {pontiffsGroupedByMonth.map((group) => {
+                const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
+                return (
+                  <div key={group.monthIndex} className="space-y-3">
+                    <div className="bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E2D9] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <Calendar className="w-4 h-4 text-[#D97757]" />
+                        <h3 className="text-sm font-bold text-[#2C2723]">
+                          {locMonth.name} {selectedYear}
+                        </h3>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
+                          {group.items.length} {group.items.length === 1 ? 'Observance' : 'Observances'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {group.items.map((item) => {
                 const isAndavan = item.pontiff.mutt === 'andavan';
                 const isAhobila = item.pontiff.mutt === 'ahobila';
                 const isParakala = item.pontiff.mutt === 'parakala';
@@ -496,6 +532,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                   </div>
                 );
               })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -530,41 +570,61 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFE9E0]">
-                  {thiruvonamDays.map((row, idx) => {
-                    const dateObj = new Date(row.date + 'T12:00:00');
-                    const localizedMonth = row.solarMonthIndex !== undefined
-                      ? `${getLocalizedSolarMonth(row.solarMonthIndex, language).name} ${row.solarDay || ''}`
-                      : row.solarMonthTamil;
-                    const localizedVara = getLocalizedVara(dateObj.getDay(), language).short;
-
+                  {thiruvonamGroupedByMonth.map((group) => {
+                    const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
                     return (
-                      <tr key={idx} className="hover:bg-[#FDFBF7] transition-colors">
-                        <td className="py-3 px-4 font-bold text-[#C15F3D]">
-                          {localizedMonth}
-                        </td>
-                        <td className="py-3 px-4 font-semibold text-[#2C2723]">
-                          {localizedVara}, {dateObj.toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
-                        </td>
-                        <td className="py-3 px-4 text-[#5C554E]">
-                          <span className="font-semibold text-[#2C2723] block">{row.templeObservances}</span>
-                          <span className="text-[11px] text-[#8C827A] font-serif">Special Deepam at dusk</span>
-                        </td>
-                        <td className="py-3 px-4 text-[#5C554E]">
-                          {row.notes}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={() => handleDaySelect(dateObj)}
-                            className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer"
-                          >
-                            View Day
-                          </button>
-                        </td>
-                      </tr>
+                      <React.Fragment key={group.monthIndex}>
+                        <tr className="bg-[#FAF3ED] border-y border-[#EADBCE]">
+                          <td colSpan={5} className="py-2 px-4">
+                            <div className="flex items-center gap-2">
+                              <Calendar className="w-3.5 h-3.5 text-[#D97757]" />
+                              <span className="text-xs font-bold text-[#2C2723]">
+                                {locMonth.name} {selectedYear}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#C15F3D] border border-[#EADBCE]">
+                                {group.items.length}
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                        {group.items.map((row, idx) => {
+                          const dateObj = new Date(row.date + 'T12:00:00');
+                          const localizedMonth = row.solarMonthIndex !== undefined
+                            ? `${getLocalizedSolarMonth(row.solarMonthIndex, language).name} ${row.solarDay || ''}`
+                            : row.solarMonthTamil;
+                          const localizedVara = getLocalizedVara(dateObj.getDay(), language).short;
+
+                          return (
+                            <tr key={`${group.monthIndex}-${idx}`} className="hover:bg-[#FDFBF7] transition-colors">
+                              <td className="py-3 px-4 font-bold text-[#C15F3D]">
+                                {localizedMonth}
+                              </td>
+                              <td className="py-3 px-4 font-semibold text-[#2C2723]">
+                                {localizedVara}, {dateObj.toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                })}
+                              </td>
+                              <td className="py-3 px-4 text-[#5C554E]">
+                                <span className="font-semibold text-[#2C2723] block">{row.templeObservances}</span>
+                                <span className="text-[11px] text-[#8C827A] font-serif">Special Deepam at dusk</span>
+                              </td>
+                              <td className="py-3 px-4 text-[#5C554E]">
+                                {row.notes}
+                              </td>
+                              <td className="py-3 px-4 text-right">
+                                <button
+                                  onClick={() => handleDaySelect(dateObj)}
+                                  className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer"
+                                >
+                                  View Day
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </React.Fragment>
                     );
                   })}
                 </tbody>
@@ -589,8 +649,25 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {azhvarAnniversaries.map((item) => {
+          <div className="space-y-6">
+            {azhvarsGroupedByMonth.map((group) => {
+              const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
+              return (
+                <div key={group.monthIndex} className="space-y-3">
+                  <div className="bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E2D9] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Calendar className="w-4 h-4 text-[#D97757]" />
+                      <h3 className="text-sm font-bold text-[#2C2723]">
+                        {locMonth.name} {selectedYear}
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
+                        {group.items.length} {group.items.length === 1 ? 'Azhvar' : 'Azhvars'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {group.items.map((item) => {
               const { azhvar, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime } = item;
               const localizedMonthName = solarMonthIndex !== undefined
                 ? getLocalizedSolarMonth(solarMonthIndex, language).name
@@ -689,6 +766,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                   </div>
                 </div>
               );
+                    })}
+                  </div>
+                </div>
+              );
             })}
           </div>
         </div>
@@ -713,8 +794,25 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {acharyaAnniversaries.map((item) => {
+          <div className="space-y-6">
+            {acharyasGroupedByMonth.map((group) => {
+              const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
+              return (
+                <div key={group.monthIndex} className="space-y-3">
+                  <div className="bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E2D9] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Calendar className="w-4 h-4 text-[#D97757]" />
+                      <h3 className="text-sm font-bold text-[#2C2723]">
+                        {locMonth.name} {selectedYear}
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
+                        {group.items.length} {group.items.length === 1 ? 'Acharya' : 'Acharyas'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {group.items.map((item) => {
               const { acharya, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime } = item;
               const localizedMonthName = solarMonthIndex !== undefined
                 ? getLocalizedSolarMonth(solarMonthIndex, language).name
@@ -802,6 +900,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                         {VIEW_UI_LABELS.viewPanchangam[language] || VIEW_UI_LABELS.viewPanchangam.en} →
                       </button>
                     </div>
+                  </div>
+                </div>
+              );
+                    })}
                   </div>
                 </div>
               );

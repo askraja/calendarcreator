@@ -15,8 +15,6 @@ import {
   Search,
   Filter
 } from 'lucide-react';
-import { calculateDailyPanchangam } from '../utils/astronomy';
-import { CoreElementsBanner } from './CoreElementsBanner';
 import {
   getAmavasyaListForYear,
   getMaasaPirappuList,
@@ -99,11 +97,6 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
     onChangeDate?.(d);
     onSelectDate(d);
   };
-
-  // Pre-calculate full panchangam for the currently selected day to display in the banner
-  const selectedDayPanchangam = useMemo(() => {
-    return calculateDailyPanchangam(validSelectedDate, currentLocation);
-  }, [validSelectedDate, currentLocation]);
 
   // Filter state for "All Tarpanam Dates" subtab
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'amavasya' | 'maasa_pirappu' | 'mahalaya' | 'eclipse'>('all');
@@ -325,13 +318,6 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
           })}
         </div>
       </div>
-
-      {/* Selected Day Core Panchangam Elements Banner */}
-      <CoreElementsBanner
-        panchangam={selectedDayPanchangam}
-        selectedDate={validSelectedDate}
-        titleSuffix="Pitru Karyam & Tarpanam"
-      />
 
       {/* SUBTAB 1: ALL TARPANAM DATES (CHRONOLOGICAL AGGREGATION) */}
       {activeSubtab === 'all_tarpanam' && (

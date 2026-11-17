@@ -13,7 +13,7 @@ ICONSET_DIR="$BUILD_DIR/icon.iconset"
 
 mkdir -p "$BUILD_DIR"
 
-if [ -f "$BUILD_DIR/icon.icns" ]; then
+if [ -f "$BUILD_DIR/icon.icns" ] && ! command -v iconutil &> /dev/null; then
     echo "✓ Existing build/icon.icns found."
     exit 0
 fi
