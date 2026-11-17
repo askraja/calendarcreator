@@ -146,6 +146,18 @@ function createMainWindow() {
   });
 }
 
+function reopenMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createMainWindow();
+  } else {
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    mainWindow.show();
+    mainWindow.focus();
+  }
+}
+
 function setupNativeMenu() {
   const isMac = process.platform === 'darwin';
 
@@ -175,6 +187,18 @@ function setupNativeMenu() {
       ]
     }] : []),
     {
+      label: 'File',
+      submenu: [
+        {
+          label: 'Open Main Window',
+          accelerator: 'CmdOrCtrl+N',
+          click: () => reopenMainWindow()
+        },
+        { type: 'separator' },
+        ...(isMac ? [{ role: 'close' }] : [{ role: 'quit' }])
+      ]
+    },
+    {
       label: 'Edit',
       submenu: [
         { role: 'undo' },
@@ -203,6 +227,11 @@ function setupNativeMenu() {
     {
       label: 'Window',
       submenu: [
+        {
+          label: 'Main Window',
+          click: () => reopenMainWindow()
+        },
+        { type: 'separator' },
         { role: 'minimize' },
         { role: 'zoom' },
         ...(isMac ? [

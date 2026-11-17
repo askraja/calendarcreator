@@ -63,6 +63,9 @@ async function generateAppleStoreAssets() {
   // Delegate full Xcode AppIcon.appiconset + Safari touch icon generation cleanly
   execSync(`node "${path.join(__dirname, 'generate-ios-icons.cjs')}"`, { stdio: 'inherit' });
 
+  // Ensure Xcode macOS/Catalyst menu bar includes File/Window -> Main Window (⌘N) reopen action
+  execSync(`node "${path.join(__dirname, 'patch-ios-mac-menu.cjs')}"`, { stdio: 'inherit' });
+
   console.log('🎉 Apple App Store icon assets generated successfully!');
 }
 
