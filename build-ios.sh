@@ -88,16 +88,26 @@ if [ -d "ios/App/App" ]; then
     echo -e "   ${GREEN}✓ Synced capacitor.config.json into Xcode App bundle directory${RESET}"
 fi
 
-# 5. Inject High-Res AppIcon.appiconset into Xcode Assets
-echo -e "${BLUE}[5/6] Injecting AppIcon catalog into Xcode Asset Catalog...${RESET}"
-XCODE_ICONSET="$ROOT_DIR/ios/App/App/Assets.xcassets/AppIcon.appiconset"
+# 5. Inject High-Res AppIcon.appiconset & Splash.imageset into Xcode Assets
+echo -e "${BLUE}[5/6] Injecting AppIcon & Splash catalogs into Xcode Asset Catalog...${RESET}"
+XCODE_ASSETS="$ROOT_DIR/ios/App/App/Assets.xcassets"
+XCODE_ICONSET="$XCODE_ASSETS/AppIcon.appiconset"
+XCODE_SPLASHSET="$XCODE_ASSETS/Splash.imageset"
 SOURCE_ICONSET="$ROOT_DIR/resources/ios/AppIcon.appiconset"
+SOURCE_SPLASHSET="$ROOT_DIR/resources/ios/Splash.imageset"
 
 if [ -d "$SOURCE_ICONSET" ]; then
     mkdir -p "$XCODE_ICONSET"
     rm -rf "$XCODE_ICONSET"/*
     cp -R "$SOURCE_ICONSET/"* "$XCODE_ICONSET/"
-    echo -e "   ${GREEN}✓ Injected clean Apple AppIcon catalog (1024x1024 RGB, iPad Pro, iPhone)${RESET}"
+    echo -e "   ${GREEN}✓ Injected Xcode Universal AppIcon catalog (AppIcon-512@2x.png, 1024x1024 RGB)${RESET}"
+fi
+
+if [ -d "$SOURCE_SPLASHSET" ]; then
+    mkdir -p "$XCODE_SPLASHSET"
+    rm -rf "$XCODE_SPLASHSET"/*
+    cp -R "$SOURCE_SPLASHSET/"* "$XCODE_SPLASHSET/"
+    echo -e "   ${GREEN}✓ Injected Xcode Splash catalog (Splash.imageset)${RESET}"
 fi
 
 # 6. Archive or Open

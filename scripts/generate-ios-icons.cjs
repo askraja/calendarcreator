@@ -1,9 +1,11 @@
 /**
- * Sri Vaishnava Panchangam — iOS & iPadOS Asset & AppIcon Generator
+ * Sri Vaishnava Panchangam — iOS & iPadOS Asset, AppIcon & Splash Generator
  *
- * Automatically generates full Apple AppIcon assets for iOS (iPhone) and iPadOS (iPad),
- * including Xcode AppIcon.appiconset catalogs (strictly 24-bit RGB, NO alpha channel,
- * compliant with Xcode actool and Apple ITMS-90717) and Safari WebClip touch icons in public/.
+ * Generates:
+ * 1. Official Xcode 14–16+ / Capacitor 8 Single Size Universal `AppIcon.appiconset`
+ *    (`AppIcon-512@2x.png` 1024x1024 opaque 24-bit RGB, zero alpha channel)
+ * 2. Official Xcode `Splash.imageset` (`splash-2732x2732*.png` with ThirumanKappu artwork)
+ * 3. Safari WebClip touch icons (`public/apple-touch-icon*.png`)
  *
  * Works both with `sharp` (cross-platform) and macOS native `sips` (fallback).
  */
@@ -27,31 +29,6 @@ const sourceCandidates = [
 ];
 const sourceIcon = sourceCandidates.find((p) => fs.existsSync(p));
 
-// Complete iOS / iPadOS / App Store Marketing Icon Matrix (18 unique files, zero conflicts)
-const APPLE_ICON_SIZES = [
-  // App Store / Marketing 1024x1024
-  { size: 1024, name: 'AppIcon-1024.png', idiom: 'ios-marketing', scale: '1x', pt: '1024x1024' },
-  // iPhone
-  { size: 40,  name: 'AppIcon-20@2x.png',   idiom: 'iphone', scale: '2x', pt: '20x20' },
-  { size: 60,  name: 'AppIcon-20@3x.png',   idiom: 'iphone', scale: '3x', pt: '20x20' },
-  { size: 58,  name: 'AppIcon-29@2x.png',   idiom: 'iphone', scale: '2x', pt: '29x29' },
-  { size: 87,  name: 'AppIcon-29@3x.png',   idiom: 'iphone', scale: '3x', pt: '29x29' },
-  { size: 80,  name: 'AppIcon-40@2x.png',   idiom: 'iphone', scale: '2x', pt: '40x40' },
-  { size: 120, name: 'AppIcon-40@3x.png',   idiom: 'iphone', scale: '3x', pt: '40x40' },
-  { size: 120, name: 'AppIcon-60@2x.png',   idiom: 'iphone', scale: '2x', pt: '60x60' },
-  { size: 180, name: 'AppIcon-60@3x.png',   idiom: 'iphone', scale: '3x', pt: '60x60' },
-  // iPad
-  { size: 20,  name: 'AppIcon-20@1x-ipad.png', idiom: 'ipad', scale: '1x', pt: '20x20' },
-  { size: 40,  name: 'AppIcon-20@2x-ipad.png', idiom: 'ipad', scale: '2x', pt: '20x20' },
-  { size: 29,  name: 'AppIcon-29@1x-ipad.png', idiom: 'ipad', scale: '1x', pt: '29x29' },
-  { size: 58,  name: 'AppIcon-29@2x-ipad.png', idiom: 'ipad', scale: '2x', pt: '29x29' },
-  { size: 40,  name: 'AppIcon-40@1x-ipad.png', idiom: 'ipad', scale: '1x', pt: '40x40' },
-  { size: 80,  name: 'AppIcon-40@2x-ipad.png', idiom: 'ipad', scale: '2x', pt: '40x40' },
-  { size: 76,  name: 'AppIcon-76@1x.png',      idiom: 'ipad', scale: '1x', pt: '76x76' },
-  { size: 152, name: 'AppIcon-76@2x.png',      idiom: 'ipad', scale: '2x', pt: '76x76' },
-  { size: 167, name: 'AppIcon-83.5@2x.png',    idiom: 'ipad', scale: '2x', pt: '83.5x83.5' },
-];
-
 async function writeOpaqueApplePng(srcPath, destPath, size) {
   if (sharp) {
     const buf = await sharp(srcPath)
@@ -72,8 +49,46 @@ async function writeOpaqueApplePng(srcPath, destPath, size) {
   throw new Error('Neither sharp nor macOS sips is available to resize PNG icons.');
 }
 
+async function writeSplashPng(srcPath, destPath, canvasSize = 2732) {
+  if (sharp) {
+    const iconSize = Math.round(canvasSize * 0.30);
+    const logoBuf = await sharp(srcPath)
+      .resize(iconSize, iconSize, { fit: 'contain' })
+      .png()
+      .toBuffer();
+
+    await sharp({
+      create: {
+        width: canvasSize,
+        height: canvasSize,
+        channels: 4,
+        background: { r: 1, g: 7, b: 65, alpha: 1 },
+      },
+    })
+      .composite([
+        {
+          input: logoBuf,
+          top: Math.round((canvasSize - iconSize) / 2),
+          left: Math.round((canvasSize - iconSize) / 2),
+        },
+      ])
+      .flatten({ background: '#010741' })
+      .removeAlpha()
+      .png({ progressive: false })
+      .toFile(destPath);
+    return;
+  }
+
+  if (process.platform === 'darwin') {
+    execSync(`sips -s format png -z ${canvasSize} ${canvasSize} "${srcPath}" --out "${destPath}"`, { stdio: 'ignore' });
+    return;
+  }
+
+  throw new Error('Neither sharp nor macOS sips is available to render splash image.');
+}
+
 async function generateAppleIcons() {
-  console.log('🍎 [Apple iOS & iPadOS] Generating full icon assets...');
+  console.log('🍎 [Apple iOS & iPadOS] Generating Xcode AppIcon & Splash assets...');
 
   if (!sourceIcon) {
     console.error('❌ Source icon not found in public/ThirumanKappu.png or build/icon.png');
@@ -99,43 +114,91 @@ async function generateAppleIcons() {
   }
   console.log('✓ Created public/apple-touch-icon*.png (180, 167, 152, 120px)');
 
-  // 2. Generate clean Xcode AppIcon.appiconset directories
-  const targetIconsetDirs = [
-    path.join(rootDir, 'resources', 'ios', 'AppIcon.appiconset'),
+  // 2. Determine target Assets.xcassets directories
+  const targetAssetsRoots = [
+    path.join(rootDir, 'resources', 'ios'),
   ];
 
-  const localIosAssets = path.join(rootDir, 'ios', 'App', 'App', 'Assets.xcassets');
-  if (fs.existsSync(localIosAssets)) {
-    targetIconsetDirs.push(path.join(localIosAssets, 'AppIcon.appiconset'));
+  const localIosAppDir = path.join(rootDir, 'ios', 'App', 'App');
+  const localIosAssets = path.join(localIosAppDir, 'Assets.xcassets');
+  if (fs.existsSync(localIosAppDir)) {
+    fs.mkdirSync(localIosAssets, { recursive: true });
+    targetAssetsRoots.push(localIosAssets);
   }
 
-  const contentsJson = {
-    images: APPLE_ICON_SIZES.map((s) => ({
-      filename: s.name,
-      idiom: s.idiom,
-      scale: s.scale,
-      size: s.pt,
-    })),
+  // Xcode 14–16+ / Capacitor 8 Single Size Universal AppIcon Contents.json
+  const appIconContentsJson = {
+    images: [
+      {
+        filename: 'AppIcon-512@2x.png',
+        idiom: 'universal',
+        platform: 'ios',
+        size: '1024x1024',
+      },
+    ],
     info: {
       author: 'xcode',
       version: 1,
     },
   };
 
-  for (const dir of targetIconsetDirs) {
-    // Clean any stale Capacitor placeholder icons (e.g., AppIcon-512@2x.png)
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.mkdirSync(dir, { recursive: true });
+  // Xcode Splash.imageset Contents.json
+  const splashContentsJson = {
+    images: [
+      {
+        idiom: 'universal',
+        filename: 'splash-2732x2732-2.png',
+        scale: '1x',
+      },
+      {
+        idiom: 'universal',
+        filename: 'splash-2732x2732-1.png',
+        scale: '2x',
+      },
+      {
+        idiom: 'universal',
+        filename: 'splash-2732x2732.png',
+        scale: '3x',
+      },
+    ],
+    info: {
+      version: 1,
+      author: 'xcode',
+    },
+  };
 
-    for (const spec of APPLE_ICON_SIZES) {
-      await writeOpaqueApplePng(sourceIcon, path.join(dir, spec.name), spec.size);
+  for (const assetsRoot of targetAssetsRoots) {
+    // Ensure root Contents.json exists inside Assets.xcassets
+    if (assetsRoot.endsWith('Assets.xcassets')) {
+      fs.writeFileSync(
+        path.join(assetsRoot, 'Contents.json'),
+        JSON.stringify({ info: { version: 1, author: 'xcode' } }, null, 2)
+      );
     }
 
-    fs.writeFileSync(path.join(dir, 'Contents.json'), JSON.stringify(contentsJson, null, 2));
-    console.log(`✓ Generated Apple AppIcon.appiconset (${APPLE_ICON_SIZES.length} PNGs) in: ${dir}`);
+    // Write clean AppIcon.appiconset
+    const iconsetDir = path.join(assetsRoot, 'AppIcon.appiconset');
+    fs.rmSync(iconsetDir, { recursive: true, force: true });
+    fs.mkdirSync(iconsetDir, { recursive: true });
+
+    await writeOpaqueApplePng(sourceIcon, path.join(iconsetDir, 'AppIcon-512@2x.png'), 1024);
+    fs.writeFileSync(path.join(iconsetDir, 'Contents.json'), JSON.stringify(appIconContentsJson, null, 2));
+    console.log(`✓ Generated Xcode Single-Size Universal AppIcon.appiconset (1024x1024 RGB) in: ${iconsetDir}`);
+
+    // Write clean Splash.imageset
+    const splashDir = path.join(assetsRoot, 'Splash.imageset');
+    fs.rmSync(splashDir, { recursive: true, force: true });
+    fs.mkdirSync(splashDir, { recursive: true });
+
+    const splashMain = path.join(splashDir, 'splash-2732x2732.png');
+    await writeSplashPng(sourceIcon, splashMain, 2732);
+    fs.copyFileSync(splashMain, path.join(splashDir, 'splash-2732x2732-1.png'));
+    fs.copyFileSync(splashMain, path.join(splashDir, 'splash-2732x2732-2.png'));
+    fs.writeFileSync(path.join(splashDir, 'Contents.json'), JSON.stringify(splashContentsJson, null, 2));
+    console.log(`✓ Generated Xcode Splash.imageset in: ${splashDir}`);
   }
 
-  console.log('🎉 iOS and iPadOS icon generation complete!');
+  console.log('🎉 iOS and iPadOS Xcode asset generation complete!');
 }
 
 generateAppleIcons().catch((err) => {
