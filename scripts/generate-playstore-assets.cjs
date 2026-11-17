@@ -6,7 +6,13 @@
  * 2. Feature Graphic: 1024x500 PNG/JPEG landscape promotional banner
  */
 
-const sharp = require('sharp');
+let sharp;
+try {
+  sharp = require('sharp');
+} catch (e) {
+  console.log('Play Store assets skipped (sharp not installed).');
+  process.exit(0);
+}
 const path = require('path');
 const fs = require('fs');
 
@@ -29,7 +35,7 @@ async function generatePlayStoreAssets() {
     .png()
     .toBuffer();
 
-  const playStoreIcon = await sharp({
+  await sharp({
     create: {
       width: iconSize,
       height: iconSize,
@@ -44,10 +50,12 @@ async function generatePlayStoreAssets() {
         left: Math.round((iconSize - logoSize) / 2),
       },
     ])
+    .flatten({ background: '#010741' })
+    .removeAlpha()
     .png()
     .toFile(path.join(outDir, 'playstore-icon-512.png'));
 
-  console.log('✓ Created resources/playstore/playstore-icon-512.png (512x512 Solid 32-bit PNG)');
+  console.log('✓ Created resources/playstore/playstore-icon-512.png (512x512 Solid 24-bit PNG)');
 
   // 2. Google Play Feature Graphic (1024x500)
   // Clean, high-impact spiritual presentation banner

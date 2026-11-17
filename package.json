@@ -7,9 +7,9 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "prebuild": "node scripts/ensure-icons.cjs && node -e \"try { require('sharp'); require('child_process').execSync('node scripts/generate-png-icons.cjs && node scripts/generate-android-icons.cjs && node scripts/generate-ios-icons.cjs && node scripts/generate-playstore-assets.cjs', {stdio:'inherit'}) } catch(e) { }\"",
+    "prebuild": "node scripts/ensure-icons.cjs && node scripts/generate-png-icons.cjs && node scripts/generate-android-icons.cjs && node scripts/generate-apple-store-assets.cjs && node scripts/generate-playstore-assets.cjs",
     "build": "vite build",
-    "icons:generate": "node scripts/generate-png-icons.cjs && node scripts/generate-android-icons.cjs && node scripts/generate-ios-icons.cjs && node scripts/generate-playstore-assets.cjs",
+    "icons:generate": "node scripts/generate-png-icons.cjs && node scripts/generate-android-icons.cjs && node scripts/generate-apple-store-assets.cjs && node scripts/generate-playstore-assets.cjs && node scripts/ensure-icons.cjs",
     "icons:android": "node scripts/generate-android-icons.cjs",
     "icons:ios": "node scripts/generate-ios-icons.cjs",
     "playstore:assets": "node scripts/generate-playstore-assets.cjs",

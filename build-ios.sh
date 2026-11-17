@@ -93,9 +93,11 @@ echo -e "${BLUE}[5/6] Injecting AppIcon catalog into Xcode Asset Catalog...${RES
 XCODE_ICONSET="$ROOT_DIR/ios/App/App/Assets.xcassets/AppIcon.appiconset"
 SOURCE_ICONSET="$ROOT_DIR/resources/ios/AppIcon.appiconset"
 
-if [ -d "$XCODE_ICONSET" ] && [ -d "$SOURCE_ICONSET" ]; then
+if [ -d "$SOURCE_ICONSET" ]; then
+    mkdir -p "$XCODE_ICONSET"
+    rm -rf "$XCODE_ICONSET"/*
     cp -R "$SOURCE_ICONSET/"* "$XCODE_ICONSET/"
-    echo -e "   ${GREEN}✓ Injected modern universal AppIcon catalog (1024x1024 RGB, iPad Pro, iPhone)${RESET}"
+    echo -e "   ${GREEN}✓ Injected clean Apple AppIcon catalog (1024x1024 RGB, iPad Pro, iPhone)${RESET}"
 fi
 
 # 6. Archive or Open

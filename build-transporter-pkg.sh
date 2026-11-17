@@ -176,11 +176,11 @@ if [ ! -s "build/entitlements.mac.plist" ]; then
 EOF
 fi
 
-# Ensure icons are verified and generated
-if [ ! -s "build/icon.icns" ] || [ ! -s "build/icon.png" ]; then
-    echo "Verifying and generating ICNS & Apple icons..."
-    node scripts/ensure-icons.cjs || true
-fi
+# Ensure icons are verified and generated natively on macOS
+echo "Verifying and generating ICNS & Apple icons..."
+node scripts/generate-png-icons.cjs || true
+node scripts/generate-apple-store-assets.cjs || true
+node scripts/ensure-icons.cjs || true
 
 # Step 3: Check Apple Signing Certificates & Provisioning Profile (macOS only)
 echo -e "${BLUE}[3/5] Checking macOS code signing environment & provisioning profiles...${RESET}"

@@ -219,11 +219,13 @@ ensure_icons() {
         rm -rf "$ICONSET_DIR"
     fi
 
-    # Ensure root icon.icns, build/icon.icns, and nested build/build/icon.icns are in sync
+    # Ensure root icon.icns, build/icon.icns, nested build/build/icon.icns, and resources/mac are in sync
     if [ -s "build/icon.icns" ]; then
         cp -f "build/icon.icns" "icon.icns" 2>/dev/null || true
-        mkdir -p "build/build" 2>/dev/null || true
+        mkdir -p "build/build" "resources/mac" 2>/dev/null || true
         cp -f "build/icon.icns" "build/build/icon.icns" 2>/dev/null || true
+        cp -f "build/icon.icns" "resources/mac/icon.icns" 2>/dev/null || true
+        [ -s "build/icon.png" ] && cp -f "build/icon.png" "resources/mac/icon.png" 2>/dev/null || true
     fi
 }
 

@@ -9,10 +9,10 @@ if (!fs.existsSync(buildDir)) {
   fs.mkdirSync(buildDir, { recursive: true });
 }
 
-// Candidate sources for base PNG icon
+// Candidate sources for base PNG icon (prefer highest-res master ThirumanKappu.png first)
 const candidates = [
-  path.join(buildDir, 'icon.png'),
   path.join(rootDir, 'public/ThirumanKappu.png'),
+  path.join(buildDir, 'icon.png'),
   path.join(rootDir, 'assets/icon-only.png'),
   path.join(rootDir, 'public/assets/icon-512.png'),
   path.join(rootDir, 'public/apple-touch-icon.png'),
@@ -32,14 +32,21 @@ if (!sourcePng) {
   process.exit(0);
 }
 
-// 1. Ensure build/icon.png exists
+// 1. Ensure build/icon.png exists (1024x1024 PNG)
 const targetPng = path.join(buildDir, 'icon.png');
 if (!fs.existsSync(targetPng) || fs.statSync(targetPng).size === 0) {
   try {
-    fs.copyFileSync(sourcePng, targetPng);
+    if (process.platform === 'darwin') {
+      execSync(`sips -s format png -z 1024 1024 "${sourcePng}" --out "${targetPng}"`, { stdio: 'ignore' });
+    } else {
+      fs.copyFileSync(sourcePng, targetPng);
+    }
     console.log('✓ Created build/icon.png from ' + path.basename(sourcePng));
   } catch (err) {
-    console.error('Failed to copy build/icon.png:', err.message);
+    try {
+      fs.copyFileSync(sourcePng, targetPng);
+    } catch (e2) {}
+    console.error('Failed to resize build/icon.png:', err.message);
   }
 }
 
@@ -79,7 +86,7 @@ if (shouldRebuildIcns) {
       ];
 
       for (const s of sizes) {
-        execSync(`sips -z ${s.size} ${s.size} "${targetPng}" --out "${path.join(iconsetDir, s.name)}"`, { stdio: 'ignore' });
+        execSync(`sips -s format png -z ${s.size} ${s.size} "${targetPng}" --out "${path.join(iconsetDir, s.name)}"`, { stdio: 'ignore' });
       }
 
       execSync(`iconutil -c icns "${iconsetDir}" -o "${targetIcns}"`, { stdio: 'ignore' });
@@ -152,8 +159,15 @@ if (!fs.existsSync(targetIco) || fs.statSync(targetIco).size === 0) {
   }
 }
 
-// 4. Sync icon.icns to project root, build/build, and resources/mac
+// 4. Sync icon.icns & icon.png to project root, build/build, and resources/mac
 try {
+  const macResDir = path.join(rootDir, 'resources', 'mac');
+  if (!fs.existsSync(macResDir)) {
+    fs.mkdirSync(macResDir, { recursive: true });
+  }
+  if (fs.existsSync(targetPng)) {
+    fs.copyFileSync(targetPng, path.join(macResDir, 'icon.png'));
+  }
   if (fs.existsSync(targetIcns)) {
     fs.copyFileSync(targetIcns, path.join(rootDir, 'icon.icns'));
     const nestedBuild = path.join(buildDir, 'build');
@@ -161,10 +175,6 @@ try {
       fs.mkdirSync(nestedBuild, { recursive: true });
     }
     fs.copyFileSync(targetIcns, path.join(nestedBuild, 'icon.icns'));
-    const macResDir = path.join(rootDir, 'resources', 'mac');
-    if (!fs.existsSync(macResDir)) {
-      fs.mkdirSync(macResDir, { recursive: true });
-    }
     fs.copyFileSync(targetIcns, path.join(macResDir, 'icon.icns'));
   }
 } catch (e) {}

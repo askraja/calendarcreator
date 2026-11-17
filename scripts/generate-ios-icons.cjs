@@ -2,13 +2,22 @@
  * Sri Vaishnava Panchangam — iOS & iPadOS Asset & AppIcon Generator
  *
  * Automatically generates full Apple AppIcon assets for iOS (iPhone) and iPadOS (iPad),
- * including Xcode Universal + Marketing AppIcon catalogs (strictly 24-bit RGB, NO alpha channel)
- * and Safari WebClip touch icons in public/.
+ * including Xcode AppIcon.appiconset catalogs (strictly 24-bit RGB, NO alpha channel,
+ * compliant with Xcode actool and Apple ITMS-90717) and Safari WebClip touch icons in public/.
+ *
+ * Works both with `sharp` (cross-platform) and macOS native `sips` (fallback).
  */
 
-const sharp = require('sharp');
 const path = require('path');
 const fs = require('fs');
+const { execSync } = require('child_process');
+
+let sharp = null;
+try {
+  sharp = require('sharp');
+} catch (e) {
+  sharp = null;
+}
 
 const rootDir = path.resolve(__dirname, '..');
 const sourceCandidates = [
@@ -18,10 +27,10 @@ const sourceCandidates = [
 ];
 const sourceIcon = sourceCandidates.find((p) => fs.existsSync(p));
 
-// Complete iOS / iPadOS / Marketing Icon Matrix
+// Complete iOS / iPadOS / App Store Marketing Icon Matrix (18 unique files, zero conflicts)
 const APPLE_ICON_SIZES = [
-  // Universal / Marketing 1024x1024
-  { size: 1024, name: 'AppIcon-1024.png', idiom: 'universal', platform: 'ios', scale: null, pt: '1024x1024' },
+  // App Store / Marketing 1024x1024
+  { size: 1024, name: 'AppIcon-1024.png', idiom: 'ios-marketing', scale: '1x', pt: '1024x1024' },
   // iPhone
   { size: 40,  name: 'AppIcon-20@2x.png',   idiom: 'iphone', scale: '2x', pt: '20x20' },
   { size: 60,  name: 'AppIcon-20@3x.png',   idiom: 'iphone', scale: '3x', pt: '20x20' },
@@ -43,13 +52,24 @@ const APPLE_ICON_SIZES = [
   { size: 167, name: 'AppIcon-83.5@2x.png',    idiom: 'ipad', scale: '2x', pt: '83.5x83.5' },
 ];
 
-async function renderOpaqueApplePng(srcPath, size) {
-  return sharp(srcPath)
-    .resize(size, size, { fit: 'cover' })
-    .flatten({ background: '#010741' })
-    .removeAlpha()
-    .png({ progressive: false })
-    .toBuffer();
+async function writeOpaqueApplePng(srcPath, destPath, size) {
+  if (sharp) {
+    const buf = await sharp(srcPath)
+      .resize(size, size, { fit: 'cover' })
+      .flatten({ background: '#010741' })
+      .removeAlpha()
+      .png({ progressive: false })
+      .toBuffer();
+    fs.writeFileSync(destPath, buf);
+    return;
+  }
+
+  if (process.platform === 'darwin') {
+    execSync(`sips -s format png -z ${size} ${size} "${srcPath}" --out "${destPath}"`, { stdio: 'ignore' });
+    return;
+  }
+
+  throw new Error('Neither sharp nor macOS sips is available to resize PNG icons.');
 }
 
 async function generateAppleIcons() {
@@ -57,10 +77,17 @@ async function generateAppleIcons() {
 
   if (!sourceIcon) {
     console.error('❌ Source icon not found in public/ThirumanKappu.png or build/icon.png');
+    process.exit(1);
+  }
+
+  if (!sharp && process.platform !== 'darwin') {
+    console.warn('⚠️ sharp not installed on non-macOS host; keeping existing pre-generated iOS icons.');
     return;
   }
 
   // 1. Generate PWA Safari Apple Touch Icons in public/
+  const publicDir = path.join(rootDir, 'public');
+  fs.mkdirSync(publicDir, { recursive: true });
   const touchSizes = [
     { size: 180, file: 'apple-touch-icon.png' },
     { size: 167, file: 'apple-touch-icon-167x167.png' },
@@ -68,57 +95,41 @@ async function generateAppleIcons() {
     { size: 120, file: 'apple-touch-icon-120x120.png' },
   ];
   for (const t of touchSizes) {
-    const buf = await renderOpaqueApplePng(sourceIcon, t.size);
-    fs.writeFileSync(path.join(rootDir, 'public', t.file), buf);
+    await writeOpaqueApplePng(sourceIcon, path.join(publicDir, t.file), t.size);
   }
   console.log('✓ Created public/apple-touch-icon*.png (180, 167, 152, 120px)');
 
-  // 2. Generate Xcode AppIcon.appiconset directories
+  // 2. Generate clean Xcode AppIcon.appiconset directories
   const targetIconsetDirs = [
     path.join(rootDir, 'resources', 'ios', 'AppIcon.appiconset'),
   ];
 
-  const localIosIconset = path.join(rootDir, 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset');
-  if (fs.existsSync(path.join(rootDir, 'ios', 'App', 'App', 'Assets.xcassets'))) {
-    targetIconsetDirs.push(localIosIconset);
+  const localIosAssets = path.join(rootDir, 'ios', 'App', 'App', 'Assets.xcassets');
+  if (fs.existsSync(localIosAssets)) {
+    targetIconsetDirs.push(path.join(localIosAssets, 'AppIcon.appiconset'));
   }
 
+  const contentsJson = {
+    images: APPLE_ICON_SIZES.map((s) => ({
+      filename: s.name,
+      idiom: s.idiom,
+      scale: s.scale,
+      size: s.pt,
+    })),
+    info: {
+      author: 'xcode',
+      version: 1,
+    },
+  };
+
   for (const dir of targetIconsetDirs) {
+    // Clean any stale Capacitor placeholder icons (e.g., AppIcon-512@2x.png)
+    fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
 
     for (const spec of APPLE_ICON_SIZES) {
-      const buf = await renderOpaqueApplePng(sourceIcon, spec.size);
-      fs.writeFileSync(path.join(dir, spec.name), buf);
+      await writeOpaqueApplePng(sourceIcon, path.join(dir, spec.name), spec.size);
     }
-
-    const images = [
-      {
-        filename: 'AppIcon-1024.png',
-        idiom: 'universal',
-        platform: 'ios',
-        size: '1024x1024',
-      },
-      ...APPLE_ICON_SIZES.filter((s) => s.size !== 1024).map((s) => ({
-        filename: s.name,
-        idiom: s.idiom,
-        scale: s.scale,
-        size: s.pt,
-      })),
-      {
-        filename: 'AppIcon-1024.png',
-        idiom: 'ios-marketing',
-        scale: '1x',
-        size: '1024x1024',
-      },
-    ];
-
-    const contentsJson = {
-      images,
-      info: {
-        author: 'xcode',
-        version: 1,
-      },
-    };
 
     fs.writeFileSync(path.join(dir, 'Contents.json'), JSON.stringify(contentsJson, null, 2));
     console.log(`✓ Generated Apple AppIcon.appiconset (${APPLE_ICON_SIZES.length} PNGs) in: ${dir}`);
