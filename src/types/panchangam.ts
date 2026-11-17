@@ -136,12 +136,28 @@ export interface SriVaishnavaNirnayaInfo {
   punyaKalaWindow?: string;
 }
 
+export interface VakyaDiagnosticBreakdown {
+  rawVakyaMoonLon: number;
+  rawVakyaSunLon: number;
+  bhujantaraAppliedArcMin: number;
+  elongationDeg: number;
+  exactTithiEndIST: string;
+}
+
 export interface EngineRoutingMetadata {
   architecture: 'Hybrid (Vakya + Drik)';
   ritualCoreEngine: 'Vakya (Surya Siddhanta / Vararuci)';
   observationalCoreEngine: 'Drik Ganitha';
   vakyaEpochCalibrationDays: number;
   chandraVakyaCycleDay: number; // 1..248
+  kaliAharganaUjjain?: number;
+  vakyaConfig?: {
+    moonBijaArcMin: number;
+    kendraOffsetDays: number;
+    sunBijaArcMin: number;
+    dhruvaPerKhandaDeg: number;
+  };
+  diagnostics?: VakyaDiagnosticBreakdown;
   nirnaya: SriVaishnavaNirnayaInfo;
 }
 

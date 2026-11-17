@@ -16,7 +16,16 @@ import {
   HoraNature,
 } from '../types/panchangam';
 import { SAMVATSARAS, SOLAR_MONTHS } from './panchangamData';
-import { VakyaEngine, VAKYA_CONSTANTS } from './vakyaEngine';
+import {
+  VakyaEngine,
+  VakyaConfig,
+  ResolvedVakyaConfig,
+  SrirangamReferenceEvent,
+  VakyaCalibrationResult,
+  VAKYA_CONSTANTS,
+  CHANDRA_VAKYA_248_TABLE,
+  calibrateVakyaToSrirangam,
+} from './vakyaEngine';
 import {
   DrikEngine,
   calculateDrikMoonTimes,
@@ -30,11 +39,21 @@ import {
 } from './drikEngine';
 import { PanchangamRouter, VakyaCalibrationConfig, getDailyPanchangam } from './panchangamRouter';
 
+export type {
+  VakyaConfig,
+  ResolvedVakyaConfig,
+  VakyaCalibrationConfig,
+  SrirangamReferenceEvent,
+  VakyaCalibrationResult,
+};
+
 export {
+  CHANDRA_VAKYA_248_TABLE,
   DrikEngine,
   PanchangamRouter,
   VAKYA_CONSTANTS,
   VakyaEngine,
+  calibrateVakyaToSrirangam,
   formatMinutesToTime,
   getDailyPanchangam,
   getDrikSiderealPositions,
@@ -47,18 +66,18 @@ export {
 
 /**
  * Daily/Ritual Nirayana Sun & Moon positions routed to VakyaEngine
- * (248-day Chandra Vakya anomaly cycle + Sun Manda-Phala without modern precession/nutation).
+ * (248-day Vararuci Chandra Vakya + Sun Manda-Phala evaluated in Ujjain time).
  * For observational sky ephemeris, call `getDrikSiderealPositions` / `DrikEngine`.
  */
 export function getSiderealPositions(
   jd: number,
-  vakyaEpochCalibration: number = PanchangamRouter.getVakyaEpochCalibration()
+  configOrCalibration: number | VakyaConfig = PanchangamRouter.getVakyaConfig()
 ): {
   sunSidereal: number;
   moonSidereal: number;
   ayanamsa: number;
 } {
-  const v = VakyaEngine.getVakyaLongitudes(jd, vakyaEpochCalibration);
+  const v = VakyaEngine.getVakyaLongitudes(jd, configOrCalibration);
   return {
     sunSidereal: v.sunTrueNirayana,
     moonSidereal: v.moonTrueNirayana,
@@ -76,7 +95,7 @@ export function calculateSunTimes(
   lat: number,
   lon: number,
   tzOffsetMinutes: number,
-  vakyaEpochCalibration: number = PanchangamRouter.getVakyaEpochCalibration()
+  configOrCalibration: number | VakyaConfig = PanchangamRouter.getVakyaConfig()
 ): { sunriseMin: number; sunsetMin: number; solarNoonMin: number } {
   const v = VakyaEngine.calculateVakyaSunTimes(
     year,
@@ -85,7 +104,7 @@ export function calculateSunTimes(
     lat,
     lon,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    configOrCalibration
   );
   return {
     sunriseMin: v.sunriseMin,
@@ -171,7 +190,7 @@ export function findTithiEndTime(
     day,
     360,
     tzOffsetMinutes,
-    PanchangamRouter.getVakyaEpochCalibration()
+    PanchangamRouter.getVakyaConfig()
   );
   if (res.currentIndex === currentTithiIndex) {
     return { endTimeStr: res.endTimeStr, nextIndex: res.nextIndex };
@@ -195,7 +214,7 @@ export function findNakshatraEndTime(
     day,
     360,
     tzOffsetMinutes,
-    PanchangamRouter.getVakyaEpochCalibration()
+    PanchangamRouter.getVakyaConfig()
   );
   if (res.currentIndex === currentNakshatraIndex) {
     return { endTimeStr: res.endTimeStr, nextIndex: res.nextIndex };
@@ -220,7 +239,7 @@ export function findYogaEndTime(
     day,
     sunriseMin,
     tzOffsetMinutes,
-    PanchangamRouter.getVakyaEpochCalibration()
+    PanchangamRouter.getVakyaConfig()
   ).endTimeStr;
 }
 
@@ -238,7 +257,7 @@ export function findKaranaEndTime(
     day,
     sunriseMin,
     tzOffsetMinutes,
-    PanchangamRouter.getVakyaEpochCalibration()
+    PanchangamRouter.getVakyaConfig()
   ).endTimeStr;
 }
 

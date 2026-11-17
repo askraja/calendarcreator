@@ -40,7 +40,16 @@ import {
   SankalpamElements,
 } from './language';
 import { SupportedLanguage } from '../context/LanguageContext';
-import { VAKYA_CONSTANTS, VakyaEngine } from './vakyaEngine';
+import {
+  VAKYA_CONSTANTS,
+  VakyaConfig,
+  ResolvedVakyaConfig,
+  SrirangamReferenceEvent,
+  VakyaCalibrationResult,
+  VakyaEngine,
+  calibrateVakyaToSrirangam,
+  resolveVakyaConfig,
+} from './vakyaEngine';
 import { SriVaishnavaNirnaya } from './vaishnavaNirnaya';
 import {
   calculateDrikMoonTimes,
@@ -49,9 +58,10 @@ import {
 } from './drikEngine';
 import type { EclipseRecord } from './tarpanamData';
 
-export interface VakyaCalibrationConfig {
-  /** Fine-tuning offset in days (e.g. +0.015 or -0.02) applied to Vakya epoch baseline */
-  vakyaEpochCalibration?: number;
+export type { VakyaConfig, ResolvedVakyaConfig, SrirangamReferenceEvent, VakyaCalibrationResult };
+export { calibrateVakyaToSrirangam };
+
+export interface VakyaCalibrationConfig extends VakyaConfig {
   /** Optional explicit IANA timezone (e.g. 'Asia/Kolkata'); auto-resolved if omitted */
   timezone?: string;
 }
@@ -78,7 +88,7 @@ const HORA_PLANET_META: Record<HoraPlanet, { sanskrit: string; tamil: string; na
 
 const WEEKDAY_HORA_START_IDX = [0, 3, 6, 2, 5, 1, 4];
 
-let globalVakyaEpochCalibrationDays: number = VAKYA_CONSTANTS.DEFAULT_EPOCH_CALIBRATION_DAYS;
+let globalVakyaConfig: ResolvedVakyaConfig = resolveVakyaConfig();
 
 function resolveCoordinatesAndTz(
   dateStr: string,
@@ -183,7 +193,7 @@ function buildVakyaHoras(
   sunriseMin: number,
   sunsetMin: number,
   dayOfWeekIdx: number,
-  vakyaEpochCalibration: number
+  vakyaConfig: VakyaConfig
 ): HoraSlot[] {
   const nextDate = new Date(year, month - 1, day + 1);
   const nextSunTimes = VakyaEngine.calculateVakyaSunTimes(
@@ -193,7 +203,7 @@ function buildVakyaHoras(
     lat,
     lon,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    vakyaConfig
   );
 
   const dayLength = sunsetMin >= sunriseMin ? sunsetMin - sunriseMin : sunsetMin + 1440 - sunriseMin;
@@ -281,8 +291,10 @@ export function getDailyPanchangam(
   const options: VakyaCalibrationConfig | undefined =
     typeof lonOrOptions === 'object' ? lonOrOptions : maybeOptions;
 
-  const vakyaEpochCalibration =
-    options?.vakyaEpochCalibration ?? globalVakyaEpochCalibrationDays;
+  const activeVakyaConfig: ResolvedVakyaConfig = resolveVakyaConfig({
+    ...globalVakyaConfig,
+    ...(options || {}),
+  });
 
   const year = safeDate.getFullYear();
   const month = safeDate.getMonth() + 1;
@@ -305,19 +317,19 @@ export function getDailyPanchangam(
     latitude,
     longitude,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const sunriseMin = sunTimes.sunriseMin;
   const sunsetMin = sunTimes.sunsetMin;
 
-  // 2. Vakya Engine: Sunrise Nirayana Positions (248-day Chandra Vakya + Sun Manda-Phala)
+  // 2. Vakya Engine: Sunrise Nirayana Positions (Ujjain Ahargana + 248-day Vararuci Chandra Vakya + Bija)
   const sunrisePos = VakyaEngine.getPositionsAtLocalMinutes(
     year,
     month,
     day,
     sunriseMin,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const meta = VakyaEngine.getMeta(sunrisePos);
 
@@ -329,7 +341,7 @@ export function getDailyPanchangam(
     latitude,
     longitude,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const solarMonth = resolvedSolar.solarMonth;
 
@@ -353,7 +365,7 @@ export function getDailyPanchangam(
     day,
     sunriseMin,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const nextTithiDef =
     importTithiSafe(tithiTrans.nextIndex);
@@ -377,7 +389,7 @@ export function getDailyPanchangam(
     day,
     sunriseMin,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const nextNakDef = importNakshatraSafe(nakTrans.nextIndex);
 
@@ -400,7 +412,7 @@ export function getDailyPanchangam(
     day,
     sunriseMin,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const yoga: YogaInfo = {
     index: sunrisePos.yogaIndex,
@@ -416,7 +428,7 @@ export function getDailyPanchangam(
     day,
     sunriseMin,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const karana: KaranaInfo = {
     index: meta.karana.index,
@@ -453,7 +465,7 @@ export function getDailyPanchangam(
     sunriseMin,
     sunsetMin,
     dayOfWeek,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
 
   // Vakya Sun & Moon Rashi / Degrees at Sunrise
@@ -481,7 +493,7 @@ export function getDailyPanchangam(
     latitude,
     longitude,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
   const amavasyaNirnaya = SriVaishnavaNirnaya.evaluateAmavasyaTarpanam(
     year,
@@ -490,7 +502,7 @@ export function getDailyPanchangam(
     latitude,
     longitude,
     tzOffsetMinutes,
-    vakyaEpochCalibration
+    activeVakyaConfig
   );
 
   const isEkadashi = ekadashiNirnaya.isVaishnavaEkadashi;
@@ -641,8 +653,22 @@ export function getDailyPanchangam(
       architecture: 'Hybrid (Vakya + Drik)',
       ritualCoreEngine: 'Vakya (Surya Siddhanta / Vararuci)',
       observationalCoreEngine: 'Drik Ganitha',
-      vakyaEpochCalibrationDays: vakyaEpochCalibration,
+      vakyaEpochCalibrationDays: activeVakyaConfig.vakyaEpochCalibration,
       chandraVakyaCycleDay: sunrisePos.chandraVakyaCycleDay,
+      kaliAharganaUjjain: Math.round(sunrisePos.kaliAhargana * 10000) / 10000,
+      vakyaConfig: {
+        moonBijaArcMin: activeVakyaConfig.moonBijaArcMin,
+        kendraOffsetDays: activeVakyaConfig.kendraOffsetDays,
+        sunBijaArcMin: activeVakyaConfig.sunBijaArcMin,
+        dhruvaPerKhandaDeg: activeVakyaConfig.dhruvaPerKhandaDeg,
+      },
+      diagnostics: {
+        rawVakyaMoonLon: Math.round(sunrisePos.rawVakyaMoonLon * 100000) / 100000,
+        rawVakyaSunLon: Math.round(sunrisePos.rawVakyaSunLon * 100000) / 100000,
+        bhujantaraAppliedArcMin: Math.round(sunrisePos.bhujantaraAppliedArcMin * 10000) / 10000,
+        elongationDeg: Math.round(sunrisePos.elongation * 100000) / 100000,
+        exactTithiEndIST: tithiTrans.exactTithiEndIST,
+      },
       nirnaya: {
         ekadashiStatus: ekadashiNirnaya.status,
         dashamiViddhaInArunodaya: ekadashiNirnaya.dashamiViddhaInArunodaya,
@@ -675,14 +701,42 @@ function importNakshatraSafe(idx: number) {
  * PanchangamRouter Singleton — Unified interface routing Vakya and Drik workloads.
  */
 export const PanchangamRouter = {
-  /** Configure default Vakya epoch calibration offset (in days) */
-  setVakyaEpochCalibration(days: number): void {
-    globalVakyaEpochCalibrationDays = isNaN(days) ? 0 : days;
+  /** Configure default Vakya Bija & Kendra calibration parameters */
+  setVakyaConfig(config: VakyaConfig): void {
+    globalVakyaConfig = resolveVakyaConfig({ ...globalVakyaConfig, ...config });
   },
 
-  /** Read active Vakya epoch calibration offset (in days) */
+  /** Read active default VakyaConfig */
+  getVakyaConfig(): ResolvedVakyaConfig {
+    return { ...globalVakyaConfig };
+  },
+
+  /** Legacy helper: Configure Vakya epoch calibration offset (in days) */
+  setVakyaEpochCalibration(days: number): void {
+    globalVakyaConfig = resolveVakyaConfig({
+      ...globalVakyaConfig,
+      vakyaEpochCalibration: isNaN(days) ? 0 : days,
+    });
+  },
+
+  /** Legacy helper: Read active Vakya epoch calibration offset (in days) */
   getVakyaEpochCalibration(): number {
-    return globalVakyaEpochCalibrationDays;
+    return globalVakyaConfig.vakyaEpochCalibration;
+  },
+
+  /**
+   * Automatically solve for `(moonBijaArcMin, kendraOffsetDays)` given 2+ Srirangam Panchangam
+   * tithi end timestamps in IST, optionally applying the calibrated config globally.
+   */
+  calibrateVakyaToSrirangam(
+    referenceEvents: SrirangamReferenceEvent[],
+    applyGlobally = true
+  ): VakyaCalibrationResult {
+    const result = calibrateVakyaToSrirangam(referenceEvents, globalVakyaConfig);
+    if (applyGlobally) {
+      globalVakyaConfig = { ...result.config };
+    }
+    return result;
   },
 
   /**

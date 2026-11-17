@@ -12,7 +12,7 @@
 
 import { SolarMonthInfo, SriVaishnavaNirnayaInfo } from '../types/panchangam';
 import { SOLAR_MONTHS } from './panchangamData';
-import { VAKYA_CONSTANTS, VakyaEngine } from './vakyaEngine';
+import { VAKYA_CONSTANTS, VakyaConfig, VakyaEngine } from './vakyaEngine';
 
 export interface ResolvedSolarMonthState {
   solarMonth: SolarMonthInfo;
@@ -46,7 +46,7 @@ export class SriVaishnavaNirnaya {
     lat: number,
     lon: number,
     tzOffsetMinutes: number,
-    vakyaEpochCalibration: number
+    vakyaConfigOrCalib: number | VakyaConfig
   ) {
     const sunTimes = VakyaEngine.calculateVakyaSunTimes(
       year,
@@ -55,7 +55,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const sunriseMin = sunTimes.sunriseMin;
     const arunodayaStartMin = sunriseMin - ARUNODAYA_MINUTES;
@@ -72,7 +72,7 @@ export class SriVaishnavaNirnaya {
         day,
         m,
         tzOffsetMinutes,
-        vakyaEpochCalibration
+        vakyaConfigOrCalib
       );
       if (idx === 0) firstTithiInArunodaya = pos.tithiIndex;
       if (pos.tithiIndex === 10 || pos.tithiIndex === 25) {
@@ -86,7 +86,7 @@ export class SriVaishnavaNirnaya {
       day,
       sunriseMin,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
 
     const arunodayaWindow = `${VakyaEngine.formatMinutesToTime(arunodayaStartMin)} – ${VakyaEngine.formatMinutesToTime(
@@ -113,7 +113,7 @@ export class SriVaishnavaNirnaya {
     lat: number,
     lon: number,
     tzOffsetMinutes: number,
-    vakyaEpochCalibration: number = VAKYA_CONSTANTS.DEFAULT_EPOCH_CALIBRATION_DAYS
+    vakyaConfigOrCalib: number | VakyaConfig = VAKYA_CONSTANTS.DEFAULT_EPOCH_CALIBRATION_DAYS
   ): {
     isVaishnavaEkadashi: boolean;
     status: SriVaishnavaNirnayaInfo['ekadashiStatus'];
@@ -129,7 +129,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const prevSnap = this.getDayEkadashiSnapshot(
       prev.year,
@@ -138,7 +138,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
 
     const todayIsSunriseEkadashi = todaySnap.sunriseTithi === 11 || todaySnap.sunriseTithi === 26;
@@ -217,7 +217,7 @@ export class SriVaishnavaNirnaya {
     lat: number,
     lon: number,
     tzOffsetMinutes: number,
-    vakyaEpochCalibration: number
+    vakyaConfigOrCalib: number | VakyaConfig
   ) {
     const sunTimes = VakyaEngine.calculateVakyaSunTimes(
       year,
@@ -226,7 +226,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const dayLength = sunTimes.dayLengthMinutes;
     const aparahnaStart = sunTimes.sunriseMin + 0.6 * dayLength;
@@ -240,7 +240,7 @@ export class SriVaishnavaNirnaya {
         day,
         m,
         tzOffsetMinutes,
-        vakyaEpochCalibration
+        vakyaConfigOrCalib
       );
       if (pos.tithiIndex === 30) {
         aparahnaOverlapMin += 2;
@@ -253,7 +253,7 @@ export class SriVaishnavaNirnaya {
       day,
       sunTimes.sunriseMin,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const afternoonMidPos = VakyaEngine.getPositionsAtLocalMinutes(
       year,
@@ -261,7 +261,7 @@ export class SriVaishnavaNirnaya {
       day,
       sunTimes.sunriseMin + 0.7 * dayLength,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
 
     return {
@@ -282,7 +282,7 @@ export class SriVaishnavaNirnaya {
     lat: number,
     lon: number,
     tzOffsetMinutes: number,
-    vakyaEpochCalibration: number = VAKYA_CONSTANTS.DEFAULT_EPOCH_CALIBRATION_DAYS
+    vakyaConfigOrCalib: number | VakyaConfig = VAKYA_CONSTANTS.DEFAULT_EPOCH_CALIBRATION_DAYS
   ): {
     isAmavasyaTarpanamDay: boolean;
     status: SriVaishnavaNirnayaInfo['amavasyaAparahnaStatus'];
@@ -298,7 +298,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const covPrev = this.getAmavasyaCoverageForDay(
       prev.year,
@@ -307,7 +307,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const covNext = this.getAmavasyaCoverageForDay(
       next.year,
@@ -316,7 +316,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
 
     if (covToday.aparahnaOverlapMin === 0 && !covToday.isAtSunrise) {
@@ -368,7 +368,7 @@ export class SriVaishnavaNirnaya {
     lat: number,
     lon: number,
     tzOffsetMinutes: number,
-    vakyaEpochCalibration: number = VAKYA_CONSTANTS.DEFAULT_EPOCH_CALIBRATION_DAYS
+    vakyaConfigOrCalib: number | VakyaConfig = VAKYA_CONSTANTS.DEFAULT_EPOCH_CALIBRATION_DAYS
   ): ResolvedSolarMonthState {
     // Walk backwards up to 35 days to locate the exact civil day that became Day 1 of the current month
     // under the strict Tamil/Srirangam post-sunset Punya Kala rollover rule.
@@ -380,14 +380,14 @@ export class SriVaishnavaNirnaya {
         lat,
         lon,
         tzOffsetMinutes,
-        vakyaEpochCalibration
+        vakyaConfigOrCalib
       );
       const sankToday = VakyaEngine.findSankrantiOnCivilDay(
         y,
         m,
         d,
         tzOffsetMinutes,
-        vakyaEpochCalibration
+        vakyaConfigOrCalib
       );
 
       // 1. Pre-sunset or daytime ingress on civil day D -> Masa Pirappu is Day D
@@ -415,14 +415,14 @@ export class SriVaishnavaNirnaya {
         lat,
         lon,
         tzOffsetMinutes,
-        vakyaEpochCalibration
+        vakyaConfigOrCalib
       );
       const sankPrev = VakyaEngine.findSankrantiOnCivilDay(
         prev.year,
         prev.month,
         prev.day,
         tzOffsetMinutes,
-        vakyaEpochCalibration
+        vakyaConfigOrCalib
       );
       if (sankPrev.occurs && sankPrev.ingressLocalMin > sunTimesPrev.sunsetMin) {
         return {
@@ -493,7 +493,7 @@ export class SriVaishnavaNirnaya {
       lat,
       lon,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const pos = VakyaEngine.getPositionsAtLocalMinutes(
       year,
@@ -501,7 +501,7 @@ export class SriVaishnavaNirnaya {
       day,
       sunTimes.sunriseMin,
       tzOffsetMinutes,
-      vakyaEpochCalibration
+      vakyaConfigOrCalib
     );
     const rashiIdx = pos.solarRashiIndex;
     const def = SOLAR_MONTHS[rashiIdx] || SOLAR_MONTHS[0];
