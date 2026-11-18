@@ -7,10 +7,11 @@ import {
   VolumeX,
   Sunrise,
   Sunset,
-  BookmarkCheck
+  Sparkles,
 } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
+import { buildAnnualSpecialsMap, getSpecialItemsForDay } from '../utils/specialObservances';
 import { speakSankalpam } from '../utils/sankalpamSpeech';
 import { useLanguage } from '../context/LanguageContext';
 import { SafeDatePicker } from './SafeDatePicker';
@@ -18,7 +19,6 @@ import { CoreElementsBanner } from './CoreElementsBanner';
 import {
   getLocalizedNakshatra,
   getLocalizedVara,
-  getLocalizedObservanceBadge,
   getLocalizedSankalpamMeaning,
   getTransliteratedMantra,
   getLocalizedVasara,
@@ -43,29 +43,24 @@ export const DailyView: React.FC<DailyViewProps> = ({
 }) => {
   const { language } = useLanguage();
   const validSelectedDate = (!selectedDate || isNaN(selectedDate.getTime())) ? new Date() : selectedDate;
+  const year = validSelectedDate.getFullYear();
 
   const panchangam = useMemo(() => {
     return calculateDailyPanchangam(validSelectedDate, currentLocation);
   }, [validSelectedDate, currentLocation]);
 
+  const annualSpecialsByDate = useMemo(
+    () => buildAnnualSpecialsMap(year, currentLocation, language),
+    [year, currentLocation, language]
+  );
+
+  const specialItemsForDay = useMemo(
+    () => getSpecialItemsForDay(annualSpecialsByDate, panchangam, language),
+    [annualSpecialsByDate, panchangam, language]
+  );
+
   const [isReciting, setIsReciting] = useState(false);
   const [cancelSpeech, setCancelSpeech] = useState<(() => void) | null>(null);
-
-  const handlePrevDay = () => {
-    const prev = new Date(validSelectedDate);
-    prev.setDate(prev.getDate() - 1);
-    onChangeDate(prev);
-  };
-
-  const handleNextDay = () => {
-    const next = new Date(validSelectedDate);
-    next.setDate(next.getDate() + 1);
-    onChangeDate(next);
-  };
-
-  const handleToday = () => {
-    onChangeDate(new Date());
-  };
 
   const handleReciteSankalpam = () => {
     if (!panchangam) return;
@@ -120,6 +115,36 @@ export const DailyView: React.FC<DailyViewProps> = ({
         </div>
       </div>
 
+      {/* Special Today Tile (above Core Panchangam Elements) */}
+      <div
+        className={`rounded-xl px-4 py-3 shadow-2xs border flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 ${
+          specialItemsForDay.length > 0
+            ? 'bg-[#FFFBF2] border-amber-200/90'
+            : 'bg-white border-[#E8E2D9]'
+        }`}
+      >
+        <span className="text-xs font-bold uppercase tracking-wider text-[#8B3216] flex items-center gap-1.5 shrink-0">
+          <Sparkles className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
+          <span>Special Today</span>
+        </span>
+
+        <div className="sm:text-right flex-1">
+          {specialItemsForDay.length > 0 ? (
+            <ul className="space-y-1">
+              {specialItemsForDay.map((item, idx) => (
+                <li key={idx} className="text-xs sm:text-sm font-semibold text-[#6E1C07] leading-snug">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span className="text-xs text-[#7A7168]">
+              Regular Panchangam day — no special vratham or utsavam
+            </span>
+          )}
+        </div>
+      </div>
+
       {/* MANDATORY CORE PANCHANGAM ELEMENTS BANNER */}
       <CoreElementsBanner
         panchangam={panchangam}
@@ -127,28 +152,6 @@ export const DailyView: React.FC<DailyViewProps> = ({
         titleSuffix="Sauramana Solar Tradition"
         showExtendedElements={true}
       />
-
-      {/* Special Observances (if any today) */}
-      {panchangam.specialObservances.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 flex items-center gap-3">
-          <BookmarkCheck className="w-5 h-5 text-amber-700 shrink-0" />
-          <div className="flex-1">
-            <span className="text-xs font-bold text-amber-900 mr-2">
-              {SANKALPAM_SECTION_LABELS[language]?.specialObservanceHeader || 'Special Observance Today:'}
-            </span>
-            <div className="inline-flex flex-wrap gap-2 mt-0.5">
-              {panchangam.specialObservances.map((obs, idx) => (
-                <span
-                  key={idx}
-                  className="px-2.5 py-0.5 text-xs font-semibold bg-white text-amber-800 rounded-md border border-amber-300 shadow-2xs"
-                >
-                  {getLocalizedObservanceBadge(obs, language)}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Sun/Moon Timings & Kalam / Muhurtham Intervals Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">

@@ -3,13 +3,15 @@ import autoTable from 'jspdf-autotable';
 import { LocationPreset } from '../types/panchangam';
 import { SamvatsaraDataset, SamvatsaraMaasamGroup } from './samvatsaraData';
 import { formatLocalizedNazhigai } from './language';
+import { buildMultiYearSpecialsMap, getSpecialItemsForDay } from './specialObservances';
 
 function cleanRashiLabel(raw: string): string {
   return raw.replace(/\s*\([^)]*\)/g, '').trim();
 }
 
 function buildRowDetailsText(
-  row: SamvatsaraMaasamGroup['rows'][number]
+  row: SamvatsaraMaasamGroup['rows'][number],
+  specialsByDate: Map<string, string[]>
 ): string {
   const p = row.panchangam;
   const tithiNa = formatLocalizedNazhigai(p.tithi.endTimeNazhigai, 'en');
@@ -19,8 +21,9 @@ function buildRowDetailsText(
 
   const sunRashi = `${cleanRashiLabel(p.positions.sunRashiNameSanskrit)} ${p.positions.sunDegreesInRashi.toFixed(1)}\u00B0`;
   const moonRashi = `${cleanRashiLabel(p.positions.moonRashiNameSanskrit)} ${p.positions.moonDegreesInRashi.toFixed(1)}\u00B0`;
+  const specials = getSpecialItemsForDay(specialsByDate, p, 'en');
 
-  return [
+  const parts = [
     `Tithi: ${p.tithi.paksha} ${p.tithi.nameSanskrit} (${tithiNa}, till ${p.tithi.endTime})`,
     `Nakshatram: ${p.nakshatra.nameSanskrit} (${nakNa}, till ${p.nakshatra.endTime})`,
     `Yogam: ${p.yoga.nameSanskrit} (${yogaNa}, till ${p.yoga.endTime})`,
@@ -34,7 +37,13 @@ function buildRowDetailsText(
     `Yama Gandam: ${p.muhurtham.yamaGandam.start}-${p.muhurtham.yamaGandam.end}`,
     `Gulika Kalam: ${p.muhurtham.gulikaKalam.start}-${p.muhurtham.gulikaKalam.end}`,
     `Abhijit Muhurtham: ${p.muhurtham.abhijitMuhurtham.start}-${p.muhurtham.abhijitMuhurtham.end}`,
-  ].join(', ');
+  ];
+
+  if (specials.length > 0) {
+    parts.push(specials.join(' | '));
+  }
+
+  return parts.join(', ');
 }
 
 function drawMaasamPageChrome(
@@ -138,6 +147,11 @@ export function buildSamvatsaraPdfDoc(
   doc.setLineHeightFactor(1.08);
 
   const totalMaasams = dataset.maasams.length;
+  const specialsByDate = buildMultiYearSpecialsMap(
+    [dataset.startYear, dataset.endYear],
+    location,
+    'en'
+  );
 
   dataset.maasams.forEach((maasam, index) => {
     if (index > 0) {
@@ -146,18 +160,33 @@ export function buildSamvatsaraPdfDoc(
 
     drawMaasamPageChrome(doc, dataset, maasam, location, totalMaasams);
 
-    const bodyRows = maasam.rows.map((row) => [
-      row.mmdd,
-      `${row.panchangam.solarMonth.nameSanskrit} ${row.panchangam.solarMonth.dayOfMonth}`,
-      row.weekdayEn,
-      row.panchangam.dayOfWeekSanskrit,
-      buildRowDetailsText(row),
-    ]);
+    const bodyRows: Array<
+      Array<string | { content: string; rowSpan?: number; colSpan?: number; styles?: Record<string, unknown> }>
+    > = [];
+
+    maasam.rows.forEach((row) => {
+      bodyRows.push([
+        {
+          content: row.mmdd,
+          rowSpan: 2,
+          styles: { fontStyle: 'bold', halign: 'center', valign: 'middle' },
+        },
+        `${row.panchangam.solarMonth.nameSanskrit} ${row.panchangam.solarMonth.dayOfMonth}`,
+        row.weekdayEn,
+        row.panchangam.dayOfWeekSanskrit,
+      ]);
+      bodyRows.push([
+        {
+          content: buildRowDetailsText(row, specialsByDate),
+          colSpan: 3,
+        },
+      ]);
+    });
 
     // Size typography cleanly for 29-32 day Maasams so each Maasam fits strictly on 1 Portrait Letter page
-    const rowCount = bodyRows.length;
-    const bodyFontSize = rowCount >= 32 ? 5.0 : 5.15;
-    const cellPadY = rowCount >= 32 ? 1.15 : 1.3;
+    const dayCount = maasam.rows.length;
+    const bodyFontSize = dayCount >= 32 ? 4.85 : 5.0;
+    const cellPadY = dayCount >= 32 ? 0.85 : 0.95;
 
     autoTable(doc, {
       startY: 44,
@@ -168,14 +197,31 @@ export function buildSamvatsaraPdfDoc(
       showHead: 'firstPage',
       head: [
         [
-          'Date',
+          {
+            content: 'Date',
+            rowSpan: 2,
+            styles: { valign: 'middle', halign: 'center' },
+          },
           'Maasam Date',
-          'Day',
+          'Day of Week',
           'Vasaram',
-          'Tithi, Nakshatram, Yogam, Karanam, Rashi, Sun & Muhurtham / Kalam',
+        ],
+        [
+          {
+            content:
+              'Tithi, Nakshatram, Yogam, Karanam, Surya & Chandra Rashi, Sunrise & Sunset, Muhurtham & Kalam, Special Today',
+            colSpan: 3,
+            styles: {
+              fontSize: 5.4,
+              fontStyle: 'normal',
+              fillColor: [250, 248, 244],
+              textColor: [110, 100, 90],
+              cellPadding: { top: 1.4, right: 2.2, bottom: 1.4, left: 2.2 },
+            },
+          },
         ],
       ],
-      body: bodyRows,
+      body: bodyRows as never,
       styles: {
         font: 'helvetica',
         fontSize: bodyFontSize,
@@ -189,28 +235,35 @@ export function buildSamvatsaraPdfDoc(
         fillColor: [247, 244, 238],
         textColor: [92, 82, 72],
         fontStyle: 'bold',
-        fontSize: 6.3,
-        cellPadding: { top: 2.2, right: 2.2, bottom: 2.2, left: 2.2 },
-      },
-      alternateRowStyles: {
-        fillColor: [252, 250, 247],
+        fontSize: 6.1,
+        cellPadding: { top: 1.8, right: 2.2, bottom: 1.8, left: 2.2 },
       },
       columnStyles: {
-        0: { cellWidth: 28, fontStyle: 'bold', halign: 'center' },
-        1: { cellWidth: 66, fontStyle: 'bold' },
-        2: { cellWidth: 40 },
-        3: { cellWidth: 58 },
-        4: { cellWidth: 388 },
+        0: { cellWidth: 32, fontStyle: 'bold', halign: 'center' },
+        1: { cellWidth: 182 },
+        2: { cellWidth: 183 },
+        3: { cellWidth: 183 },
       },
       didParseCell: (hookData) => {
         if (hookData.section === 'body') {
-          const row = maasam.rows[hookData.row.index];
+          const dayIndex = Math.floor(hookData.row.index / 2);
+          const isSubRowOne = hookData.row.index % 2 === 0;
+          const row = maasam.rows[dayIndex];
+
           if (row && row.dayOfWeek === 0) {
             hookData.cell.styles.fillColor = [254, 245, 245];
-            if (hookData.column.index === 2) {
-              hookData.cell.styles.textColor = [153, 27, 27];
-              hookData.cell.styles.fontStyle = 'bold';
-            }
+          } else if (dayIndex % 2 === 1) {
+            hookData.cell.styles.fillColor = [252, 250, 247];
+          } else {
+            hookData.cell.styles.fillColor = [255, 255, 255];
+          }
+
+          if (isSubRowOne && hookData.column.index === 1) {
+            hookData.cell.styles.fontStyle = 'bold';
+          }
+          if (isSubRowOne && hookData.column.index === 2 && row && row.dayOfWeek === 0) {
+            hookData.cell.styles.textColor = [153, 27, 27];
+            hookData.cell.styles.fontStyle = 'bold';
           }
         }
       },

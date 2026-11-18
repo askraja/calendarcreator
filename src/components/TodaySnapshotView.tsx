@@ -12,12 +12,7 @@ import {
 } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
-import { getFestivalsForYear } from '../utils/festivals';
-import {
-  calculateAzhvarAnniversaries,
-  calculateAcharyaAnniversaries,
-  calculatePontiffAnniversaries,
-} from '../utils/sndgData';
+import { buildAnnualSpecialsMap, getSpecialItemsForDay } from '../utils/specialObservances';
 import { useLanguage, SUPPORTED_LANGUAGES, SupportedLanguage } from '../context/LanguageContext';
 import { SafeDatePicker } from './SafeDatePicker';
 import {
@@ -36,7 +31,6 @@ import {
   getLocalizedYoga,
   getLocalizedKarana,
   getLocalizedRashi,
-  getLocalizedObservanceBadge,
   formatLocalizedNazhigai,
   SUN_MOON_LABELS,
   MUHURTHAM_TERMS,
@@ -93,80 +87,15 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
   );
 
   // Memoize annual special observances per (year, location) so day navigation is instantaneous
-  const annualSpecialsByDate = useMemo(() => {
-    const map = new Map<string, string[]>();
-    const pushItem = (dateStr: string, label: string) => {
-      if (!dateStr || !label) return;
-      const existing = map.get(dateStr) || [];
-      if (!existing.some((x) => x.toLowerCase() === label.toLowerCase())) {
-        existing.push(label);
-        map.set(dateStr, existing);
-      }
-    };
+  const annualSpecialsByDate = useMemo(
+    () => buildAnnualSpecialsMap(year, currentLocation, language),
+    [year, currentLocation, language]
+  );
 
-    try {
-      const festivals = getFestivalsForYear(year, currentLocation);
-      for (const f of festivals) {
-        const display =
-          language === 'ta' && f.nameTamil
-            ? `${f.nameEnglish} (${f.nameTamil})`
-            : f.nameEnglish;
-        pushItem(f.date, display);
-      }
-    } catch {
-      // Safe fallback
-    }
-
-    try {
-      const azhvars = calculateAzhvarAnniversaries(year, currentLocation);
-      for (const a of azhvars) {
-        pushItem(a.dateStr, `${a.azhvar.nameEnglish} Thirunakshatram`);
-      }
-      const acharyas = calculateAcharyaAnniversaries(year, currentLocation);
-      for (const c of acharyas) {
-        pushItem(c.dateStr, `${c.acharya.nameEnglish} Thirunakshatram`);
-      }
-      const pontiffs = calculatePontiffAnniversaries(year, currentLocation);
-      for (const p of pontiffs) {
-        pushItem(p.dateStr, `${p.pontiff.nameEnglish} (${p.pontiff.muttNameEnglish})`);
-      }
-    } catch {
-      // Safe fallback
-    }
-
-    return map;
-  }, [year, currentLocation, language]);
-
-  const specialItemsForDay = useMemo(() => {
-    const combined: string[] = [];
-    const seenLower = new Set<string>();
-
-    const addUnique = (text: string) => {
-      const cleaned = text.trim();
-      if (!cleaned) return;
-      const key = cleaned.toLowerCase();
-      if (seenLower.has(key)) return;
-      // Avoid duplicating substring overlap like "Ekadashi" when "Vaishnava Ekadashi..." already covers it
-      for (const existing of seenLower) {
-        if (existing.includes(key) || key.includes(existing)) {
-          return;
-        }
-      }
-      seenLower.add(key);
-      combined.push(cleaned);
-    };
-
-    const annualForDate = annualSpecialsByDate.get(panchangam.date) || [];
-    for (const item of annualForDate) {
-      addUnique(item);
-    }
-
-    for (const obs of panchangam.specialObservances || []) {
-      addUnique(getLocalizedObservanceBadge(obs, language));
-    }
-
-    return combined;
-  }, [annualSpecialsByDate, panchangam.date, panchangam.specialObservances, language]);
+  const specialItemsForDay = useMemo(
+    () => getSpecialItemsForDay(annualSpecialsByDate, panchangam, language),
+    [annualSpecialsByDate, panchangam, language]
+  );
 
   // City / Geo-Location Input State
   const [cityQuery, setCityQuery] = useState<string>(currentLocation.name);
