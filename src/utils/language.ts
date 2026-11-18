@@ -22,14 +22,39 @@ export const TITLE_BAR_SUBTITLES: Record<SupportedLanguage, string> = {
   bn: 'শ্রী বৈষ্ণব পঞ্জিকা (বাক্য / দৃকসিদ্ধান্ত)',
 };
 
-// 1. Daily Panchangam
-// 2. Monthly Panchangam
-// 3. Vaishnavite Festivals
-// 4. SNDG Critical Dates
-// 5. Tarabalam / Chandrabalam
-// 6. Tarpanam Days
-// 7. Samvatsara Panchangam
+// 1. Today Snapshot (Default)
+// 2. Daily Panchangam
+// 3. Monthly Panchangam
+// 4. Vaishnavite Festivals
+// 5. SNDG Critical Dates
+// 6. Tarabalam / Chandrabalam
+// 7. Tarpanam Days
+// 8. Samvatsara Panchangam
 export const NAV_TABS: LocalizedNavTab[] = [
+  {
+    id: 'snapshot',
+    label: 'Today Snapshot',
+    shortLabel: 'Snapshot',
+    translations: {
+      ta: 'இன்றைய சுருக்கம்',
+      en: 'Daily Overview',
+      sa: 'अद्यतन-सङ्ग्रहः',
+      te: 'నేటి సంగ్రహం',
+      kn: 'ಇಂದಿನ ಸಾರಾಂಶ',
+      ml: 'ഇന്നത്തെ സംഗ്രഹം',
+      mr: 'आजचा सारांश',
+      bn: 'আজকের সংক্ষেপ',
+    },
+    shortTranslations: {
+      ta: 'சுருக்கம்',
+      sa: 'सङ्ग्रहः',
+      te: 'నేటిది',
+      kn: 'ಇಂದು',
+      ml: 'ഇന്ന്',
+      mr: 'आज',
+      bn: 'আজ',
+    },
+  },
   {
     id: 'daily',
     label: 'Daily Panchangam',

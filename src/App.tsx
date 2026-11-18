@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { WindowChrome } from './components/WindowChrome';
 import { DailyView } from './components/DailyView';
+import { TodaySnapshotView } from './components/TodaySnapshotView';
 import { TarabalamView } from './components/TarabalamView';
 import { FestivalsView } from './components/FestivalsView';
 import { SNDGView } from './components/SNDGView';
@@ -14,14 +15,23 @@ import { PanchangamMonthView } from './components/PanchangamMonthView';
 import { SamvatsaraPanchangamView } from './components/SamvatsaraPanchangamView';
 import { DmgInstallerModal } from './components/DmgInstallerModal';
 import { AboutModal } from './components/AboutModal';
-import { DEFAULT_LOCATION } from './utils/locations';
+import {
+  DEFAULT_LOCATION,
+  loadSavedDefaultLocation,
+  saveDefaultLocation,
+} from './utils/locations';
 import { LocationPreset } from './types/panchangam';
 import { LanguageProvider } from './context/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
-  const [currentLocation, setCurrentLocation] = useState<LocationPreset>(DEFAULT_LOCATION);
-  const [activeTab, setActiveTab] = useState<string>('daily');
+  const [savedDefaultLocation, setSavedDefaultLocation] = useState<LocationPreset | null>(() =>
+    loadSavedDefaultLocation()
+  );
+  const [currentLocation, setCurrentLocation] = useState<LocationPreset>(
+    () => loadSavedDefaultLocation() || DEFAULT_LOCATION
+  );
+  const [activeTab, setActiveTab] = useState<string>('snapshot');
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [isDmgModalOpen, setIsDmgModalOpen] = useState<boolean>(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState<boolean>(false);
@@ -35,6 +45,16 @@ export default function App() {
       });
     }
   }, []);
+
+  const handleToggleDefaultLocation = (makeDefault: boolean, loc: LocationPreset) => {
+    if (makeDefault) {
+      saveDefaultLocation(loc);
+      setSavedDefaultLocation(loc);
+    } else {
+      saveDefaultLocation(null);
+      setSavedDefaultLocation(null);
+    }
+  };
 
   const handleSelectTab = (tab: string) => {
     if (tab === 'festivals') {
@@ -64,6 +84,17 @@ export default function App() {
         {/* Main View Container */}
         <main className="flex-1 pt-1.5 sm:pt-4 lg:pt-6 pb-6 sm:pb-8 px-2.5 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">
           <ErrorBoundary onResetDate={() => setSelectedDate(new Date())}>
+            {activeTab === 'snapshot' && (
+              <TodaySnapshotView
+                currentLocation={currentLocation}
+                savedDefaultLocation={savedDefaultLocation}
+                onSelectLocation={setCurrentLocation}
+                onToggleDefaultLocation={handleToggleDefaultLocation}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+              />
+            )}
+
             {activeTab === 'daily' && (
               <DailyView
                 currentLocation={currentLocation}

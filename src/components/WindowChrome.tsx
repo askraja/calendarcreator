@@ -195,11 +195,15 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
         <div className="flex items-center bg-white border border-[#DDD5C9] rounded-md px-1.5 py-0.5 shadow-2xs text-xs text-[#2C2723]">
           <MapPin className="w-3.5 h-3.5 text-[#D97757] mr-1.5 shrink-0" />
           <select
-            value={currentLocation.id.startsWith('custom') ? 'custom' : currentLocation.id}
+            value={
+              LOCATION_PRESETS.some((l) => l.id === currentLocation.id)
+                ? currentLocation.id
+                : currentLocation.id
+            }
             onChange={(e) => {
               if (e.target.value === 'custom') {
                 setShowCustomLocModal(true);
-              } else {
+              } else if (e.target.value !== currentLocation.id) {
                 const found = LOCATION_PRESETS.find((l) => l.id === e.target.value);
                 if (found) onSelectLocation(found);
               }
@@ -207,6 +211,13 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
             className="bg-transparent border-none text-xs font-medium text-[#2C2723] focus:outline-hidden cursor-pointer max-w-[140px] sm:max-w-none"
             title="Change Panchangam Location"
           >
+            {!LOCATION_PRESETS.some((l) => l.id === currentLocation.id) && (
+              <optgroup label="Selected City">
+                <option value={currentLocation.id}>
+                  {currentLocation.name} ({currentLocation.stateCountry})
+                </option>
+              </optgroup>
+            )}
             <optgroup label="Default Location">
               <option value="seattle">Seattle, USA (Default)</option>
             </optgroup>
