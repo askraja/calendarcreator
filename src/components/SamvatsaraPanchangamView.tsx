@@ -8,6 +8,7 @@ import {
   Loader2,
   RotateCcw,
   CalendarRange,
+  Sparkles,
 } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
 import { getSamvatsaraForDate } from '../utils/astronomy';
@@ -402,9 +403,9 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
     dataset.maasams.every((m) => collapsedMaasams[m.maasamIndex]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 pb-12">
+    <div className="max-w-7xl mx-auto space-y-2 sm:space-y-4 pb-6 sm:pb-12">
       {/* Top Navigation & PDF Export Bar */}
-      <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -495,8 +496,8 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
       </div>
 
       {/* Samvatsaram Overview Header & Quick Maasam Jump Bar */}
-      <div className="bg-linear-to-r from-[#FAF3ED] via-white to-[#FAF3ED] rounded-xl p-4 shadow-xs border border-[#EADBCE] space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE9E0] pb-2.5">
+      <div className="bg-linear-to-r from-[#FAF3ED] via-white to-[#FAF3ED] rounded-xl p-2.5 sm:p-4 shadow-xs border border-[#EADBCE] space-y-2 sm:space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-[#EFE9E0] pb-1.5 sm:pb-2.5">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#C15F3D] block">
               {labels.title} • {dataset.firstDateStr} – {dataset.lastDateStr}
@@ -524,7 +525,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
           <span className="text-[10px] font-bold uppercase tracking-wider text-[#70675E] block mb-1.5">
             {labels.jumpToMaasam}:
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1 sm:gap-1.5">
             {dataset.maasams.map((m) => {
               const localMaasam = getLocalizedSolarMonth(m.maasamIndex, language).name;
               const isCurrentMaasam =
@@ -556,7 +557,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
       </div>
 
       {/* 12 Maasam Sections */}
-      <div className="space-y-5">
+      <div className="space-y-2.5 sm:space-y-5">
         {dataset.maasams.map((maasam) => {
           const isCollapsed = !!collapsedMaasams[maasam.maasamIndex];
           const maasamLocal = getLocalizedSolarMonth(maasam.maasamIndex, language).name;
@@ -595,7 +596,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
               <button
                 type="button"
                 onClick={() => toggleMaasamCollapse(maasam.maasamIndex)}
-                className="w-full text-left bg-linear-to-r from-[#FAF3ED] via-[#FDFBF8] to-[#FAF3ED] px-4 py-3 border-b border-[#E5DDD2] flex flex-wrap items-center justify-between gap-2 hover:bg-[#FAF1E8] transition-colors cursor-pointer"
+                className="w-full text-left bg-linear-to-r from-[#FAF3ED] via-[#FDFBF8] to-[#FAF3ED] px-2.5 py-2 sm:px-4 sm:py-3 border-b border-[#E5DDD2] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 hover:bg-[#FAF1E8] transition-colors cursor-pointer"
               >
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="px-2 py-0.5 rounded bg-[#C15F3D] text-white text-[10px] font-bold uppercase tracking-wider">
@@ -637,20 +638,20 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                       <tr className="bg-[#F7F4EE] border-b border-[#E2D9CC] text-[11px] font-bold uppercase tracking-wider text-[#5C5248]">
                         <th
                           rowSpan={2}
-                          className="py-2 px-2.5 sm:px-3 border-r border-[#E2D9CC] whitespace-nowrap align-middle w-[74px] sm:w-[110px]"
+                          className="py-1.5 sm:py-2 px-1.5 sm:px-3 border-r border-[#E2D9CC] whitespace-nowrap align-middle w-[66px] sm:w-[110px]"
                         >
                           {labels.julianDate}
                         </th>
-                        <th className="py-2 px-2.5 sm:px-3 border-r border-[#E2D9CC]">
+                        <th className="py-1.5 sm:py-2 px-1.5 sm:px-3 border-r border-[#E2D9CC]">
                           {labels.maasamDate}
                         </th>
-                        <th className="py-2 px-2.5 sm:px-3 border-r border-[#E2D9CC]">
+                        <th className="py-1.5 sm:py-2 px-1.5 sm:px-3 border-r border-[#E2D9CC]">
                           {labels.dayOfWeek}
                         </th>
-                        <th className="py-2 px-2.5 sm:px-3">{labels.vasaram}</th>
+                        <th className="py-1.5 sm:py-2 px-1.5 sm:px-3">{labels.vasaram}</th>
                       </tr>
                       <tr className="bg-[#FAF8F4] border-b border-[#D8CFC2] text-[10px] font-semibold text-[#7A7065]">
-                        <th colSpan={3} className="py-1 px-2.5 sm:px-3 tracking-normal normal-case">
+                        <th colSpan={3} className="py-0.5 sm:py-1 px-1.5 sm:px-3 tracking-normal normal-case">
                           {labels.details}
                         </th>
                       </tr>
@@ -742,9 +743,12 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                           panchangam,
                           language
                         );
+                        const hasSpecial = specialItems.length > 0;
 
                         const dayBlockTone = isToday
                           ? 'bg-[#FFF5EC] hover:bg-[#FFECDC]'
+                          : hasSpecial
+                          ? 'bg-[#EFF8F1] hover:bg-[#E2F3E6]'
                           : isSunday
                           ? 'bg-red-50/35 hover:bg-red-50/60'
                           : idx % 2 === 1
@@ -762,17 +766,21 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                             <tr className="align-top">
                               <td
                                 rowSpan={2}
-                                className="py-2 px-2.5 sm:px-3 border-r border-b border-[#D8CFC2] font-mono font-bold text-[#1F1B18] whitespace-nowrap align-top bg-black/[0.015]"
+                                className={`py-1.5 sm:py-2 px-1.5 sm:px-3 border-r border-b border-[#D8CFC2] font-mono font-bold whitespace-nowrap align-top ${
+                                  hasSpecial
+                                    ? 'border-l-[3px] border-l-[#1B5E20] bg-[#E3F3E6] text-[#14532D]'
+                                    : 'bg-black/[0.015] text-[#1F1B18]'
+                                }`}
                               >
                                 <span className="block">{mmdd}</span>
                                 {isToday && (
-                                  <span className="mt-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-sans font-bold uppercase bg-[#D97757] text-white">
+                                  <span className="mt-0.5 sm:mt-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-sans font-bold uppercase bg-[#D97757] text-white">
                                     Today
                                   </span>
                                 )}
                               </td>
 
-                              <td className="pt-2 pb-1.5 px-2.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
+                              <td className="pt-1.5 pb-1 sm:pt-2 sm:pb-1.5 px-1.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
                                 <span className="font-semibold text-[#1F1B18] block">
                                   {panchangam.solarMonth.nameSanskrit}{' '}
                                   {panchangam.solarMonth.dayOfMonth}
@@ -784,7 +792,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                                 )}
                               </td>
 
-                              <td className="pt-2 pb-1.5 px-2.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
+                              <td className="pt-1.5 pb-1 sm:pt-2 sm:pb-1.5 px-1.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
                                 <span
                                   className={`font-semibold block ${
                                     isSunday ? 'text-[#991B1B]' : 'text-[#1F1B18]'
@@ -799,7 +807,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                                 )}
                               </td>
 
-                              <td className="pt-2 pb-1.5 px-2.5 sm:px-3 border-b border-dashed border-[#ECE4D8] align-top">
+                              <td className="pt-1.5 pb-1 sm:pt-2 sm:pb-1.5 px-1.5 sm:px-3 border-b border-dashed border-[#ECE4D8] align-top">
                                 <span className="font-semibold text-[#1F1B18] block">
                                   {panchangam.dayOfWeekSanskrit}
                                 </span>
@@ -815,7 +823,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                             <tr>
                               <td
                                 colSpan={3}
-                                className="pt-1.5 pb-2.5 px-2.5 sm:px-3 border-b border-[#D8CFC2] text-[11.5px] leading-relaxed text-[#2C2723]"
+                                className="pt-1 pb-1.5 sm:pt-1.5 sm:pb-2.5 px-1.5 sm:px-3 border-b border-[#D8CFC2] text-[11px] sm:text-[11.5px] leading-snug sm:leading-relaxed text-[#2C2723]"
                               >
                                 <div>
                                   <span className="font-semibold text-[#8B3216]">
@@ -880,12 +888,17 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                                   {panchangam.muhurtham.abhijitMuhurtham.start}–
                                   {panchangam.muhurtham.abhijitMuhurtham.end}
                                   {specialItems.length > 0 && (
-                                    <>
-                                      {', '}
-                                      <span className="font-bold text-[#1B5E20]">
-                                        {specialItems.join(' • ')}
-                                      </span>
-                                    </>
+                                    <span className="inline-flex flex-wrap items-center gap-1 ml-1 align-baseline">
+                                      {specialItems.map((item, sIdx) => (
+                                        <span
+                                          key={sIdx}
+                                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#D4EEDC] border border-[#7EC492] font-bold text-[#1B5E20] leading-tight"
+                                        >
+                                          <Sparkles className="w-2.5 h-2.5 text-[#1B5E20] shrink-0" />
+                                          <span>{item}</span>
+                                        </span>
+                                      ))}
+                                    </span>
                                   )}
                                 </div>
                               </td>

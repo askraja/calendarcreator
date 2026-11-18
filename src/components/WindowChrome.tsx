@@ -10,6 +10,8 @@ import thirumanLogoSrc from '../assets/ThirumanLogo.jpg';
 interface WindowChromeProps {
   currentLocation: LocationPreset;
   onSelectLocation: (loc: LocationPreset) => void;
+  isDefaultLocationSticky: boolean;
+  onToggleDefaultLocation: (makeDefault: boolean, loc: LocationPreset) => void;
   activeTab: string;
   onSelectTab: (tab: string) => void;
   onOpenDmgModal?: () => void;
@@ -106,6 +108,8 @@ function ThirumanIcon({ className = "w-16 h-7" }: { className?: string }) {
 export const WindowChrome: React.FC<WindowChromeProps> = ({
   currentLocation,
   onSelectLocation,
+  isDefaultLocationSticky,
+  onToggleDefaultLocation,
   activeTab,
   onSelectTab,
   onOpenDmgModal,
@@ -142,35 +146,35 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
   return (
     <header 
       className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DFD5] shadow-xs"
-      style={{ paddingTop: 'max(calc(0.45in - 3mm), calc(env(safe-area-inset-top, 0px) + 0.2in - 3mm))' }}
+      style={{ paddingTop: 'max(calc(0.45in - 8mm), env(safe-area-inset-top, 0px))' }}
     >
       {/* Centered Top Title Bar */}
-      <div className="flex flex-col items-center justify-center text-center px-4 pt-4 pb-2.5 border-b border-[#EFE9E0]">
+      <div className="flex flex-col items-center justify-center text-center px-2 sm:px-4 pt-2 sm:pt-3.5 pb-1.5 sm:pb-2.5 border-b border-[#EFE9E0]">
         <h1 className="flex flex-col items-center tracking-tight">
-          <span className="text-[15px] sm:text-base font-bold text-[#2C2723] flex items-center justify-center gap-2.5">
+          <span className="text-[15px] sm:text-base font-bold text-[#2C2723] flex items-center justify-center gap-2">
             <div className="flex items-center justify-center overflow-hidden">
               {!logoError ? (
                 <img
                   src={thirumanLogoSrc}
                   alt="Shri Vaishnava Panchangam Logo"
-                  className="w-40 h-8 sm:w-56 sm:h-10 object-contain shrink-0"
+                  className="w-36 h-7 sm:w-56 sm:h-10 object-contain shrink-0"
                   onError={() => setLogoError(true)}
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <ThirumanIcon className="w-18 h-7 sm:w-22 sm:h-8 shrink-0" />
+                <ThirumanIcon className="w-16 h-6 sm:w-22 sm:h-8 shrink-0" />
               )}
             </div>
             <span>Shri Vaishnava Panchangam</span>
           </span>
-          <span className="text-[#8C827A] font-normal font-serif italic text-xs mt-0.5">
+          <span className="text-[#8C827A] font-normal font-serif italic text-[11px] sm:text-xs mt-0.5">
             {TITLE_BAR_SUBTITLES[language]}
           </span>
         </h1>
       </div>
 
       {/* Selector Controls Row below Title Bar */}
-      <div className="flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 border-b border-[#EFE9E0] bg-[#FAF8F5]/50">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1 sm:py-1.5 border-b border-[#EFE9E0] bg-[#FAF8F5]/50">
         {/* In-app PWA install trigger for Google Pixel 9 & smartphones */}
         <PWAInstallButton />
 
@@ -260,6 +264,26 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
           </button>
         </div>
 
+        {/* Geolocation System Default Checkbox (persists across app launches until unchecked) */}
+        <label
+          htmlFor="banner-default-location-checkbox"
+          className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md border shadow-2xs text-xs font-medium transition-colors cursor-pointer select-none ${
+            isDefaultLocationSticky
+              ? 'bg-[#FFF5EC] border-[#D97757] text-[#8B3216]'
+              : 'bg-white border-[#DDD5C9] text-[#2C2723] hover:border-[#C9BFB0]'
+          }`}
+          title="Keep this Geolocation as the system default every time the app opens, until unchecked"
+        >
+          <input
+            id="banner-default-location-checkbox"
+            type="checkbox"
+            checked={isDefaultLocationSticky}
+            onChange={(e) => onToggleDefaultLocation(e.target.checked, currentLocation)}
+            className="w-3.5 h-3.5 accent-[#C15F3D] rounded cursor-pointer"
+          />
+          <span className="whitespace-nowrap">Default Geolocation</span>
+        </label>
+
         {/* Ghati / Nazhigai Toggle Switch (top right next to location selection) */}
         <button
           type="button"
@@ -290,7 +314,7 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
       </div>
 
       {/* Segmented Navigation Tab Bar (macOS Native Appearance) */}
-      <div className="px-2 sm:px-4 pt-0.5 pb-1 sm:py-1 flex items-center justify-center relative overflow-x-auto scrollbar-none w-full">
+      <div className="px-1.5 sm:px-4 pt-0.5 pb-1 flex items-center justify-center relative overflow-x-auto scrollbar-none w-full">
         <div className="nav-tabs-bar p-0.5 bg-[#EDE6DC] rounded-lg gap-0.5 border border-[#DFD7CC]/80">
           {NAV_TABS.map((tab, index) => {
             const isActive = activeTab === tab.id;

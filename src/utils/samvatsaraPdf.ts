@@ -250,7 +250,12 @@ export function buildSamvatsaraPdfDoc(
           const isSubRowOne = hookData.row.index % 2 === 0;
           const row = maasam.rows[dayIndex];
 
-          if (row && row.dayOfWeek === 0) {
+          const hasSpecial =
+            row ? getSpecialItemsForDay(specialsByDate, row.panchangam, 'en').length > 0 : false;
+
+          if (hasSpecial) {
+            hookData.cell.styles.fillColor = [237, 247, 239];
+          } else if (row && row.dayOfWeek === 0) {
             hookData.cell.styles.fillColor = [254, 245, 245];
           } else if (dayIndex % 2 === 1) {
             hookData.cell.styles.fillColor = [252, 250, 247];

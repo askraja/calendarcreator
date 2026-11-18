@@ -261,10 +261,10 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4 pb-12">
+    <div className="max-w-6xl mx-auto space-y-2 sm:space-y-4 pb-6 sm:pb-12">
       {/* Top Banner */}
-      <div className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9]">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+      <div className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9]">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:gap-4 sm:mb-4">
           <div>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#D97757]/10 text-[#C15F3D]">
               Pitru Karyam & Tarpanam
@@ -295,7 +295,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
         </div>
 
         {/* 6 Subtabs - fully responsive wrap layout with Shraardham Calculator as the last subtab */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#EFE9E0]">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-2 sm:pt-3 border-t border-[#EFE9E0]">
           {subtabKeys.map((tabKey) => {
             const isSelected = activeSubtab === tabKey;
             const tabData = TARPANAM_SUBTABS_LOCALIZED[tabKey];
@@ -321,9 +321,9 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
 
       {/* SUBTAB 1: ALL TARPANAM DATES (CHRONOLOGICAL AGGREGATION) */}
       {activeSubtab === 'all_tarpanam' && (
-        <div className="space-y-4">
+        <div className="space-y-2 sm:space-y-4">
           {/* Header Info & Mandatory Note */}
-          <div className="bg-[#FAF3ED] p-4.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] space-y-3">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-4.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] space-y-2 sm:space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-bold text-[#C15F3D] text-sm flex items-center gap-1.5">
@@ -346,8 +346,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
           </div>
 
           {/* Search and Category Filters Bar */}
-          <div className="bg-white rounded-xl p-3.5 shadow-2xs border border-[#E8E2D9] space-y-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-2.5 sm:p-3.5 shadow-2xs border border-[#E8E2D9] space-y-2 sm:space-y-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
               {/* Category Filter Pills */}
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 <button
@@ -417,7 +417,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
           </div>
 
           {/* Chronological List of Events */}
-          <div className="space-y-2.5">
+          <div className="space-y-1.5 sm:space-y-2.5">
             {filteredAllTarpanamList.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-xl border border-[#E8E2D9] text-xs text-[#8C827A]">
                 No Tarpanam dates match your current filter or search criteria for {selectedYear}.
@@ -438,7 +438,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
                 return (
                   <div
                     key={`${item.id}-${idx}`}
-                    className="bg-white rounded-xl p-3.5 sm:p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5"
+                    className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3.5"
                   >
                     {/* Left: Date badge + Details */}
                     <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
@@ -513,8 +513,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
 
       {/* SUBTAB 2: AMAVASYA */}
       {activeSubtab === 'amavasya' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
             <h3 className="font-bold text-[#C15F3D] text-sm mb-1 flex items-center gap-1.5">
               <Moon className="w-4 h-4 text-[#D97757]" />
               Amavasya Tarpanam Vidhi & Significance
@@ -526,7 +526,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
             {amavasyaList.map((item) => {
               const dateObj = new Date(item.date + 'T12:00:00');
               const amavasyaTitle = getLocalizedAmavasyaTitle(item.solarMonthIndex, language);
@@ -535,7 +535,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
+                  className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
@@ -591,8 +591,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
 
       {/* SUBTAB 3: MAASA PIRAPPU (SANKRANTI) */}
       {activeSubtab === 'maasa_pirappu' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
             <h3 className="font-bold text-[#C15F3D] text-sm mb-1 flex items-center gap-1.5">
               <Sun className="w-4 h-4 text-[#D97757]" />
               Solar Ingress (Maasa Sankranti) Punyakalam
@@ -604,7 +604,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
             {maasaPirappuList.map((m) => {
               const dStr = m.date || m.approxDate;
               const dateObj = new Date(dStr + 'T12:00:00');
@@ -613,7 +613,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
               return (
                 <div
                   key={m.id}
-                  className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] flex flex-col justify-between"
+                  className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
@@ -664,8 +664,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
 
       {/* SUBTAB 4: MAHALAYA PAKSHA (15 DAYS) */}
       {activeSubtab === 'mahalaya' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
             <h3 className="font-bold text-[#C15F3D] text-sm mb-1 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-[#D97757]" />
               {language === 'en'
@@ -678,7 +678,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
             {mahalayaDays.map((day) => {
               const dStr = day.date || day.approxDate;
               const dateObj = new Date(dStr + 'T12:00:00');
@@ -687,7 +687,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
               return (
                 <div
                   key={`${day.tithiNumber}-${dStr}`}
-                  className="bg-white rounded-xl p-3.5 shadow-2xs border border-[#E8E2D9] flex flex-col justify-between"
+                  className="bg-white rounded-xl p-2.5 sm:p-3.5 shadow-2xs border border-[#E8E2D9] flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
@@ -737,8 +737,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
 
       {/* SUBTAB 5: ECLIPSE (GRAHANA TARPANAM) */}
       {activeSubtab === 'eclipse' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
             <h3 className="font-bold text-[#C15F3D] text-sm mb-1 flex items-center gap-1.5">
               <Shield className="w-4 h-4 text-[#D97757]" />
               {language === 'en'
@@ -751,7 +751,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-2 sm:space-y-4">
             {eclipseList.map((e) => {
               const dateObj = new Date(e.date + 'T12:00:00');
               const eclipseTypeObj = getLocalizedEclipseType(e.type, language);
@@ -759,7 +759,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
               return (
                 <div
                   key={e.id}
-                  className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9] space-y-3"
+                  className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9] space-y-2 sm:space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE9E0] pb-2.5">
                     <div>
@@ -784,7 +784,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-1.5 sm:gap-3 text-xs">
                     <div className="p-2.5 bg-[#FAF8F5] rounded border border-[#EDE5DA]">
                       <span className="text-[10px] font-bold text-[#8C827A] uppercase block">
                         {VIEW_UI_LABELS.sparshaKalam[language] || VIEW_UI_LABELS.sparshaKalam.en}
@@ -839,8 +839,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
 
       {/* SUBTAB 6: SHRAARDHAM CALCULATOR (MOVED AS THE LAST SUBTAB AS REQUESTED) */}
       {activeSubtab === 'shraddham' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
             <h3 className="font-bold text-[#C15F3D] text-sm mb-1 flex items-center gap-1.5">
               <Calculator className="w-4 h-4 text-[#D97757]" />
               Annual Shraardham Shastric Calculator (Aparahna Vyapini)
@@ -850,9 +850,9 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 sm:gap-5">
             {/* Input Form */}
-            <div className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9] space-y-4">
+            <div className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9] space-y-2.5 sm:space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-[#EFE9E0]">
                 <Calculator className="w-4 h-4 text-[#D97757]" />
                 <h3 className="text-sm font-bold text-[#2C2723]">
@@ -907,8 +907,8 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
             </div>
 
             {/* Calculated Result Card & Vedic Shraardham Guidelines */}
-            <div className="lg:col-span-2 space-y-4">
-              <div className="bg-linear-to-r from-[#FAF3ED] to-white rounded-xl p-5 shadow-xs border border-[#EADBCE]">
+            <div className="lg:col-span-2 space-y-2 sm:space-y-4">
+              <div className="bg-linear-to-r from-[#FAF3ED] to-white rounded-xl p-2.5 sm:p-5 shadow-xs border border-[#EADBCE]">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#C15F3D] block">
                   Calculated Shraardham Day for {selectedYear}:
                 </span>
@@ -922,7 +922,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
                   Rule Applied: <strong>{calculatedShraddhamResult.shastraRule}</strong>
                 </p>
 
-                <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-[#EFE9E0]">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mt-2.5 pt-2 sm:mt-4 sm:pt-3 border-t border-[#EFE9E0]">
                   <div className="p-2.5 bg-white rounded-lg border border-[#EDE5DA]">
                     <span className="text-[10px] font-bold uppercase text-[#8C827A] block">
                       {VIEW_UI_LABELS.kutapaMuhurtham[language] || VIEW_UI_LABELS.kutapaMuhurtham.en}
@@ -955,7 +955,7 @@ export const TarpanamView: React.FC<TarpanamViewProps> = ({
               </div>
 
               {/* Strict Aparahna Kalam Rules */}
-              <div className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9] space-y-3">
+              <div className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9] space-y-2 sm:space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#2C2723]">
                   Fundamental Shastric Rules of Shraardham
                 </h4>

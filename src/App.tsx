@@ -19,14 +19,16 @@ import {
   DEFAULT_LOCATION,
   loadSavedDefaultLocation,
   saveDefaultLocation,
+  loadDefaultLocationSticky,
+  saveDefaultLocationSticky,
 } from './utils/locations';
 import { LocationPreset } from './types/panchangam';
 import { LanguageProvider } from './context/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
-  const [savedDefaultLocation, setSavedDefaultLocation] = useState<LocationPreset | null>(() =>
-    loadSavedDefaultLocation()
+  const [isDefaultLocationSticky, setIsDefaultLocationSticky] = useState<boolean>(() =>
+    loadDefaultLocationSticky()
   );
   const [currentLocation, setCurrentLocation] = useState<LocationPreset>(
     () => loadSavedDefaultLocation() || DEFAULT_LOCATION
@@ -46,14 +48,17 @@ export default function App() {
     }
   }, []);
 
-  const handleToggleDefaultLocation = (makeDefault: boolean, loc: LocationPreset) => {
-    if (makeDefault) {
+  const handleSelectLocation = (loc: LocationPreset) => {
+    setCurrentLocation(loc);
+    if (isDefaultLocationSticky) {
       saveDefaultLocation(loc);
-      setSavedDefaultLocation(loc);
-    } else {
-      saveDefaultLocation(null);
-      setSavedDefaultLocation(null);
     }
+  };
+
+  const handleToggleDefaultLocation = (makeDefault: boolean, loc: LocationPreset) => {
+    saveDefaultLocationSticky(makeDefault);
+    setIsDefaultLocationSticky(makeDefault);
+    saveDefaultLocation(makeDefault ? loc : null);
   };
 
   const handleSelectTab = (tab: string) => {
@@ -74,7 +79,9 @@ export default function App() {
         {/* Native macOS Window Header & Location Preset Bar */}
         <WindowChrome
           currentLocation={currentLocation}
-          onSelectLocation={setCurrentLocation}
+          onSelectLocation={handleSelectLocation}
+          isDefaultLocationSticky={isDefaultLocationSticky}
+          onToggleDefaultLocation={handleToggleDefaultLocation}
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
           onOpenDmgModal={() => setIsDmgModalOpen(true)}
@@ -82,14 +89,11 @@ export default function App() {
         />
 
         {/* Main View Container */}
-        <main className="flex-1 pt-1.5 sm:pt-4 lg:pt-6 pb-6 sm:pb-8 px-2.5 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 pt-1 sm:pt-3.5 lg:pt-5 pb-4 sm:pb-8 px-1.5 sm:px-5 lg:px-8 max-w-7xl w-full mx-auto">
           <ErrorBoundary onResetDate={() => setSelectedDate(new Date())}>
             {activeTab === 'snapshot' && (
               <TodaySnapshotView
                 currentLocation={currentLocation}
-                savedDefaultLocation={savedDefaultLocation}
-                onSelectLocation={setCurrentLocation}
-                onToggleDefaultLocation={handleToggleDefaultLocation}
                 selectedDate={selectedDate}
                 onChangeDate={setSelectedDate}
               />
@@ -173,7 +177,7 @@ export default function App() {
         />
 
         {/* Footer */}
-        <footer className="py-4 px-4 border-t border-[#EFE9E0] text-center text-xs text-[#7A7168] bg-white/60 font-serif space-y-1.5">
+        <footer className="py-2.5 sm:py-4 px-2.5 sm:px-4 border-t border-[#EFE9E0] text-center text-xs text-[#7A7168] bg-white/60 font-serif space-y-1 sm:space-y-1.5">
           <div>
             Sri Vaishnava Panchangam • Sauramana Solar Calendar • Anchored to 60-Year Samvatsara Cycle
           </div>

@@ -1,25 +1,15 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useMemo } from 'react';
 import {
-  Languages,
-  MapPin,
-  Search,
   Sunrise,
   Sunset,
   Moon,
   Sparkles,
-  Check,
-  Loader2,
 } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { buildAnnualSpecialsMap, getSpecialItemsForDay } from '../utils/specialObservances';
-import { useLanguage, SUPPORTED_LANGUAGES, SupportedLanguage } from '../context/LanguageContext';
+import { useLanguage, SupportedLanguage } from '../context/LanguageContext';
 import { SafeDatePicker } from './SafeDatePicker';
-import {
-  searchOfflineCities,
-  resolveCityGeoLocation,
-  isSameLocation,
-} from '../utils/locations';
 import {
   getLocalizedSamvatsara,
   getLocalizedAyanam,
@@ -38,9 +28,6 @@ import {
 
 interface TodaySnapshotViewProps {
   currentLocation: LocationPreset;
-  savedDefaultLocation: LocationPreset | null;
-  onSelectLocation: (loc: LocationPreset) => void;
-  onToggleDefaultLocation: (makeDefault: boolean, loc: LocationPreset) => void;
   selectedDate: Date;
   onChangeDate: (newDate: Date) => void;
 }
@@ -70,13 +57,10 @@ const PAKSHA_LOCALIZED: Record<'Shukla' | 'Krishna', Record<SupportedLanguage, s
 
 export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
   currentLocation,
-  savedDefaultLocation,
-  onSelectLocation,
-  onToggleDefaultLocation,
   selectedDate,
   onChangeDate,
 }) => {
-  const { language, setLanguage, showNazhigai } = useLanguage();
+  const { language, showNazhigai } = useLanguage();
   const validSelectedDate =
     !selectedDate || isNaN(selectedDate.getTime()) ? new Date() : selectedDate;
   const year = validSelectedDate.getFullYear();
@@ -97,74 +81,6 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
     [annualSpecialsByDate, panchangam, language]
   );
 
-  // City / Geo-Location Input State
-  const [cityQuery, setCityQuery] = useState<string>(currentLocation.name);
-  const [suggestions, setSuggestions] = useState<LocationPreset[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
-  const [isSearchingCity, setIsSearchingCity] = useState<boolean>(false);
-  const [cityStatusMessage, setCityStatusMessage] = useState<string | null>(null);
-  const cityContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setCityQuery(currentLocation.name);
-    setCityStatusMessage(null);
-  }, [currentLocation]);
-
-  useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (cityContainerRef.current && !cityContainerRef.current.contains(e.target as Node)) {
-        setShowSuggestions(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, []);
-
-  const isCurrentDefault = isSameLocation(currentLocation, savedDefaultLocation);
-
-  const handleCityInputChange = (val: string) => {
-    setCityQuery(val);
-    setCityStatusMessage(null);
-    const matches = searchOfflineCities(val, 8);
-    setSuggestions(matches);
-    setShowSuggestions(true);
-  };
-
-  const handlePickCity = (loc: LocationPreset) => {
-    onSelectLocation(loc);
-    setCityQuery(loc.name);
-    setShowSuggestions(false);
-    setCityStatusMessage(null);
-  };
-
-  const handleCitySearchSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = cityQuery.trim();
-    if (!trimmed) return;
-
-    setIsSearchingCity(true);
-    setCityStatusMessage(null);
-    try {
-      const results = await resolveCityGeoLocation(trimmed);
-      if (results.length === 0) {
-        setSuggestions([]);
-        setShowSuggestions(false);
-        setCityStatusMessage(`No coordinates found for "${trimmed}". Try a nearby major city.`);
-      } else if (results.length === 1 || results[0].name.toLowerCase() === trimmed.toLowerCase()) {
-        handlePickCity(results[0]);
-      } else {
-        setSuggestions(results);
-        setShowSuggestions(true);
-      }
-    } finally {
-      setIsSearchingCity(false);
-    }
-  };
-
-  const handleDefaultCheckboxChange = (checked: boolean) => {
-    onToggleDefaultLocation(checked, currentLocation);
-  };
-
   const formattedGregorianDate = validSelectedDate.toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'short',
@@ -180,146 +96,30 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
   const showLocalizedSecondary = language !== 'en';
 
   return (
-    <div className="max-w-5xl mx-auto pb-8">
-      <div className="bg-white rounded-2xl border border-[#E5DDD0] shadow-xs overflow-hidden divide-y divide-[#EFE9E0]">
-        {/* ROW 1: Date Navigation Arrows + Date Dropdowns + Language Selector */}
-        <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 bg-[#FDFBF7] flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-col gap-1 min-w-0">
-            <SafeDatePicker
-              selectedDate={selectedDate}
-              onChangeDate={onChangeDate}
-              showQuickJump={true}
-            />
-            <div className="text-xs text-[#5C5248] font-medium pl-0.5 tabular-nums">
-              {formattedGregorianDate}
+    <div className="max-w-5xl mx-auto pb-4 sm:pb-8">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E5DDD0] shadow-xs overflow-hidden divide-y divide-[#EFE9E0]">
+        {/* ROW 1: Date Navigation Arrows + Date Dropdowns */}
+        <div className="px-2.5 py-2 sm:px-5 sm:py-3 bg-[#FDFBF7] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2.5">
+          <SafeDatePicker
+            selectedDate={selectedDate}
+            onChangeDate={onChangeDate}
+            showQuickJump={true}
+          />
+          <div className="text-xs sm:text-right text-[#5C5248] font-medium tabular-nums">
+            <div>{formattedGregorianDate}</div>
+            <div className="text-[11px] text-[#7A7168]">
+              {currentLocation.name} ({currentLocation.stateCountry})
             </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
-            <label htmlFor="snapshot-language-select" className="sr-only">
-              Select Language
-            </label>
-            <div className="flex items-center bg-white border border-[#DDD5C9] rounded-lg px-2.5 min-h-[42px] sm:min-h-[38px] shadow-2xs text-xs text-[#2C2723]">
-              <Languages className="w-4 h-4 text-[#D97757] mr-2 shrink-0" />
-              <select
-                id="snapshot-language-select"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-                className="bg-transparent border-none text-xs sm:text-sm font-medium text-[#2C2723] focus:outline-hidden cursor-pointer pr-1"
-                title="Choose Display Language"
-              >
-                {SUPPORTED_LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* ROW 2: Geo Location City Entry + Default Location Checkbox */}
-        <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 bg-[#FAF8F5]/70" ref={cityContainerRef}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <form
-              onSubmit={handleCitySearchSubmit}
-              className="relative flex-1 flex items-center gap-1.5"
-            >
-              <div className="relative flex-1">
-                <MapPin className="w-4 h-4 text-[#D97757] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={cityQuery}
-                  onFocus={() => {
-                    setSuggestions(searchOfflineCities(cityQuery, 8));
-                    setShowSuggestions(true);
-                  }}
-                  onChange={(e) => handleCityInputChange(e.target.value)}
-                  placeholder="Enter city name (e.g. Chennai, Seattle, Cupertino)"
-                  aria-label="Enter city name for Panchangam location"
-                  className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 text-sm sm:text-xs font-medium text-[#1F1B18] bg-white border border-[#DDD5C9] rounded-lg focus:border-[#D97757] focus:outline-hidden"
-                />
-
-                {showSuggestions && suggestions.length > 0 && (
-                  <ul
-                    role="listbox"
-                    className="absolute z-40 left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-white border border-[#DDD5C9] rounded-lg shadow-lg divide-y divide-[#F3EDE4]"
-                  >
-                    {suggestions.map((city) => (
-                      <li key={city.id}>
-                        <button
-                          type="button"
-                          onClick={() => handlePickCity(city)}
-                          className="w-full text-left px-3 py-2.5 text-xs hover:bg-[#FAF3ED] transition-colors flex items-center justify-between gap-2 cursor-pointer"
-                        >
-                          <span className="font-semibold text-[#1F1B18]">
-                            {city.name}
-                            <span className="font-normal text-[#70675E]"> · {city.stateCountry}</span>
-                          </span>
-                          <span className="text-[11px] font-mono text-[#8C827A] tabular-nums shrink-0">
-                            {city.latitude.toFixed(2)}°, {city.longitude.toFixed(2)}°
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSearchingCity}
-                className="min-h-[44px] sm:min-h-[38px] px-3.5 rounded-lg bg-[#D97757] hover:bg-[#C15F3D] disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-                title="Look up city coordinates"
-              >
-                {isSearchingCity ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Search className="w-3.5 h-3.5" />
-                )}
-                <span>Set City</span>
-              </button>
-            </form>
-
-            {/* Default location checkbox */}
-            <label
-              htmlFor="snapshot-default-location-checkbox"
-              className="flex items-center gap-2 min-h-[44px] sm:min-h-[38px] px-2.5 py-1 rounded-lg border border-[#E5DDD0] bg-white cursor-pointer select-none shrink-0"
-            >
-              <input
-                id="snapshot-default-location-checkbox"
-                type="checkbox"
-                checked={isCurrentDefault}
-                onChange={(e) => handleDefaultCheckboxChange(e.target.checked)}
-                className="w-4 h-4 accent-[#C15F3D] rounded cursor-pointer"
-              />
-              <span className="text-xs font-medium text-[#2C2723] whitespace-nowrap">
-                Set as default location
-              </span>
-              {isCurrentDefault && (
-                <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-              )}
-            </label>
-          </div>
-
-          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#70675E] tabular-nums">
-            <span>
-              Active: <strong className="text-[#2C2723]">{currentLocation.name}</strong> ({currentLocation.stateCountry}) ·{' '}
-              {currentLocation.latitude.toFixed(2)}°N, {currentLocation.longitude.toFixed(2)}°E · {currentLocation.timezone}
-            </span>
-            {cityStatusMessage && (
-              <span className="text-[#991B1B] font-medium">{cityStatusMessage}</span>
-            )}
           </div>
         </div>
 
         {/* ROW 3: Special Observances for the Selected Day */}
         <div
-          className={`px-3.5 py-3 sm:px-5 sm:py-3.5 ${
+          className={`px-2.5 py-2 sm:px-5 sm:py-3 ${
             specialItemsForDay.length > 0 ? 'bg-[#FFFBF2]' : 'bg-white'
           }`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-3">
             <span className="text-xs font-semibold uppercase tracking-wide text-[#8B3216] flex items-center gap-1.5 shrink-0">
               <Sparkles className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
               <span>Special Today</span>
@@ -487,7 +287,7 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
 
         {/* ROW 15: Sunrise & Sunset on a SINGLE row */}
         <div className="grid grid-cols-2 divide-x divide-[#EFE9E0] bg-white">
-          <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div className="px-2.5 py-1.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
             <span className="text-xs font-semibold text-[#5C5248] flex items-center gap-1.5">
               <Sunrise className="w-3.5 h-3.5 text-amber-700 shrink-0" />
               <span>
@@ -500,7 +300,7 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
             </span>
           </div>
 
-          <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div className="px-2.5 py-1.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
             <span className="text-xs font-semibold text-[#5C5248] flex items-center gap-1.5">
               <Sunset className="w-3.5 h-3.5 text-orange-700 shrink-0" />
               <span>
@@ -516,7 +316,7 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
 
         {/* ROW 16: Moonrise & Moonset on a SINGLE row */}
         <div className="grid grid-cols-2 divide-x divide-[#EFE9E0] bg-white">
-          <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div className="px-2.5 py-1.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
             <span className="text-xs font-semibold text-[#5C5248] flex items-center gap-1.5">
               <Moon className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
               <span>
@@ -529,7 +329,7 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
             </span>
           </div>
 
-          <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div className="px-2.5 py-1.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
             <span className="text-xs font-semibold text-[#5C5248] flex items-center gap-1.5">
               <Moon className="w-3.5 h-3.5 text-slate-600 shrink-0" />
               <span>
@@ -649,9 +449,9 @@ const SnapshotRow: React.FC<SnapshotRowProps> = ({
 
   return (
     <div
-      className={`px-3.5 py-2.5 sm:px-5 sm:py-3 ${toneSurface} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4`}
+      className={`px-2.5 py-1.5 sm:px-5 sm:py-2.5 ${toneSurface} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4`}
     >
-      <div className="flex items-baseline gap-2 min-w-0">
+      <div className="flex items-baseline gap-1.5 sm:gap-2 min-w-0">
         <span className="text-xs sm:text-sm font-semibold text-[#5C5248] shrink-0">
           {label}
         </span>

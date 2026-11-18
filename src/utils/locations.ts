@@ -342,6 +342,7 @@ export async function resolveCityGeoLocation(cityQuery: string): Promise<Locatio
 }
 
 export const DEFAULT_LOCATION_STORAGE_KEY = 'sri_vaishnava_panchangam_default_location';
+export const DEFAULT_LOCATION_STICKY_KEY = 'sri_vaishnava_panchangam_default_location_sticky';
 
 export function loadSavedDefaultLocation(): LocationPreset | null {
   if (typeof window === 'undefined') return null;
@@ -373,6 +374,27 @@ export function saveDefaultLocation(location: LocationPreset | null): void {
     } else {
       window.localStorage.setItem(DEFAULT_LOCATION_STORAGE_KEY, JSON.stringify(location));
     }
+  } catch {
+    // Ignore storage quota/access errors
+  }
+}
+
+export function loadDefaultLocationSticky(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const flag = window.localStorage.getItem(DEFAULT_LOCATION_STICKY_KEY);
+    if (flag === 'true') return true;
+    if (flag === 'false') return false;
+    return loadSavedDefaultLocation() !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function saveDefaultLocationSticky(sticky: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DEFAULT_LOCATION_STICKY_KEY, sticky ? 'true' : 'false');
   } catch {
     // Ignore storage quota/access errors
   }

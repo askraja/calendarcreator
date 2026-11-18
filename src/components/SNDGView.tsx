@@ -155,10 +155,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
   );
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4 pb-12">
+    <div className="max-w-6xl mx-auto space-y-2 sm:space-y-4 pb-6 sm:pb-12">
       {/* Header Banner */}
-      <div className="bg-white rounded-xl p-5 shadow-2xs border border-[#E8E2D9]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9]">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#D97757]/10 text-[#C15F3D]">
@@ -194,7 +194,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
         </div>
 
         {/* Subtabs */}
-        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-[#EFE9E0]">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 pt-2 sm:mt-4 sm:pt-3 border-t border-[#EFE9E0]">
           <button
             onClick={() => setActiveSubtab('pontiffs')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -263,10 +263,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
       {/* Subtab 4: Mutt & Ashramam Pontiffs Subsection */}
       {activeSubtab === 'pontiffs' && (
-        <div className="space-y-4">
+        <div className="space-y-2 sm:space-y-4">
           {/* Informational Guidance Banner */}
-          <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9]">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9]">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-4">
               <div>
                 <h3 className="font-bold text-[#2C2723] text-sm flex items-center gap-1.5">
                   <Building2 className="w-4 h-4 text-[#D97757]" />
@@ -293,7 +293,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             </div>
 
             {/* Filter Controls Row */}
-            <div className="mt-4 pt-3 border-t border-[#EFE9E0] flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-2 pt-2 sm:mt-4 sm:pt-3 border-t border-[#EFE9E0] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
               {/* Institution Filter Pills */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
@@ -373,13 +373,13 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
               No pontiffs matched your search or filter criteria.
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-3 sm:space-y-6">
               {pontiffsGroupedByMonth.map((group) => {
                 const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
                 return (
-                  <div key={group.monthIndex} className="space-y-3">
-                    <div className="bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E2D9] flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
+                  <div key={group.monthIndex} className="space-y-2 sm:space-y-3">
+                    <div className="bg-[#FAF8F5] rounded-xl p-2 sm:p-3 border border-[#E8E2D9] flex items-center justify-between gap-2 sm:gap-3">
+                      <div className="flex items-center gap-2 sm:gap-2.5">
                         <Calendar className="w-4 h-4 text-[#D97757]" />
                         <h3 className="text-sm font-bold text-[#2C2723]">
                           {locMonth.name} {selectedYear}
@@ -390,7 +390,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                       {group.items.map((item) => {
                 const isAndavan = item.pontiff.mutt === 'andavan';
                 const isAhobila = item.pontiff.mutt === 'ahobila';
@@ -405,7 +405,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                 return (
                   <div
                     key={item.pontiff.id}
-                    className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
+                    className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
                   >
                     <div>
                       {/* Top Badges */}
@@ -449,7 +449,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       </div>
 
                       {/* Highlight Box: Calculated Thirunakshathiram for the Selected Year */}
-                      <div className="mt-3 p-3 rounded-lg bg-[#FAF5EE] border border-[#E8DCCB] space-y-1.5">
+                      <div className="mt-2 p-2 sm:mt-3 sm:p-3 rounded-lg bg-[#FAF5EE] border border-[#E8DCCB] space-y-1 sm:space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-[#8A3B14] flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5 text-[#D97757]" />
@@ -517,7 +517,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     </div>
 
                     {/* Action Bar */}
-                    <div className="mt-4 pt-2.5 border-t border-[#F0EAE1] flex items-center justify-between">
+                    <div className="mt-2 pt-2 sm:mt-4 sm:pt-2.5 border-t border-[#F0EAE1] flex items-center justify-between">
                       <span className="text-[10px] text-[#8C827A]">
                         {item.pontiff.muttNameEnglish}
                       </span>
@@ -543,8 +543,8 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
       {/* Subtab 1: Monthly Thiruvonam Table */}
       {activeSubtab === 'thiruvonam' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
             <h3 className="font-bold text-[#C15F3D] text-sm mb-1 flex items-center gap-1.5">
               <Star className="w-4 h-4 text-[#D97757]" />
               Sacred Significance of Thiruvonam (Shravana Nakshatra)
@@ -562,11 +562,11 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
               <table className="w-full text-left text-xs text-[#2C2723]">
                 <thead className="bg-[#FAF8F5] border-b border-[#EFE9E0] text-[11px] font-bold text-[#5C554E] uppercase">
                   <tr>
-                    <th className="py-2.5 px-4">Solar Maasam</th>
-                    <th className="py-2.5 px-4">Gregorian Date</th>
-                    <th className="py-2.5 px-4">Temple Observances</th>
-                    <th className="py-2.5 px-4">SNDG Srivaishnava Vidhi</th>
-                    <th className="py-2.5 px-4 text-right">Action</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">Solar Maasam</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">Gregorian Date</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">Temple Observances</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">SNDG Srivaishnava Vidhi</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFE9E0]">
@@ -575,7 +575,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     return (
                       <React.Fragment key={group.monthIndex}>
                         <tr className="bg-[#FAF3ED] border-y border-[#EADBCE]">
-                          <td colSpan={5} className="py-2 px-4">
+                          <td colSpan={5} className="py-1.5 sm:py-2 px-2 sm:px-4">
                             <div className="flex items-center gap-2">
                               <Calendar className="w-3.5 h-3.5 text-[#D97757]" />
                               <span className="text-xs font-bold text-[#2C2723]">
@@ -596,24 +596,24 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
                           return (
                             <tr key={`${group.monthIndex}-${idx}`} className="hover:bg-[#FDFBF7] transition-colors">
-                              <td className="py-3 px-4 font-bold text-[#C15F3D]">
+                              <td className="py-2 sm:py-3 px-2 sm:px-4 font-bold text-[#C15F3D]">
                                 {localizedMonth}
                               </td>
-                              <td className="py-3 px-4 font-semibold text-[#2C2723]">
+                              <td className="py-2 sm:py-3 px-2 sm:px-4 font-semibold text-[#2C2723]">
                                 {localizedVara}, {dateObj.toLocaleDateString('en-US', {
                                   month: 'short',
                                   day: 'numeric',
                                   year: 'numeric',
                                 })}
                               </td>
-                              <td className="py-3 px-4 text-[#5C554E]">
+                              <td className="py-2 sm:py-3 px-2 sm:px-4 text-[#5C554E]">
                                 <span className="font-semibold text-[#2C2723] block">{row.templeObservances}</span>
                                 <span className="text-[11px] text-[#8C827A] font-serif">Special Deepam at dusk</span>
                               </td>
-                              <td className="py-3 px-4 text-[#5C554E]">
+                              <td className="py-2 sm:py-3 px-2 sm:px-4 text-[#5C554E]">
                                 {row.notes}
                               </td>
-                              <td className="py-3 px-4 text-right">
+                              <td className="py-2 sm:py-3 px-2 sm:px-4 text-right">
                                 <button
                                   onClick={() => handleDaySelect(dateObj)}
                                   className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer"
@@ -636,8 +636,8 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
       {/* Subtab 2: The 12 Azhvars (Chronological Order) */}
       {activeSubtab === 'azhvars' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-3.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] flex items-center justify-between flex-wrap gap-2">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-3.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] flex items-center justify-between flex-wrap gap-2">
             <div>
               <span className="font-bold text-[#C15F3D]">The 12 Azhvars — Chronological Avatara Thirunakshathirams ({selectedYear})</span>
               <p className="text-[11px] text-[#70675E] font-serif">
@@ -649,13 +649,13 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             </span>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3 sm:space-y-6">
             {azhvarsGroupedByMonth.map((group) => {
               const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
               return (
-                <div key={group.monthIndex} className="space-y-3">
-                  <div className="bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E2D9] flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
+                <div key={group.monthIndex} className="space-y-2 sm:space-y-3">
+                  <div className="bg-[#FAF8F5] rounded-xl p-2 sm:p-3 border border-[#E8E2D9] flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5">
                       <Calendar className="w-4 h-4 text-[#D97757]" />
                       <h3 className="text-sm font-bold text-[#2C2723]">
                         {locMonth.name} {selectedYear}
@@ -666,7 +666,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
                     {group.items.map((item) => {
               const { azhvar, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime } = item;
               const localizedMonthName = solarMonthIndex !== undefined
@@ -682,7 +682,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
               return (
                 <div
                   key={azhvar.index}
-                  className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
+                  className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
                 >
                   <div>
                     {/* Header Date Banner */}
@@ -777,8 +777,8 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
       {/* Subtab 3: Poorvacharyas (Chronological Order) */}
       {activeSubtab === 'acharyas' && (
-        <div className="space-y-4">
-          <div className="bg-[#FAF3ED] p-3.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] flex items-center justify-between flex-wrap gap-2">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-[#FAF3ED] p-2.5 sm:p-3.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] flex items-center justify-between flex-wrap gap-2">
             <div>
               <span className="font-bold text-[#C15F3D]">Sri Vaishnava Poorvacharyas — Chronological Thirunakshathirams ({selectedYear})</span>
               <p className="text-[11px] text-[#70675E] font-serif">
@@ -794,13 +794,13 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             </button>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3 sm:space-y-6">
             {acharyasGroupedByMonth.map((group) => {
               const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
               return (
-                <div key={group.monthIndex} className="space-y-3">
-                  <div className="bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E2D9] flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
+                <div key={group.monthIndex} className="space-y-2 sm:space-y-3">
+                  <div className="bg-[#FAF8F5] rounded-xl p-2 sm:p-3 border border-[#E8E2D9] flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5">
                       <Calendar className="w-4 h-4 text-[#D97757]" />
                       <h3 className="text-sm font-bold text-[#2C2723]">
                         {locMonth.name} {selectedYear}
@@ -811,7 +811,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                     {group.items.map((item) => {
               const { acharya, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime } = item;
               const localizedMonthName = solarMonthIndex !== undefined
@@ -827,7 +827,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
               return (
                 <div
                   key={acharya.id}
-                  className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
+                  className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
                 >
                   <div>
                     {/* Header Date Banner */}

@@ -568,9 +568,9 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
   );
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 pb-12">
+    <div className="max-w-7xl mx-auto space-y-2 sm:space-y-4 pb-6 sm:pb-12">
       {/* Month / Maasam Navigation & Header */}
-      <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handlePrevPeriod}
@@ -609,34 +609,24 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
           </div>
         </div>
 
-        {/* Right side: Maasam Display toggle switch (ON by default) + Location */}
+        {/* Right side: Calendar Mode Dropdown (Julian Calendar / Maasam Calendar) + Location */}
         <div className="flex flex-wrap items-center gap-3 ml-auto">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={maasamDisplay}
-            onClick={() => setMaasamDisplay((prev) => !prev)}
-            className={`flex items-center gap-2 px-2.5 py-1 rounded-md border shadow-2xs text-xs font-semibold transition-colors cursor-pointer ${
-              maasamDisplay
-                ? 'bg-[#FFF5EC] border-[#D97757] text-[#8B3216]'
-                : 'bg-white border-[#DDD5C9] text-[#2C2723] hover:border-[#C9BFB0]'
-            }`}
-            title="Toggle between Maasam (Solar Month) and Julian Month view"
-          >
-            <span>{labels.maasamDisplay}</span>
-            <span
-              aria-hidden="true"
-              className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200 ${
-                maasamDisplay ? 'bg-[#D97757]' : 'bg-[#D6CFC5]'
-              }`}
+          <div className="flex items-center gap-1.5 bg-[#FFF8F2] border border-[#E5CDB6] rounded-md px-2.5 py-1 shadow-2xs">
+            <CalendarIcon className="w-3.5 h-3.5 text-[#C15F3D] shrink-0" />
+            <label htmlFor="monthly-calendar-mode-select" className="sr-only">
+              Calendar Display Mode
+            </label>
+            <select
+              id="monthly-calendar-mode-select"
+              value={maasamDisplay ? 'maasam' : 'julian'}
+              onChange={(e) => setMaasamDisplay(e.target.value === 'maasam')}
+              className="text-xs font-semibold text-[#2C2723] bg-transparent border-none cursor-pointer focus:outline-hidden"
+              title="Select calendar mode: Julian Calendar or Maasam Calendar"
             >
-              <span
-                className={`inline-block h-3 w-3 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                  maasamDisplay ? 'translate-x-3.5' : 'translate-x-0.5'
-                }`}
-              />
-            </span>
-          </button>
+              <option value="julian">Julian Calendar</option>
+              <option value="maasam">Maasam Calendar</option>
+            </select>
+          </div>
 
           <div className="text-right text-xs text-[#8C827A]">
             Calculated for{' '}
@@ -646,8 +636,8 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
       </div>
 
       {/* Month Summary Banner */}
-      <div className="bg-linear-to-r from-[#FAF3ED] via-white to-[#FAF3ED] rounded-xl p-4 shadow-xs border border-[#EADBCE]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE9E0] pb-2.5 mb-2.5">
+      <div className="bg-linear-to-r from-[#FAF3ED] via-white to-[#FAF3ED] rounded-xl p-2.5 sm:p-4 shadow-xs border border-[#EADBCE]">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-[#EFE9E0] pb-1.5 mb-1.5 sm:pb-2.5 sm:mb-2.5">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#C15F3D] flex items-center gap-1.5">
               <Table className="w-3.5 h-3.5 text-[#D97757]" />
@@ -695,20 +685,20 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
               <tr className="bg-[#F7F4EE] border-b border-[#E2D9CC] text-[11px] font-bold uppercase tracking-wider text-[#5C5248]">
                 <th
                   rowSpan={2}
-                  className="py-2.5 px-2.5 sm:px-3 border-r border-[#E2D9CC] whitespace-nowrap align-middle w-[74px] sm:w-[110px]"
+                  className="py-1.5 sm:py-2.5 px-1.5 sm:px-3 border-r border-[#E2D9CC] whitespace-nowrap align-middle w-[66px] sm:w-[110px]"
                 >
                   {labels.julianDate}
                 </th>
-                <th className="py-2 px-2.5 sm:px-3 border-r border-[#E2D9CC]">
+                <th className="py-1.5 sm:py-2 px-1.5 sm:px-3 border-r border-[#E2D9CC]">
                   {labels.maasamDate}
                 </th>
-                <th className="py-2 px-2.5 sm:px-3 border-r border-[#E2D9CC]">
+                <th className="py-1.5 sm:py-2 px-1.5 sm:px-3 border-r border-[#E2D9CC]">
                   {labels.dayOfWeek}
                 </th>
-                <th className="py-2 px-2.5 sm:px-3">{labels.vasaram}</th>
+                <th className="py-1.5 sm:py-2 px-1.5 sm:px-3">{labels.vasaram}</th>
               </tr>
               <tr className="bg-[#FAF8F4] border-b border-[#D8CFC2] text-[10px] font-semibold text-[#7A7065]">
-                <th colSpan={3} className="py-1 px-2.5 sm:px-3 tracking-normal normal-case">
+                <th colSpan={3} className="py-0.5 sm:py-1 px-1.5 sm:px-3 tracking-normal normal-case">
                   {labels.details}
                 </th>
               </tr>
@@ -800,9 +790,12 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                 language
               )}`;
               const specialItems = getSpecialItemsForDay(specialsByDate, panchangam, language);
+              const hasSpecial = specialItems.length > 0;
 
               const dayBlockTone = isToday
                 ? 'bg-[#FFF5EC] hover:bg-[#FFECDC]'
+                : hasSpecial
+                ? 'bg-[#EFF8F1] hover:bg-[#E2F3E6]'
                 : isSunday
                 ? 'bg-red-50/35 hover:bg-red-50/60'
                 : idx % 2 === 1
@@ -820,17 +813,21 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                   <tr className="align-top">
                     <td
                       rowSpan={2}
-                      className="py-2.5 px-2.5 sm:px-3 border-r border-b border-[#D8CFC2] font-mono font-bold text-[#1F1B18] whitespace-nowrap align-top bg-black/[0.015]"
+                      className={`py-1.5 sm:py-2.5 px-1.5 sm:px-3 border-r border-b border-[#D8CFC2] font-mono font-bold whitespace-nowrap align-top ${
+                        hasSpecial
+                          ? 'border-l-[3px] border-l-[#1B5E20] bg-[#E3F3E6] text-[#14532D]'
+                          : 'bg-black/[0.015] text-[#1F1B18]'
+                      }`}
                     >
                       <span className="block">{mmdd}</span>
                       {isToday && (
-                        <span className="mt-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-sans font-bold uppercase bg-[#D97757] text-white">
+                        <span className="mt-0.5 sm:mt-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-sans font-bold uppercase bg-[#D97757] text-white">
                           Today
                         </span>
                       )}
                     </td>
 
-                    <td className="pt-2.5 pb-1.5 px-2.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
+                    <td className="pt-1.5 pb-1 sm:pt-2.5 sm:pb-1.5 px-1.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
                       <span className="font-semibold text-[#1F1B18] block">
                         {panchangam.solarMonth.nameSanskrit} {panchangam.solarMonth.dayOfMonth}
                       </span>
@@ -841,7 +838,7 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                       )}
                     </td>
 
-                    <td className="pt-2.5 pb-1.5 px-2.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
+                    <td className="pt-1.5 pb-1 sm:pt-2.5 sm:pb-1.5 px-1.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
                       <span
                         className={`font-semibold block ${
                           isSunday ? 'text-[#991B1B]' : 'text-[#1F1B18]'
@@ -856,7 +853,7 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                       )}
                     </td>
 
-                    <td className="pt-2.5 pb-1.5 px-2.5 sm:px-3 border-b border-dashed border-[#ECE4D8] align-top">
+                    <td className="pt-1.5 pb-1 sm:pt-2.5 sm:pb-1.5 px-1.5 sm:px-3 border-b border-dashed border-[#ECE4D8] align-top">
                       <span className="font-semibold text-[#1F1B18] block">
                         {panchangam.dayOfWeekSanskrit}
                       </span>
@@ -872,7 +869,7 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                   <tr>
                     <td
                       colSpan={3}
-                      className="pt-1.5 pb-2.5 px-2.5 sm:px-3 border-b border-[#D8CFC2] text-[11.5px] leading-relaxed text-[#2C2723]"
+                      className="pt-1 pb-1.5 sm:pt-1.5 sm:pb-2.5 px-1.5 sm:px-3 border-b border-[#D8CFC2] text-[11px] sm:text-[11.5px] leading-snug sm:leading-relaxed text-[#2C2723]"
                     >
                       <div>
                         <span className="font-semibold text-[#8B3216]">{labels.tithi}:</span>{' '}
@@ -914,12 +911,17 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                         </span>{' '}
                         {panchangam.muhurtham.abhijitMuhurtham.start}–{panchangam.muhurtham.abhijitMuhurtham.end}
                         {specialItems.length > 0 && (
-                          <>
-                            {', '}
-                            <span className="font-bold text-[#1B5E20]">
-                              {specialItems.join(' • ')}
-                            </span>
-                          </>
+                          <span className="inline-flex flex-wrap items-center gap-1 ml-1 align-baseline">
+                            {specialItems.map((item, sIdx) => (
+                              <span
+                                key={sIdx}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#D4EEDC] border border-[#7EC492] font-bold text-[#1B5E20] leading-tight"
+                              >
+                                <Sparkles className="w-2.5 h-2.5 text-[#1B5E20] shrink-0" />
+                                <span>{item}</span>
+                              </span>
+                            ))}
+                          </span>
                         )}
                       </div>
                     </td>

@@ -312,10 +312,10 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
   const isCurrentMonthYear = today.getFullYear() === currentYear && today.getMonth() === currentMonth;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 pb-16">
+    <div className="max-w-7xl mx-auto space-y-2 sm:space-y-4 pb-6 sm:pb-16">
       {/* 1. Header & Natal Input Panel */}
-      <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9]">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-[#D97757]/10 flex items-center justify-center text-[#C15F3D]">
               <Clock className="w-5 h-5" />
@@ -372,7 +372,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
         </div>
 
         {/* Shastric Quality Color Legend */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-[#EFE9E0] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-[#EFE9E0] text-xs">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-[#2C2723]">Quality Identifiers:</span>
             <span className="text-[11px] text-[#8C827A] font-serif">(24-hour timeline scale)</span>
@@ -407,7 +407,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
       </div>
 
       {/* 2. Navigation Bar & View Mode Switcher */}
-      <div className="bg-white rounded-xl p-3.5 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-xl p-2.5 sm:p-3.5 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         {/* Left: Month / Week Navigation */}
         <div className="flex items-center gap-2 flex-wrap">
           {viewMode === 'single-week' ? (
@@ -564,11 +564,11 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
       {/* 3. PRIMARY MODE: ALL WEEKLY BARS OF THE MONTH FIRST + DAILY DETAILS BELOW */}
       {/* ========================================================================= */}
       {viewMode === 'all-weeks' && (
-        <div className="space-y-6">
+        <div className="space-y-2.5 sm:space-y-6">
           {/* SECTION 1: ALL WEEKLY TIMELINE BARS OF THE MONTH */}
-          <div className="bg-white rounded-xl p-4 sm:p-5 shadow-2xs border border-[#E8E2D9] space-y-4">
+          <div className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9] space-y-2.5 sm:space-y-4">
             {/* Section Header */}
-            <div className="flex flex-wrap items-center justify-between pb-3 border-b border-[#F0EAE1] gap-2">
+            <div className="flex flex-wrap items-center justify-between pb-2 sm:pb-3 border-b border-[#F0EAE1] gap-1.5 sm:gap-2">
               <div>
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-[#D97757]" />
@@ -593,11 +593,11 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
             </div>
 
             {/* Stack of All Weekly Rows in the Month */}
-            <div className="space-y-4">
+            <div className="space-y-2 sm:space-y-4">
               {monthWeeksData.weeks.map((week: MonthWeekTimeline) => (
                 <div
                   key={week.weekNumber}
-                  className={`border rounded-xl p-3 shadow-2xs transition-all ${
+                  className={`border rounded-xl p-2 sm:p-3 shadow-2xs transition-all ${
                     week.isCurrentWeek
                       ? 'border-[#D97757]/60 bg-[#FFFDF9] ring-1 ring-[#D97757]/20'
                       : 'border-[#E5DFD5] bg-[#FAF9F7]'
@@ -852,8 +852,8 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
           </div>
 
           {/* SECTION 2: DAILY DETAIL BREAKDOWN LISTED BELOW ALL WEEKLY BARS */}
-          <div className="space-y-4">
-            <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-2 sm:space-y-4">
+            <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
               <div>
                 <h3 className="text-sm sm:text-base font-bold text-[#2C2723]">
                   Daily Detailed Breakdown — {monthWeeksData.monthName} {currentYear}
@@ -903,7 +903,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
             </div>
 
             {/* List of Day Detail Cards */}
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               {filteredDays.map((dayData, dIdx) => {
                 const isDayToday =
                   today.getFullYear() === dayData.date.getFullYear() &&
@@ -919,7 +919,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                   <div
                     key={dIdx}
                     id={`day-detail-${dayData.dateStr}`}
-                    className={`bg-white rounded-xl p-4 shadow-2xs border transition-all ${
+                    className={`bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border transition-all ${
                       isDayToday
                         ? 'border-[#D97757] bg-[#FFFDFC] ring-2 ring-[#D97757]/30'
                         : isSelected
@@ -1267,9 +1267,9 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
       {/* 5. SINGLE FOCUSED WEEK VIEW */}
       {/* ========================================================================= */}
       {viewMode === 'single-week' && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#F0EAE1] mb-3 flex-wrap gap-2">
+        <div className="space-y-2 sm:space-y-4">
+          <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9]">
+            <div className="flex items-center justify-between pb-2 sm:pb-3 border-b border-[#F0EAE1] mb-2 sm:mb-3 flex-wrap gap-1.5 sm:gap-2">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#D97757]" />
                 <h3 className="text-sm font-bold text-[#2C2723]">
@@ -1284,7 +1284,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
             </div>
 
             {/* Unified 7-Day Bar Container */}
-            <div className="relative border border-[#E5DFD5] rounded-xl bg-[#FAF9F7] p-2.5 overflow-x-auto">
+            <div className="relative border border-[#E5DFD5] rounded-xl bg-[#FAF9F7] p-1.5 sm:p-2.5 overflow-x-auto">
               <div className="grid grid-cols-7 gap-1.5 mb-2 min-w-[760px]">
                 {singleWeekData.map((dayData, dIdx) => {
                   const isDayToday =

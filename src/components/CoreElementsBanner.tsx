@@ -63,8 +63,8 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
   };
 
   return (
-    <div className="bg-linear-to-r from-[#FAF3ED] via-[#FDFBF7] to-[#FAF3ED] rounded-xl p-3.5 sm:p-4 shadow-xs border border-[#E9DFD3]">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C15F3D] mb-2.5 flex items-center justify-between flex-wrap gap-2">
+    <div className="bg-linear-to-r from-[#FAF3ED] via-[#FDFBF7] to-[#FAF3ED] rounded-xl p-2 sm:p-3.5 shadow-xs border border-[#E9DFD3]">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C15F3D] mb-1.5 sm:mb-2 flex items-center justify-between flex-wrap gap-1 sm:gap-2">
         <span className="flex items-center gap-1.5 font-bold">
           <Sparkles className="w-3.5 h-3.5 text-[#D97757]" />
           <span>
@@ -76,7 +76,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
             </span>
           )}
         </span>
-        <div className="flex items-center gap-2 text-[11px] font-medium text-[#70675E]">
+        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#70675E]">
           <Calendar className="w-3.5 h-3.5 text-[#D97757]" />
           <span className="font-bold text-[#2C2723]">{formattedDate}</span>
           <span className="text-[#8C827A]">({localizedVara.full})</span>
@@ -86,10 +86,10 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
       <div
         className={`grid grid-cols-2 sm:grid-cols-4 ${
           showExtendedElements ? 'lg:grid-cols-6' : 'lg:grid-cols-8'
-        } gap-2`}
+        } gap-1.5 sm:gap-2`}
       >
         {/* 1. Samvatsaram */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
             Samvatsaram
           </span>
@@ -105,7 +105,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
 
         {/* 2. Ayanam */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
             Ayanam
           </span>
@@ -123,7 +123,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
 
         {/* 3. Rithu */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
             Rithu (Season)
           </span>
@@ -139,7 +139,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
 
         {/* 4. Maasam (Solar Month) */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border-2 border-[#B84E29]/60 flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border-2 border-[#B84E29]/60 flex flex-col justify-between shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[9px] font-bold uppercase text-[#A83D1B] tracking-wider">
               Maasam
@@ -160,7 +160,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
 
         {/* 5. Paksham */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
             Paksham
           </span>
@@ -206,7 +206,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
 
         {/* 6. Tithi */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
             Tithi
           </span>
@@ -229,7 +229,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
 
         {/* 7. Nakshatram */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
             Nakshatram
           </span>
@@ -259,7 +259,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         </div>
 
         {/* 8. Vasara (Day of Week) */}
-        <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+        <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
           <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
             Vasara (Vara)
           </span>
@@ -279,7 +279,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
         {showExtendedElements && (
           <>
             {/* 9. Yoga */}
-            <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+            <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
               <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
                 Yoga
               </span>
@@ -304,7 +304,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
             </div>
 
             {/* 10. Karana */}
-            <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+            <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
               <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
                 Karana
               </span>
@@ -333,7 +333,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
               const sunRashiSanskrit = panchangam.positions.sunRashiNameSanskrit.replace(/\s*\([^)]*\)/g, '');
               const moonRashiSanskrit = panchangam.positions.moonRashiNameSanskrit.replace(/\s*\([^)]*\)/g, '');
               return (
-                <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+                <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
                   <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider">
                     Surya &amp; Chandra Rashi
                   </span>
@@ -374,7 +374,7 @@ export const CoreElementsBanner: React.FC<CoreElementsBannerProps> = ({
 
             {/* 12. Hora (Planetary Hour) */}
             {displayHora && (
-              <div className="bg-white/95 backdrop-blur-xs p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
+              <div className="bg-white/95 backdrop-blur-xs p-1.5 sm:p-2.5 rounded-lg border border-[#D9D0C3] flex flex-col justify-between shadow-2xs">
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-[9px] font-bold uppercase text-[#5C5248] tracking-wider truncate">
                     {activeHora ? 'Active Hora' : 'Sunrise Hora'}

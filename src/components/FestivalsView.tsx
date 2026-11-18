@@ -164,11 +164,11 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
     return (
       <div
         key={fest.id}
-        className="bg-white rounded-xl p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
+        className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] hover:border-[#D97757]/60 hover:shadow-xs transition-all flex flex-col justify-between"
       >
         <div>
           {/* Top Bar */}
-          <div className="flex items-start justify-between gap-2 mb-2">
+          <div className="flex items-start justify-between gap-2 mb-1 sm:mb-2">
             <div>
               <span
                 className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mb-1 border ${badgeClass}`}
@@ -196,7 +196,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
           </div>
 
           {/* Vasara, Solar Month, Tithi & Nakshatra */}
-          <div className="mt-2.5 pt-2 border-t border-[#F0EAE1] space-y-1.5 text-xs text-[#5C554E]">
+          <div className="mt-1.5 pt-1.5 sm:mt-2.5 sm:pt-2 border-t border-[#F0EAE1] space-y-1 sm:space-y-1.5 text-xs text-[#5C554E]">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#EDE5DA] text-[11px] font-semibold text-[#2C2723]">
                 {getLocalizedVara(fest.dayOfWeekIndex ?? dateObj.getDay(), language).name}
@@ -226,8 +226,8 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
         </div>
 
         {/* Customs Section */}
-        <div className="mt-3 pt-2.5 border-t border-[#F0EAE1] flex flex-col justify-between">
-          <div className="text-[11px] text-[#70675E] bg-[#FAF9F7] p-2.5 rounded-lg border border-[#EFE9E0]">
+        <div className="mt-2 pt-1.5 sm:mt-3 sm:pt-2.5 border-t border-[#F0EAE1] flex flex-col justify-between">
+          <div className="text-[11px] text-[#70675E] bg-[#FAF9F7] p-2 sm:p-2.5 rounded-lg border border-[#EFE9E0]">
             <span className="font-semibold text-[#2C2723] mb-0.5 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
               <span>
@@ -237,7 +237,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
             <p className="italic font-serif leading-relaxed text-[#5C554E]">{fest.customs}</p>
           </div>
 
-          <div className="mt-2.5 flex items-center justify-end">
+          <div className="mt-1.5 sm:mt-2.5 flex items-center justify-end">
             <button
               onClick={() => {
                 if (onChangeDate) onChangeDate(dateObj);
@@ -257,10 +257,10 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4 pb-12">
+    <div className="max-w-6xl mx-auto space-y-2 sm:space-y-4 pb-6 sm:pb-12">
       {/* Combined Header, Filters & Months Bar */}
-      <div className="bg-white rounded-xl p-3.5 sm:p-4 shadow-2xs border border-[#E8E2D9] space-y-2.5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div className="bg-white rounded-xl p-2.5 sm:p-4 shadow-2xs border border-[#E8E2D9] space-y-1.5 sm:space-y-2.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-1.5 sm:gap-2.5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#D97757]/10 text-[#C15F3D]">
@@ -309,7 +309,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#EFE9E0]">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 pt-1.5 sm:pt-2 border-t border-[#EFE9E0]">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -335,7 +335,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
         </div>
 
         {/* Months Subtiles & Single Subtile of All Festivals */}
-        <div className="pt-2 border-t border-[#EFE9E0] space-y-2">
+        <div className="pt-1.5 sm:pt-2 border-t border-[#EFE9E0] space-y-1.5 sm:space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Calendar className="w-3.5 h-3.5 text-[#D97757]" />
@@ -374,7 +374,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
           </div>
 
           {/* Responsive Grid of Subtiles: Single Subtile for All Festivals + 12 Monthly Subtiles */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 lg:grid-cols-13 gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 lg:grid-cols-13 gap-1 sm:gap-1.5">
             {/* 1. Single Subtile of All Festivals */}
             <button
               type="button"
@@ -454,14 +454,14 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
             No festivals found matching your search or category filter for {selectedYear}.
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-3 sm:space-y-6">
             {festivalsGroupedByMonth.map((group) => {
               const locMonth = getLocalizedEnglishMonth(group.monthIndex, language);
               return (
-                <div key={group.monthIndex} className="space-y-3">
+                <div key={group.monthIndex} className="space-y-2 sm:space-y-3">
                   {/* Month Section Header */}
-                  <div className="bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E2D9] flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
+                  <div className="bg-[#FAF8F5] rounded-xl p-2 sm:p-3 border border-[#E8E2D9] flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5">
                       <Calendar className="w-4 h-4 text-[#D97757]" />
                       <h3 className="text-sm font-bold text-[#2C2723]">
                         {locMonth.name} {selectedYear}
@@ -473,7 +473,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
 
                     <button
                       onClick={() => setSelectedMonth(group.monthIndex)}
-                      className="px-2.5 py-1 rounded-md text-xs font-semibold text-[#C15F3D] hover:bg-white hover:shadow-2xs border border-transparent hover:border-[#DDD5C9] transition-all cursor-pointer flex items-center gap-1"
+                      className="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold text-[#C15F3D] hover:bg-white hover:shadow-2xs border border-transparent hover:border-[#DDD5C9] transition-all cursor-pointer flex items-center gap-1"
                       title={`Open ${ENGLISH_MONTHS_LOCALIZED[group.monthIndex].name} Tab`}
                     >
                       <span>Open {ENGLISH_MONTHS_LOCALIZED[group.monthIndex].name} Tab</span>
@@ -482,7 +482,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                   </div>
 
                   {/* Cards Grid for this Month */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                     {group.festivals.map(renderFestivalCard)}
                   </div>
                 </div>
@@ -516,7 +516,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
             {currentMonthFestivals.map(renderFestivalCard)}
           </div>
         )
