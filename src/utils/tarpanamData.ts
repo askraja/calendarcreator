@@ -70,6 +70,8 @@ export interface ShraddhamResult {
   shastraRule: string;
 }
 
+const SHRADDHAM_CACHE = new Map<string, ShraddhamResult>();
+
 /**
  * Shastric Shraddham Day Finder
  * Rules of Dharmasindhu & Nirnayasindhu:
@@ -87,6 +89,15 @@ export function findShraddhamDay(
   const safeYear = isNaN(year) || year < 1000 || year > 3000 ? new Date().getFullYear() : year;
   const safeSolarMonth = isNaN(solarMonthIndex) || solarMonthIndex < 0 || solarMonthIndex > 11 ? 0 : solarMonthIndex;
   const safeTithi = isNaN(targetTithiIndex) || targetTithiIndex < 1 || targetTithiIndex > 30 ? 1 : targetTithiIndex;
+
+  const cacheKey = `${safeYear}|${safeSolarMonth}|${safeTithi}|${location.id}|${location.latitude.toFixed(3)}|${location.longitude.toFixed(3)}|${location.timezone}`;
+  const cached = SHRADDHAM_CACHE.get(cacheKey);
+  if (cached) {
+    return {
+      ...cached,
+      date: new Date(cached.date.getTime()),
+    };
+  }
 
   const candidates: {
     date: Date;
@@ -200,7 +211,7 @@ export function findShraddhamDay(
 
   const selected = candidates[0];
 
-  return {
+  const finalResult: ShraddhamResult = {
     date: selected.date,
     dateStr: selected.dateStr,
     dateFormatted: selected.date.toLocaleDateString('en-US', {
@@ -218,6 +229,16 @@ export function findShraddhamDay(
     shastraRule: selected.aparahnaOverlapMinutes > 0
       ? `Aparahna Vyapini (${selected.aparahnaOverlapMinutes} mins coverage)`
       : 'Madhyahna / Kutapa Vyapti'
+  };
+
+  if (SHRADDHAM_CACHE.size > 300) {
+    SHRADDHAM_CACHE.clear();
+  }
+  SHRADDHAM_CACHE.set(cacheKey, finalResult);
+
+  return {
+    ...finalResult,
+    date: new Date(finalResult.date.getTime()),
   };
 }
 

@@ -14,10 +14,15 @@ import {
   getLocalizedMutt,
   SPECIAL_TODAY_LABELS,
 } from './language';
+import {
+  getScheduledShraddhamsForYear,
+  formatShraddhamOccasionLabel,
+} from './shraddhamSchedule';
 
 export interface SpecialObservanceEntry {
   primary: string;
   english: string;
+  isCustomSchedule?: boolean;
 }
 
 export function buildAnnualSpecialsEntryMap(
@@ -26,7 +31,12 @@ export function buildAnnualSpecialsEntryMap(
   language: SupportedLanguage
 ): Map<string, SpecialObservanceEntry[]> {
   const map = new Map<string, SpecialObservanceEntry[]>();
-  const pushEntry = (dateStr: string, primary: string, english: string) => {
+  const pushEntry = (
+    dateStr: string,
+    primary: string,
+    english: string,
+    isCustomSchedule = false
+  ) => {
     const cleanEn = english.trim();
     const cleanPrimary = primary.trim() || cleanEn;
     if (!dateStr || (!cleanEn && !cleanPrimary)) return;
@@ -38,7 +48,7 @@ export function buildAnnualSpecialsEntryMap(
           x.primary.toLowerCase() === cleanPrimary.toLowerCase()
       )
     ) {
-      existing.push({ primary: cleanPrimary, english: cleanEn });
+      existing.push({ primary: cleanPrimary, english: cleanEn, isCustomSchedule });
       map.set(dateStr, existing);
     }
   };
@@ -97,6 +107,16 @@ export function buildAnnualSpecialsEntryMap(
     // Safe fallback
   }
 
+  try {
+    const scheduled = getScheduledShraddhamsForYear(year, location);
+    for (const entry of scheduled) {
+      const label = formatShraddhamOccasionLabel(entry.item.name, language);
+      pushEntry(entry.result.dateStr, label.primary, label.english, true);
+    }
+  } catch {
+    // Safe fallback
+  }
+
   return map;
 }
 
@@ -115,12 +135,14 @@ export function getStructuredSpecialItemsForDay(
     const keyEn = cleanEn.toLowerCase();
     const keyPrimary = cleanPrimary.toLowerCase();
     if (seenKeys.has(keyEn) || seenKeys.has(keyPrimary)) return;
-    for (const existing of seenKeys) {
-      if (
-        (keyEn && (existing.includes(keyEn) || keyEn.includes(existing))) ||
-        (keyPrimary && (existing.includes(keyPrimary) || keyPrimary.includes(existing)))
-      ) {
-        return;
+    if (!entry.isCustomSchedule) {
+      for (const existing of seenKeys) {
+        if (
+          (keyEn && (existing.includes(keyEn) || keyEn.includes(existing))) ||
+          (keyPrimary && (existing.includes(keyPrimary) || keyPrimary.includes(existing)))
+        ) {
+          return;
+        }
       }
     }
     if (keyEn) seenKeys.add(keyEn);
@@ -188,6 +210,16 @@ export function buildAnnualSpecialsMap(
     // Safe fallback
   }
 
+  try {
+    const scheduled = getScheduledShraddhamsForYear(year, location);
+    for (const entry of scheduled) {
+      const label = formatShraddhamOccasionLabel(entry.item.name, language);
+      pushItem(entry.result.dateStr, label.primary);
+    }
+  } catch {
+    // Safe fallback
+  }
+
   return map;
 }
 
@@ -224,14 +256,16 @@ export function getSpecialItemsForDay(
   const combined: string[] = [];
   const seenLower = new Set<string>();
 
-  const addUnique = (text: string) => {
+  const addUnique = (text: string, allowSubstring = false) => {
     const cleaned = text.trim();
     if (!cleaned) return;
     const key = cleaned.toLowerCase();
     if (seenLower.has(key)) return;
-    for (const existing of seenLower) {
-      if (existing.includes(key) || key.includes(existing)) {
-        return;
+    if (!allowSubstring) {
+      for (const existing of seenLower) {
+        if (existing.includes(key) || key.includes(existing)) {
+          return;
+        }
       }
     }
     seenLower.add(key);
@@ -240,7 +274,7 @@ export function getSpecialItemsForDay(
 
   const annualForDate = annualMap.get(panchangam.date) || [];
   for (const item of annualForDate) {
-    addUnique(item);
+    addUnique(item, true);
   }
 
   for (const obs of panchangam.specialObservances || []) {

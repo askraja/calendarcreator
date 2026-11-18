@@ -7,6 +7,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
   getAppInfo: () => ipcRenderer.invoke('app:get-info'),
+  loadShraddhamSchedule: () => ipcRenderer.invoke('shraddham:load'),
+  saveShraddhamSchedule: (payload) => ipcRenderer.invoke('shraddham:save', payload),
   platform: process.platform,
   isElectron: true,
   onOpenAbout: (callback) => ipcRenderer.on('open-about-window', (_event, value) => callback(value))

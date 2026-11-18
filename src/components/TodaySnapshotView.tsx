@@ -8,6 +8,7 @@ import {
 import { LocationPreset } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { buildAnnualSpecialsEntryMap, getStructuredSpecialItemsForDay } from '../utils/specialObservances';
+import { useShraddhamScheduleRevision } from '../utils/shraddhamSchedule';
 import { useLanguage } from '../context/LanguageContext';
 import { SafeDatePicker } from './SafeDatePicker';
 import {
@@ -59,10 +60,12 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
     [validSelectedDate, currentLocation]
   );
 
+  const shraddhamRev = useShraddhamScheduleRevision();
+
   // Memoize annual special observances per (year, location) so day navigation is instantaneous
   const annualSpecialsByDate = useMemo(
     () => buildAnnualSpecialsEntryMap(year, currentLocation, language),
-    [year, currentLocation, language]
+    [year, currentLocation, language, shraddhamRev]
   );
 
   const specialItemsForDay = useMemo(

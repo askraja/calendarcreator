@@ -8,17 +8,19 @@ import { getYearOptions } from '../utils/panchangamData';
 import {
   FESTIVAL_CATEGORIES_LOCALIZED,
   VIEW_UI_LABELS,
-  getLocalizedFestival,
   getLocalizedSolarMonth,
   getLocalizedNakshatra,
   getLocalizedTithi,
   getLocalizedVara,
-  getLocalizedGeneric,
   ENGLISH_MONTHS_LOCALIZED,
   ALL_FESTIVALS_LOCALIZED,
   getLocalizedEnglishMonth,
   formatLocalizedNazhigai,
+  formatLocalizedGregorianDate,
+  getLocalizedLocationName,
 } from '../utils/language';
+import { FESTIVALS_UI } from '../utils/tabLocalization';
+import { getLocalizedFestivalDetails } from '../utils/festivalLocalization';
 
 interface FestivalsViewProps {
   onSelectDate: (date: Date) => void;
@@ -68,8 +70,17 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
     return festivals
       .filter((fest) => {
         const q = searchQuery.toLowerCase().trim();
+        const locDetails = q ? getLocalizedFestivalDetails(fest, language) : null;
+        const locMonth = q && fest.solarMonthIndex !== undefined
+          ? getLocalizedSolarMonth(fest.solarMonthIndex, language).name.toLowerCase()
+          : '';
         const matchesSearch =
           !q ||
+          (locDetails && (
+            locDetails.name.toLowerCase().includes(q) ||
+            locDetails.significance.toLowerCase().includes(q)
+          )) ||
+          locMonth.includes(q) ||
           fest.nameEnglish.toLowerCase().includes(q) ||
           fest.nameTamil.toLowerCase().includes(q) ||
           fest.solarMonth.toLowerCase().includes(q) ||
@@ -85,7 +96,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
         return matchesSearch && matchesCat;
       })
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [festivals, searchQuery, selectedCategory]);
+  }, [festivals, searchQuery, selectedCategory, language]);
 
   // Count festivals per month matching current search & category
   const monthCounts = useMemo(() => {
@@ -137,12 +148,12 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
   const renderFestivalCard = (fest: VaishnavaFestival) => {
     const rawDate = new Date(fest.date + 'T12:00:00');
     const dateObj = isNaN(rawDate.getTime()) ? new Date() : rawDate;
-    const formattedDate = dateObj.toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
+    const formattedDate = formatLocalizedGregorianDate(dateObj, language, {
+      shortMonth: true,
+      shortWeekday: true,
+      includeWeekday: true,
     });
+    const festDetails = getLocalizedFestivalDetails(fest, language);
 
     // Badge styling by category
     let badgeClass = 'bg-[#D97757]/10 text-[#C15F3D] border-[#D97757]/20';
@@ -174,12 +185,10 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
               <span
                 className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mb-1 border ${badgeClass}`}
               >
-                {language === 'en'
-                  ? fest.category
-                  : `${fest.category} (${FESTIVAL_CATEGORIES_LOCALIZED[fest.category]?.[language] || fest.category})`}
+                {FESTIVAL_CATEGORIES_LOCALIZED[fest.category]?.[language] || fest.category}
               </span>
               <h3 className="text-sm font-bold text-[#2C2723] leading-snug">
-                {getLocalizedFestival(fest.nameEnglish, fest.nameTamil, language).bilingual}
+                {festDetails.name}
               </h3>
             </div>
 
@@ -189,10 +198,10 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                 onSelectDate(dateObj);
               }}
               className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors shrink-0 cursor-pointer flex items-center gap-1"
-              title="View this day in Daily Panchangam"
+              title={FESTIVALS_UI.viewDayTooltip[language]}
             >
               <Calendar className="w-3 h-3 text-[#D97757]" />
-              <span>{getLocalizedVara(fest.dayOfWeekIndex ?? dateObj.getDay(), language).short}, {formattedDate}</span>
+              <span>{formattedDate}</span>
             </button>
           </div>
 
@@ -202,42 +211,46 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
               <span className="px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#EDE5DA] text-[11px] font-semibold text-[#2C2723]">
                 {getLocalizedVara(fest.dayOfWeekIndex ?? dateObj.getDay(), language).name}
               </span>
-              <span className="text-[#8C827A]">•</span>
-              <span className="px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#EDE5DA] text-[11px] font-bold text-[#C15F3D]">
-                {fest.solarMonthIndex !== undefined
-                  ? `${getLocalizedSolarMonth(fest.solarMonthIndex, language).name} ${fest.solarDay || ''}`
-                  : getLocalizedGeneric(fest.solarMonth, fest.solarMonth, language)}
-              </span>
-              <span className="text-[#8C827A]">•</span>
-              <span className="font-medium text-[#2C2723] flex flex-wrap items-center gap-1">
-                {fest.tithiIndex !== undefined && (
-                  <span>
-                    {getLocalizedTithi(fest.tithiIndex, fest.tithiPaksha || 'Shukla', language).name}
-                    {fest.tithiEndTimeNazhigai && (
-                      <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
-                        {formatLocalizedNazhigai(fest.tithiEndTimeNazhigai, language)}
+              {fest.solarMonthIndex !== undefined && (
+                <>
+                  <span className="text-[#8C827A]">•</span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#EDE5DA] text-[11px] font-bold text-[#C15F3D]">
+                    {getLocalizedSolarMonth(fest.solarMonthIndex, language).name} {fest.solarDay || ''}
+                  </span>
+                </>
+              )}
+              {(fest.tithiIndex !== undefined || fest.nakshatraIndex !== undefined) && (
+                <>
+                  <span className="text-[#8C827A]">•</span>
+                  <span className="font-medium text-[#2C2723] flex flex-wrap items-center gap-1">
+                    {fest.tithiIndex !== undefined && (
+                      <span>
+                        {getLocalizedTithi(fest.tithiIndex, fest.tithiPaksha || 'Shukla', language).name}
+                        {fest.tithiEndTimeNazhigai && (
+                          <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                            {formatLocalizedNazhigai(fest.tithiEndTimeNazhigai, language)}
+                          </span>
+                        )}
+                      </span>
+                    )}
+                    {fest.tithiIndex !== undefined && fest.nakshatraIndex !== undefined && <span>•</span>}
+                    {fest.nakshatraIndex !== undefined && (
+                      <span>
+                        {getLocalizedNakshatra(fest.nakshatraIndex, language)}
+                        {fest.nakshatraEndTimeNazhigai && (
+                          <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                            {formatLocalizedNazhigai(fest.nakshatraEndTimeNazhigai, language)}
+                          </span>
+                        )}
                       </span>
                     )}
                   </span>
-                )}
-                {fest.tithiIndex !== undefined && fest.nakshatraIndex !== undefined && <span>•</span>}
-                {fest.nakshatraIndex !== undefined ? (
-                  <span>
-                    {getLocalizedNakshatra(fest.nakshatraIndex, language)}
-                    {fest.nakshatraEndTimeNazhigai && (
-                      <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
-                        {formatLocalizedNazhigai(fest.nakshatraEndTimeNazhigai, language)}
-                      </span>
-                    )}
-                  </span>
-                ) : (
-                  fest.tithiIndex === undefined && getLocalizedGeneric(fest.tithiOrStar, fest.tithiOrStar, language)
-                )}
-              </span>
+                </>
+              )}
             </div>
 
             <p className="text-xs leading-relaxed text-[#4A453F] pt-1">
-              {fest.significance}
+              {festDetails.significance}
             </p>
           </div>
         </div>
@@ -251,7 +264,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                 {VIEW_UI_LABELS.customsObservance[language] || VIEW_UI_LABELS.customsObservance.en}
               </span>
             </span>
-            <p className="italic font-serif leading-relaxed text-[#5C554E]">{fest.customs}</p>
+            <p className="italic font-serif leading-relaxed text-[#5C554E]">{festDetails.customs}</p>
           </div>
 
           <div className="mt-1.5 sm:mt-2.5 flex items-center justify-end">
@@ -281,17 +294,19 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#D97757]/10 text-[#C15F3D]">
-                Vaishnavite Almanac & Sampradaya Days
+                {FESTIVALS_UI.badge[language]}
               </span>
               <span className="text-[11px] text-[#8C827A]">
-                • {currentLocation.name} ({currentLocation.stateCountry})
+                • {language === 'en'
+                  ? `${currentLocation.name} (${currentLocation.stateCountry})`
+                  : getLocalizedLocationName(currentLocation, language)}
               </span>
             </div>
             <h2 className="text-sm sm:text-base font-bold text-[#2C2723] mt-0.5 leading-snug">
-              Sri Vaishnava Critical Festivals & Sacred Days ({selectedYear})
+              {FESTIVALS_UI.title[language]} ({selectedYear})
             </h2>
             <p className="text-[11px] text-[#8C827A] font-serif leading-snug">
-              Observances for Bhogi, Pongal, Kanu, Karadayar Nonbu, Maasi Maham, Upakarmas, Navarathri, Deepavali, Pagal & Ira Pathu, Vaikuntha Ekadashi, Sri Jayanthi, and Panguni Uthiram.
+              {FESTIVALS_UI.subtitle[language]}
             </p>
           </div>
 
@@ -302,18 +317,18 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={VIEW_UI_LABELS.searchFestivals?.[language] || VIEW_UI_LABELS.searchFestivals?.en || 'Search Pongal, Upakarma, Navarathri...'}
+                placeholder={VIEW_UI_LABELS.searchFestivals?.[language] || VIEW_UI_LABELS.searchFestivals?.en}
                 className="w-full text-xs pl-8 pr-2.5 py-1.5 border border-[#DDD5C9] rounded-lg bg-[#FAF8F5] focus:border-[#D97757] focus:outline-none text-[#2C2723]"
               />
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <label className="text-xs font-semibold text-[#5C554E]">Year:</label>
+              <label className="text-xs font-semibold text-[#5C554E]">{FESTIVALS_UI.yearLabel[language]}</label>
               <select
                 value={selectedYear}
                 onChange={(e) => handleYearChange(Number(e.target.value))}
                 className="text-xs font-bold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
-                title="Select Year"
+                title={FESTIVALS_UI.selectYear[language]}
               >
                 {getYearOptions(selectedYear).map((yr) => (
                   <option key={yr} value={yr}>
@@ -338,9 +353,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
               }`}
             >
               <span>
-                {language === 'en'
-                  ? cat
-                  : `${cat} (${FESTIVAL_CATEGORIES_LOCALIZED[cat]?.[language] || cat})`}
+                {FESTIVAL_CATEGORIES_LOCALIZED[cat]?.[language] || cat}
               </span>
               <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
                 selectedCategory === cat ? 'bg-black/25 text-white' : 'bg-[#EFE9E0] text-[#70675E]'
@@ -357,25 +370,11 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
             <div className="flex items-center gap-2">
               <Calendar className="w-3.5 h-3.5 text-[#D97757]" />
               <h3 className="text-xs font-bold text-[#2C2723] uppercase tracking-wide">
-                {language === 'ta'
-                  ? 'மாதங்கள்'
-                  : language === 'sa'
-                  ? 'मासाः'
-                  : language === 'te'
-                  ? 'నెలలు'
-                  : language === 'kn'
-                  ? 'ತಿಂಗಳುಗಳು'
-                  : language === 'ml'
-                  ? 'മാസങ്ങൾ'
-                  : language === 'mr'
-                  ? 'महिने'
-                  : language === 'bn'
-                  ? 'মাসসমূহ'
-                  : 'Months'}
+                {FESTIVALS_UI.monthsHeading[language]}
               </h3>
               <span className="text-[11px] text-[#8C827A]">
                 • {selectedMonth === 'all'
-                  ? `${ALL_FESTIVALS_LOCALIZED[language] || 'All Festivals'} (${filteredFestivals.length})`
+                  ? `${ALL_FESTIVALS_LOCALIZED[language] || ALL_FESTIVALS_LOCALIZED.en} (${filteredFestivals.length})`
                   : `${getLocalizedEnglishMonth(selectedMonth, language).name} ${selectedYear} (${currentMonthFestivals.length})`}
               </span>
             </div>
@@ -385,7 +384,9 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                 onClick={() => setSelectedMonth('all')}
                 className="text-xs font-semibold text-[#C15F3D] hover:underline cursor-pointer flex items-center gap-1 transition-colors"
               >
-                <span>← View {ALL_FESTIVALS_LOCALIZED[language] || 'All Festivals'} ({filteredFestivals.length})</span>
+                <span>
+                  {FESTIVALS_UI.viewPrefix[language]} {ALL_FESTIVALS_LOCALIZED[language] || ALL_FESTIVALS_LOCALIZED.en} ({filteredFestivals.length})
+                </span>
               </button>
             )}
           </div>
@@ -401,10 +402,10 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                   ? 'bg-[#D97757] text-white border-[#C15F3D] shadow-xs font-bold ring-2 ring-[#D97757]/30'
                   : 'bg-[#FAF8F5] text-[#5C554E] hover:bg-[#F0EAE1] hover:text-[#2C2723] border-[#DDD5C9]'
               }`}
-              title="View all festivals across all months"
+              title={FESTIVALS_UI.viewAllTitle[language]}
             >
               <span className="text-[11px] font-bold leading-tight truncate max-w-full">
-                {ALL_FESTIVALS_LOCALIZED[language] || 'All Festivals'}
+                {ALL_FESTIVALS_LOCALIZED[language] || ALL_FESTIVALS_LOCALIZED.en}
               </span>
               <span className="text-[10px] font-normal leading-tight opacity-80 truncate max-w-full">
                 {selectedYear}
@@ -420,7 +421,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
               </span>
             </button>
 
-            {/* 2. Subtiles per English Month (Jan - Dec) */}
+            {/* 2. Subtiles per Calendar Month (Jan - Dec) */}
             {ENGLISH_MONTHS_LOCALIZED.map((m) => {
               const isSelected = selectedMonth === m.index;
               const count = monthCounts[m.index] || 0;
@@ -438,13 +439,13 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                         ? 'bg-[#FAF8F5] text-[#5C554E] hover:bg-[#F0EAE1] hover:text-[#2C2723] border-[#DDD5C9]'
                         : 'bg-white/60 text-[#8C827A] hover:bg-[#FAF8F5] border-[#E8E2D9]'
                   }`}
-                  title={`${locMonth.name} ${selectedYear} (${count} festivals)`}
+                  title={`${locMonth.name} ${selectedYear} (${count} ${count === 1 ? FESTIVALS_UI.festivalSingular[language] : FESTIVALS_UI.festivalPlural[language]})`}
                 >
                   <span className="text-[11px] font-bold leading-tight truncate max-w-full">
                     {locMonth.name}
                   </span>
                   <span className="text-[10px] font-normal leading-tight opacity-80 truncate max-w-full">
-                    {m.short}
+                    {locMonth.short}
                   </span>
                   <span
                     className={`text-[10px] mt-1 px-1.5 py-0.5 rounded-full font-bold transition-all ${
@@ -468,7 +469,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
       {selectedMonth === 'all' ? (
         filteredFestivals.length === 0 ? (
           <div className="bg-white rounded-xl p-8 text-center text-xs text-[#8C827A] border border-[#E8E2D9]">
-            No festivals found matching your search or category filter for {selectedYear}.
+            {FESTIVALS_UI.noFestivalsYear[language]} ({selectedYear})
           </div>
         ) : (
           <div className="space-y-3 sm:space-y-6">
@@ -484,16 +485,16 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                         {locMonth.name} {selectedYear}
                       </h3>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
-                        {group.festivals.length} {group.festivals.length === 1 ? 'Festival' : 'Festivals'}
+                        {group.festivals.length} {group.festivals.length === 1 ? FESTIVALS_UI.festivalSingular[language] : FESTIVALS_UI.festivalPlural[language]}
                       </span>
                     </div>
 
                     <button
                       onClick={() => setSelectedMonth(group.monthIndex)}
                       className="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold text-[#C15F3D] hover:bg-white hover:shadow-2xs border border-transparent hover:border-[#DDD5C9] transition-all cursor-pointer flex items-center gap-1"
-                      title={`Open ${ENGLISH_MONTHS_LOCALIZED[group.monthIndex].name} Tab`}
+                      title={`${FESTIVALS_UI.openWord[language]} ${locMonth.name}`}
                     >
-                      <span>Open {ENGLISH_MONTHS_LOCALIZED[group.monthIndex].name} Tab</span>
+                      <span>{FESTIVALS_UI.openWord[language]} {locMonth.name}</span>
                       <ArrowRight className="w-3 h-3" />
                     </button>
                   </div>
@@ -512,7 +513,7 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
         currentMonthFestivals.length === 0 ? (
           <div className="bg-white rounded-xl p-8 text-center text-xs text-[#8C827A] border border-[#E8E2D9] space-y-3">
             <p>
-              No festivals found in {getLocalizedEnglishMonth(selectedMonth, language).name} {selectedYear} matching your criteria.
+              {FESTIVALS_UI.noFestivalsMonth[language]} ({getLocalizedEnglishMonth(selectedMonth, language).name} {selectedYear})
             </p>
             <div className="flex items-center justify-center gap-2">
               <button
@@ -522,13 +523,13 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                 }}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#FAF8F5] hover:bg-[#F0EAE1] text-[#C15F3D] border border-[#DDD5C9] cursor-pointer"
               >
-                Clear Search & Filters
+                {FESTIVALS_UI.clearFilters[language]}
               </button>
               <button
                 onClick={() => setSelectedMonth('all')}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#D97757] hover:bg-[#C15F3D] text-white cursor-pointer"
               >
-                View All Festivals
+                {FESTIVALS_UI.viewAllFestivals[language]}
               </button>
             </div>
           </div>

@@ -316,3 +316,30 @@ ipcMain.handle('app:get-info', () => {
     isMac: process.platform === 'darwin'
   };
 });
+
+function getShraddhamBackupFilePath() {
+  return path.join(app.getPath('userData'), 'shraddham-schedule.json');
+}
+
+ipcMain.handle('shraddham:load', () => {
+  try {
+    const filePath = getShraddhamBackupFilePath();
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle('shraddham:save', (_event, payload) => {
+  try {
+    if (!payload || !Array.isArray(payload.items)) return false;
+    const filePath = getShraddhamBackupFilePath();
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
+});

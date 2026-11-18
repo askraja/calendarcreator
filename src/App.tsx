@@ -187,7 +187,7 @@ export default function App() {
               className="hover:text-[#C15F3D] hover:underline cursor-pointer transition-colors"
               title="View App Version details"
             >
-              <span>App Version: <strong className="text-[#4A433D]">2.0.g</strong></span>
+              <span>App Version: <strong className="text-[#4A433D]">2.1.g</strong></span>
             </button>
             <span>•</span>
             <button

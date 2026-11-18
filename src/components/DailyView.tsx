@@ -12,6 +12,7 @@ import {
 import { LocationPreset } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { buildAnnualSpecialsEntryMap, getStructuredSpecialItemsForDay } from '../utils/specialObservances';
+import { useShraddhamScheduleRevision } from '../utils/shraddhamSchedule';
 import { speakSankalpam } from '../utils/sankalpamSpeech';
 import { useLanguage } from '../context/LanguageContext';
 import { SafeDatePicker } from './SafeDatePicker';
@@ -30,7 +31,6 @@ import {
   formatLocalizedClockTime,
   formatLocalizedDuration,
   SANKALPAM_SECTION_LABELS,
-  SANKALPAM_FORMULA_LOCALIZED,
   SUN_MOON_LABELS,
   MUHURTHAM_TERMS,
   MUHURTHAM_DETAILS_LOCALIZED,
@@ -58,9 +58,11 @@ export const DailyView: React.FC<DailyViewProps> = ({
     return calculateDailyPanchangam(validSelectedDate, currentLocation);
   }, [validSelectedDate, currentLocation]);
 
+  const shraddhamRev = useShraddhamScheduleRevision();
+
   const annualSpecialsByDate = useMemo(
     () => buildAnnualSpecialsEntryMap(year, currentLocation, language),
-    [year, currentLocation, language]
+    [year, currentLocation, language, shraddhamRev]
   );
 
   const specialItemsForDay = useMemo(
@@ -187,6 +189,106 @@ export const DailyView: React.FC<DailyViewProps> = ({
               {SPECIAL_TODAY_LABELS.empty[language]}
             </span>
           )}
+        </div>
+      </div>
+
+      {/* SANKALPAM PLAYER & RECITATION BANNER */}
+      <div className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9] relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-[#D97757]/5 rounded-full -mr-10 -mt-10 blur-xl pointer-events-none" />
+
+        <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-4 mb-2 sm:mb-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#D97757]/15 text-[#C15F3D]">
+                {SANKALPAM_SECTION_LABELS[language]?.badge}
+              </span>
+              <span className="text-xs text-[#8C827A] font-serif">
+                {SANKALPAM_SECTION_LABELS[language]?.sub}
+              </span>
+            </div>
+            <h3 className="text-base font-semibold text-[#2C2723] mt-1">
+              {SANKALPAM_SECTION_LABELS[language]?.title}
+            </h3>
+          </div>
+
+          {/* Sankalpam Speaker Button */}
+          <button
+            onClick={handleReciteSankalpam}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer ${
+              isReciting
+                ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                : 'bg-[#D97757] hover:bg-[#C15F3D] text-white'
+            }`}
+            title={DAILY_UI_LABELS.tooltipRecite[language]}
+          >
+            {isReciting ? (
+              <>
+                <VolumeX className="w-4 h-4" />
+                <span>{SANKALPAM_SECTION_LABELS[language]?.stopButton}</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="w-4 h-4" />
+                <span>{SANKALPAM_SECTION_LABELS[language]?.reciteButton}</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Appropriately Framed Sankalpam Recitation */}
+        <div className="relative rounded-xl border-2 border-[#B84E29]/50 bg-linear-to-br from-[#FFFDF9] via-[#FAF4EB] to-[#FFF8F0] p-2.5 sm:p-4 mb-2 sm:mb-3 shadow-xs">
+          <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-[#DDCDBE]">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#B84E29]"></span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#6E2A12]">
+                {SANKALPAM_SECTION_LABELS[language]?.recitationCardHeader}
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold text-[#8B3216]">
+              {isSingleNonEn
+                ? `${getLocalizedSamvatsara(panchangam.samvatsara.index, language)} • ${
+                    getLocalizedSolarMonth(panchangam.solarMonth.index, language).name
+                  } (${panchangam.solarMonth.dayOfMonth}) • ${getLocalizedVasara(
+                    validSelectedDate.getDay(),
+                    language
+                  )} ${getLocalizedVasaraSuffix(language)} • ${getLocalizedNakshatra(
+                    panchangam.nakshatra.index,
+                    language
+                  )}`
+                : `${panchangam.samvatsara.nameSanskrit} • ${panchangam.solarMonth.nameSanskrit} (${
+                    panchangam.solarMonth.dayOfMonth
+                  }) • ${getLocalizedVasara(validSelectedDate.getDay(), language)} • ${getLocalizedNakshatra(
+                    panchangam.nakshatra.index,
+                    language
+                  )}`}
+            </span>
+          </div>
+
+          <div className="relative pl-1 pr-2 py-0.5">
+            <p className="text-sm md:text-[15px] font-bold text-[#6E1C07] tracking-wide leading-relaxed font-serif">
+              {isSingleNonEn ? localizedMantra : `"${panchangam.sankalpamText.ttsRecitation}"`}
+            </p>
+          </div>
+        </div>
+
+        {/* Sanskrit & Localized Transliteration / Meaning */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3 text-xs text-[#2C2723]">
+          <div className="p-2 sm:p-3 bg-[#FAF7F2] rounded-lg border border-[#D9D0C3]">
+            <span className="font-bold text-[#1F1B18] block mb-1">
+              {SANKALPAM_SECTION_LABELS[language]?.mantraLabel}
+            </span>
+            <p className="font-serif leading-relaxed text-[#1F1B18] font-medium">
+              {localizedMantra}
+            </p>
+          </div>
+          <div className="p-2 sm:p-3 bg-[#FAF7F2] rounded-lg border border-[#D9D0C3]">
+            <span className="font-bold text-[#1F1B18] block mb-1">
+              {SANKALPAM_SECTION_LABELS[language]?.meaningLabel}
+            </span>
+            <p className="font-serif leading-relaxed text-[#3E3832] font-medium">
+              {localizedMeaning}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -367,113 +469,6 @@ export const DailyView: React.FC<DailyViewProps> = ({
               {formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.start, language)} –{' '}
               {formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.end, language)}
             </span>
-          </div>
-        </div>
-      </div>
-
-      {/* SANKALPAM PLAYER & RECITATION BANNER */}
-      <div className="bg-white rounded-xl p-2.5 sm:p-5 shadow-2xs border border-[#E8E2D9] relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-[#D97757]/5 rounded-full -mr-10 -mt-10 blur-xl pointer-events-none" />
-
-        <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-4 mb-2 sm:mb-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#D97757]/15 text-[#C15F3D]">
-                {SANKALPAM_SECTION_LABELS[language]?.badge}
-              </span>
-              <span className="text-xs text-[#8C827A] font-serif">
-                {SANKALPAM_SECTION_LABELS[language]?.sub}
-              </span>
-            </div>
-            <h3 className="text-base font-semibold text-[#2C2723] mt-1">
-              {SANKALPAM_SECTION_LABELS[language]?.title}
-            </h3>
-          </div>
-
-          {/* Sankalpam Speaker Button */}
-          <button
-            onClick={handleReciteSankalpam}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer ${
-              isReciting
-                ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
-                : 'bg-[#D97757] hover:bg-[#C15F3D] text-white'
-            }`}
-            title={DAILY_UI_LABELS.tooltipRecite[language]}
-          >
-            {isReciting ? (
-              <>
-                <VolumeX className="w-4 h-4" />
-                <span>{SANKALPAM_SECTION_LABELS[language]?.stopButton}</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="w-4 h-4" />
-                <span>{SANKALPAM_SECTION_LABELS[language]?.reciteButton}</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Dynamic Formula Text */}
-        <div className="bg-[#FAF7F2] px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-lg border border-[#D9D0C3] mb-2 sm:mb-3">
-          <p className="text-xs font-mono text-[#4A423B] font-medium">
-            {SANKALPAM_FORMULA_LOCALIZED[language]}
-          </p>
-        </div>
-
-        {/* Appropriately Framed Sankalpam Recitation */}
-        <div className="relative rounded-xl border-2 border-[#B84E29]/50 bg-linear-to-br from-[#FFFDF9] via-[#FAF4EB] to-[#FFF8F0] p-2.5 sm:p-4 mb-2 sm:mb-3 shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-[#DDCDBE]">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#B84E29]"></span>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6E2A12]">
-                {SANKALPAM_SECTION_LABELS[language]?.recitationCardHeader}
-              </span>
-            </div>
-            <span className="text-[11px] font-semibold text-[#8B3216]">
-              {isSingleNonEn
-                ? `${getLocalizedSamvatsara(panchangam.samvatsara.index, language)} • ${
-                    getLocalizedSolarMonth(panchangam.solarMonth.index, language).name
-                  } (${panchangam.solarMonth.dayOfMonth}) • ${getLocalizedVasara(
-                    validSelectedDate.getDay(),
-                    language
-                  )} ${getLocalizedVasaraSuffix(language)} • ${getLocalizedNakshatra(
-                    panchangam.nakshatra.index,
-                    language
-                  )}`
-                : `${panchangam.samvatsara.nameSanskrit} • ${panchangam.solarMonth.nameSanskrit} (${
-                    panchangam.solarMonth.dayOfMonth
-                  }) • ${getLocalizedVasara(validSelectedDate.getDay(), language)} • ${getLocalizedNakshatra(
-                    panchangam.nakshatra.index,
-                    language
-                  )}`}
-            </span>
-          </div>
-
-          <div className="relative pl-1 pr-2 py-0.5">
-            <p className="text-sm md:text-[15px] font-bold text-[#6E1C07] tracking-wide leading-relaxed font-serif">
-              {isSingleNonEn ? localizedMantra : `"${panchangam.sankalpamText.ttsRecitation}"`}
-            </p>
-          </div>
-        </div>
-
-        {/* Sanskrit & Localized Transliteration / Meaning */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3 text-xs text-[#2C2723]">
-          <div className="p-2 sm:p-3 bg-[#FAF7F2] rounded-lg border border-[#D9D0C3]">
-            <span className="font-bold text-[#1F1B18] block mb-1">
-              {SANKALPAM_SECTION_LABELS[language]?.mantraLabel}
-            </span>
-            <p className="font-serif leading-relaxed text-[#1F1B18] font-medium">
-              {localizedMantra}
-            </p>
-          </div>
-          <div className="p-2 sm:p-3 bg-[#FAF7F2] rounded-lg border border-[#D9D0C3]">
-            <span className="font-bold text-[#1F1B18] block mb-1">
-              {SANKALPAM_SECTION_LABELS[language]?.meaningLabel}
-            </span>
-            <p className="font-serif leading-relaxed text-[#3E3832] font-medium">
-              {localizedMeaning}
-            </p>
           </div>
         </div>
       </div>

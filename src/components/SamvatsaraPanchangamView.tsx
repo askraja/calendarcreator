@@ -13,6 +13,7 @@ import {
 import { LocationPreset } from '../types/panchangam';
 import { getSamvatsaraForDate } from '../utils/astronomy';
 import { buildMultiYearSpecialsMap, getSpecialItemsForDay } from '../utils/specialObservances';
+import { useShraddhamScheduleRevision } from '../utils/shraddhamSchedule';
 import { useLanguage, SupportedLanguage } from '../context/LanguageContext';
 import { getYearOptions } from '../utils/panchangamData';
 import {
@@ -323,6 +324,8 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
     [samvatsaraStartYear, currentLocation]
   );
 
+  const shraddhamRev = useShraddhamScheduleRevision();
+
   const specialsByDate = useMemo(
     () =>
       buildMultiYearSpecialsMap(
@@ -330,7 +333,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
         currentLocation,
         language
       ),
-    [dataset.startYear, dataset.endYear, currentLocation, language]
+    [dataset.startYear, dataset.endYear, currentLocation, language, shraddhamRev]
   );
 
   const [collapsedMaasams, setCollapsedMaasams] = useState<Record<number, boolean>>({});
@@ -760,7 +763,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                             key={mmddyyyy}
                             onClick={() => onSelectDay(dateObj)}
                             className={`cursor-pointer transition-colors text-xs ${dayBlockTone}`}
-                            title={`Open Daily Panchangam for ${mmddyyyy}`}
+                            title={`Open Daily Sankalpam for ${mmddyyyy}`}
                           >
                             {/* Sub-row 1: Julian Date (rowSpan=2) | Maasam Date | Day of Week | Vasaram */}
                             <tr className="align-top">

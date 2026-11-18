@@ -16,21 +16,25 @@ import { useLanguage } from '../context/LanguageContext';
 import { getYearOptions } from '../utils/panchangamData';
 import {
   SNDG_SUBTABS_LOCALIZED,
-  getBilingualUI,
   VIEW_UI_LABELS,
-  formatBilingual,
   getLocalizedMutt,
-  getLocalizedPontiff,
-  getLocalizedAzhvar,
-  getLocalizedAcharya,
-  getLocalizedGeneric,
   getLocalizedVara,
   getLocalizedSolarMonth,
   getLocalizedNakshatra,
   getLocalizedTithi,
   getLocalizedEnglishMonth,
-  formatLocalizedNazhigai
+  formatLocalizedNazhigai,
+  formatLocalizedGregorianDate,
+  formatLocalizedClockTime,
 } from '../utils/language';
+import {
+  SNDG_UI,
+  FESTIVALS_UI,
+  getLocalizedPontiffDetails,
+  getLocalizedThiruvonamRow,
+  getLocalizedAzhvarDetails,
+  getLocalizedAcharyaDetails,
+} from '../utils/tabLocalization';
 
 interface SNDGViewProps {
   onSelectDate: (date: Date) => void;
@@ -101,17 +105,31 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
         if (onlyCurrentPontiffs && !item.pontiff.isCurrentPontiff) return false;
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
+          const locDetails = getLocalizedPontiffDetails(item.pontiff, language);
+          const locStar = getLocalizedNakshatra(item.pontiff.nakshatraIndex, language).toLowerCase();
+          const locMonth = getLocalizedSolarMonth(item.pontiff.solarMonthIndex, language).name.toLowerCase();
+          const matchLoc =
+            locDetails.name.toLowerCase().includes(q) ||
+            locDetails.pattam.toLowerCase().includes(q) ||
+            locDetails.muttName.toLowerCase().includes(q) ||
+            locStar.includes(q) ||
+            locMonth.includes(q);
           const matchName = item.pontiff.nameEnglish.toLowerCase().includes(q) || item.pontiff.nameTamil.includes(q);
           const matchPattam = item.pontiff.pattam.toLowerCase().includes(q) || item.pontiff.pattamTamil.includes(q);
           const matchMutt = item.pontiff.muttNameEnglish.toLowerCase().includes(q) || item.pontiff.muttNameTamil.includes(q);
           const matchStar = item.pontiff.nakshatraEnglish.toLowerCase().includes(q) || item.pontiff.nakshatraTamil.includes(q);
           const matchMonth = item.pontiff.solarMonthEnglish.toLowerCase().includes(q) || item.pontiff.solarMonthTamil.includes(q);
-          return matchName || matchPattam || matchMutt || matchStar || matchMonth;
+          return matchLoc || matchName || matchPattam || matchMutt || matchStar || matchMonth;
         }
         return true;
       })
       .sort((a, b) => a.date.getTime() - b.date.getTime());
-  }, [pontiffAnniversaries, selectedMuttFilter, onlyCurrentPontiffs, searchQuery]);
+  }, [pontiffAnniversaries, selectedMuttFilter, onlyCurrentPontiffs, searchQuery, language]);
+
+  const getMuttLabel = (mutt: MuttInstitution) => {
+    const loc = getLocalizedMutt(mutt, language);
+    return language === 'en' ? loc.en : loc.local;
+  };
 
   const muttCounts = useMemo(() => {
     return {
@@ -163,27 +181,27 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#D97757]/10 text-[#C15F3D]">
-                Sri Vaishnava Sampradaya
+                {SNDG_UI.badge[language]}
               </span>
               <span className="text-xs text-[#8C827A] font-serif">
-                SNDG
+                {SNDG_UI.acronym[language]}
               </span>
             </div>
             <h2 className="text-base font-bold text-[#2C2723] mt-1">
-              Seattle 4000 Divyaprabandha Ghoshti ({selectedYear})
+              {SNDG_UI.headerTitle[language]} ({selectedYear})
             </h2>
             <p className="text-xs text-[#8C827A] font-serif">
-              Observances for Thiruvonam, 12 Azhvars, Poorvacharyas, and Pontiffs of Andavan Ashramam, Ahobila Mutt, and Parakala Mutt.
+              {SNDG_UI.headerSubtitle[language]}
             </p>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-[#5C554E]">Year:</label>
+            <label className="text-xs font-semibold text-[#5C554E]">{FESTIVALS_UI.yearLabel[language]}</label>
             <select
               value={selectedYear}
               onChange={(e) => handleYearChange(Number(e.target.value))}
               className="text-xs font-bold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2.5 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
-              title="Select Year"
+              title={FESTIVALS_UI.selectYear[language]}
             >
               {getYearOptions(selectedYear).map((yr) => (
                 <option key={yr} value={yr}>
@@ -205,11 +223,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             }`}
           >
             <Building2 className="w-3.5 h-3.5" />
-            <span>
-              {language === 'en'
-                ? SNDG_SUBTABS_LOCALIZED.pontiffs.en
-                : `${SNDG_SUBTABS_LOCALIZED.pontiffs.en} (${SNDG_SUBTABS_LOCALIZED.pontiffs[language] || SNDG_SUBTABS_LOCALIZED.pontiffs.en})`}
-            </span>
+            <span>{SNDG_SUBTABS_LOCALIZED.pontiffs[language] || SNDG_SUBTABS_LOCALIZED.pontiffs.en}</span>
           </button>
 
           <button
@@ -221,11 +235,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             }`}
           >
             <Star className="w-3.5 h-3.5" />
-            <span>
-              {language === 'en'
-                ? SNDG_SUBTABS_LOCALIZED.thiruvonam.en
-                : `${SNDG_SUBTABS_LOCALIZED.thiruvonam.en} (${SNDG_SUBTABS_LOCALIZED.thiruvonam[language] || SNDG_SUBTABS_LOCALIZED.thiruvonam.en})`}
-            </span>
+            <span>{SNDG_SUBTABS_LOCALIZED.thiruvonam[language] || SNDG_SUBTABS_LOCALIZED.thiruvonam.en}</span>
           </button>
 
           <button
@@ -237,11 +247,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>
-              {language === 'en'
-                ? SNDG_SUBTABS_LOCALIZED.azhvars.en
-                : `${SNDG_SUBTABS_LOCALIZED.azhvars.en} (${SNDG_SUBTABS_LOCALIZED.azhvars[language] || SNDG_SUBTABS_LOCALIZED.azhvars.en})`}
-            </span>
+            <span>{SNDG_SUBTABS_LOCALIZED.azhvars[language] || SNDG_SUBTABS_LOCALIZED.azhvars.en}</span>
           </button>
 
           <button
@@ -253,11 +259,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>
-              {language === 'en'
-                ? SNDG_SUBTABS_LOCALIZED.acharyas.en
-                : `${SNDG_SUBTABS_LOCALIZED.acharyas.en} (${SNDG_SUBTABS_LOCALIZED.acharyas[language] || SNDG_SUBTABS_LOCALIZED.acharyas.en})`}
-            </span>
+            <span>{SNDG_SUBTABS_LOCALIZED.acharyas[language] || SNDG_SUBTABS_LOCALIZED.acharyas.en}</span>
           </button>
         </div>
       </div>
@@ -271,24 +273,23 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
               <div>
                 <h3 className="font-bold text-[#2C2723] text-sm flex items-center gap-1.5">
                   <Building2 className="w-4 h-4 text-[#D97757]" />
-                  <span>Pontiffs of Srimath Andavan Ashramam, Sri Ahobila Mutt & Sri Parakala Mutt</span>
+                  <span>{SNDG_UI.pontiffsBannerTitle[language]}</span>
                 </h3>
                 <p className="text-xs text-[#70675E] font-serif mt-1 leading-relaxed">
-                  Identifies the exact annual <strong>Thirunakshathiram (Avatara Jayanthi)</strong> anniversary days 
-                  for the revered Peetadhipathis, calculated dynamically using solar transit (Sauramana Maasam) and Suryodaya Vyapini Nakshatra for <strong>{selectedYear}</strong>.
+                  {SNDG_UI.pontiffsBannerDesc[language]} ({selectedYear})
                 </p>
               </div>
 
               {/* Institution Breakdown Badges */}
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
-                  {getLocalizedMutt('andavan', language).bilingual} ({muttCounts.andavan})
+                  {getMuttLabel('andavan')} ({muttCounts.andavan})
                 </span>
                 <span className="px-2.5 py-1 rounded-md bg-red-50 text-red-800 border border-red-200 font-medium">
-                  {getLocalizedMutt('ahobila', language).bilingual} ({muttCounts.ahobila})
+                  {getMuttLabel('ahobila')} ({muttCounts.ahobila})
                 </span>
                 <span className="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 font-medium">
-                  {getLocalizedMutt('parakala', language).bilingual} ({muttCounts.parakala})
+                  {getMuttLabel('parakala')} ({muttCounts.parakala})
                 </span>
               </div>
             </div>
@@ -305,7 +306,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       : 'bg-[#FAF8F5] text-[#5C554E] hover:bg-[#F0EAE1] border border-[#DDD5C9]'
                   }`}
                 >
-                  All Institutions ({muttCounts.all})
+                  {SNDG_UI.allInstitutions[language]} ({muttCounts.all})
                 </button>
 
                 <button
@@ -316,7 +317,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
                   }`}
                 >
-                  Andavan Ashramam ({muttCounts.andavan})
+                  {getMuttLabel('andavan')} ({muttCounts.andavan})
                 </button>
 
                 <button
@@ -327,7 +328,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       : 'bg-red-50 text-red-800 hover:bg-red-100 border border-red-200'
                   }`}
                 >
-                  Ahobila Mutt ({muttCounts.ahobila})
+                  {getMuttLabel('ahobila')} ({muttCounts.ahobila})
                 </button>
 
                 <button
@@ -338,7 +339,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200'
                   }`}
                 >
-                  Parakala Mutt ({muttCounts.parakala})
+                  {getMuttLabel('parakala')} ({muttCounts.parakala})
                 </button>
               </div>
 
@@ -351,14 +352,14 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     onChange={(e) => setOnlyCurrentPontiffs(e.target.checked)}
                     className="accent-[#D97757] rounded"
                   />
-                  <span className="font-semibold text-[#2C2723]">Current Pontiffs Only ({muttCounts.current})</span>
+                  <span className="font-semibold text-[#2C2723]">{SNDG_UI.currentPontiffsOnly[language]} ({muttCounts.current})</span>
                 </label>
 
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8C827A]" />
                   <input
                     type="text"
-                    placeholder="Search pontiff, star, month..."
+                    placeholder={SNDG_UI.searchPontiffPlaceholder[language]}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-8 pr-2.5 py-1 text-xs border border-[#DDD5C9] rounded-md bg-[#FAF8F5] focus:outline-none focus:border-[#D97757] w-48 text-[#2C2723]"
@@ -371,7 +372,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
           {/* Results Grouped by Month */}
           {filteredPontiffs.length === 0 ? (
             <div className="bg-white rounded-xl p-8 text-center text-xs text-[#8C827A] border border-[#E8E2D9]">
-              No pontiffs matched your search or filter criteria.
+              {SNDG_UI.noPontiffsFound[language]}
             </div>
           ) : (
             <div className="space-y-3 sm:space-y-6">
@@ -386,7 +387,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           {locMonth.name} {selectedYear}
                         </h3>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
-                          {group.items.length} {group.items.length === 1 ? 'Observance' : 'Observances'}
+                          {group.items.length} {group.items.length === 1 ? SNDG_UI.observanceSingular[language] : SNDG_UI.observancePlural[language]}
                         </span>
                       </div>
                     </div>
@@ -395,7 +396,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       {group.items.map((item) => {
                 const isAndavan = item.pontiff.mutt === 'andavan';
                 const isAhobila = item.pontiff.mutt === 'ahobila';
-                const isParakala = item.pontiff.mutt === 'parakala';
+                const details = getLocalizedPontiffDetails(item.pontiff, language);
 
                 const muttBadgeClass = isAndavan
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -413,10 +414,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${muttBadgeClass}`}>
-                            {getLocalizedMutt(item.pontiff.mutt, language).bilingual}
+                            {details.muttName}
                           </span>
                           <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FAF8F5] text-[#5C554E] border border-[#EDE5DA]">
-                            {getLocalizedGeneric(item.pontiff.pattam, item.pontiff.pattamTamil, language)}
+                            {details.pattam}
                           </span>
                         </div>
 
@@ -432,7 +433,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
                       {/* Pontiff Name */}
                       <h3 className="text-sm font-bold text-[#2C2723] leading-snug">
-                        {getLocalizedPontiff(item.pontiff.nameEnglish, item.pontiff.nameTamil, language).bilingual}
+                        {details.name}
                       </h3>
 
                       {/* Traditional Janma Star & Month */}
@@ -441,11 +442,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           {VIEW_UI_LABELS.traditionalStar[language] || VIEW_UI_LABELS.traditionalStar.en}
                         </span>
                         <span className="font-bold text-[#2C2723]">
-                          {item.pontiff.solarMonthIndex !== undefined
-                            ? getLocalizedSolarMonth(item.pontiff.solarMonthIndex, language).name
-                            : getLocalizedGeneric(item.pontiff.solarMonthEnglish, item.pontiff.solarMonthTamil, language)} • {item.pontiff.nakshatraIndex !== undefined
-                            ? getLocalizedNakshatra(item.pontiff.nakshatraIndex, language)
-                            : getLocalizedGeneric(item.pontiff.nakshatraEnglish, item.pontiff.nakshatraTamil, language)}
+                          {getLocalizedSolarMonth(item.pontiff.solarMonthIndex, language).name} • {getLocalizedNakshatra(item.pontiff.nakshatraIndex, language)}
                         </span>
                       </div>
 
@@ -459,25 +456,20 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                             </span>
                           </span>
                           <span className="text-[11px] font-semibold text-[#8C827A]">
-                            {item.dayOfWeekIndex !== undefined
-                              ? getLocalizedVara(item.dayOfWeekIndex, language).name
-                              : getLocalizedGeneric(item.dayOfWeek, item.dayOfWeek, language)}
+                            {getLocalizedVara(item.dayOfWeekIndex ?? item.date.getDay(), language).name}
                           </span>
                         </div>
 
                         <div className="flex items-baseline justify-between">
                           <span className="text-sm font-bold text-[#2C2723]">
-                            {item.date.toLocaleDateString('en-US', {
-                              weekday: 'short',
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric'
+                            {formatLocalizedGregorianDate(item.date, language, {
+                              shortMonth: true,
+                              shortWeekday: true,
+                              includeWeekday: true,
                             })}
                           </span>
                           <span className="text-xs font-bold text-[#C15F3D]">
-                            {item.solarMonthIndex !== undefined
-                              ? getLocalizedSolarMonth(item.solarMonthIndex, language).name
-                              : getLocalizedGeneric(item.pontiff.solarMonthEnglish, item.solarMonthTamil, language)} {item.solarDay}
+                            {getLocalizedSolarMonth(item.solarMonthIndex ?? item.pontiff.solarMonthIndex, language).name} {item.solarDay}
                           </span>
                         </div>
 
@@ -485,9 +477,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           <div>
                             {VIEW_UI_LABELS.starAtSunrise[language] || VIEW_UI_LABELS.starAtSunrise.en}{' '}
                             <strong>
-                              {item.nakshatraIndex !== undefined
-                                ? getLocalizedNakshatra(item.nakshatraIndex, language)
-                                : getLocalizedGeneric(item.pontiff.nakshatraEnglish, item.nakshatraTamil, language)}
+                              {getLocalizedNakshatra(item.nakshatraIndex ?? item.pontiff.nakshatraIndex, language)}
                             </strong>
                             {item.nakshatraEndTimeNazhigai && (
                               <span className="block mt-0.5">
@@ -517,16 +507,16 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
                       {/* Significance Note */}
                       <p className="text-xs leading-relaxed text-[#5C554E] mt-3 font-serif">
-                        {item.pontiff.significance}
+                        {details.significance}
                       </p>
 
                       {/* Thaniyan Snippet if available */}
-                      {item.pontiff.thaniyanSummary && (
+                      {details.thaniyan && (
                         <div className="mt-2.5 text-[11px] text-[#70675E] bg-[#FAF8F5] p-2 rounded border border-[#EFE9E0] italic font-serif">
                           <span className="font-bold text-[#2C2723] not-italic block mb-0.5">
                             {VIEW_UI_LABELS.thaniyanLabel[language] || VIEW_UI_LABELS.thaniyanLabel.en}
                           </span>
-                          {item.pontiff.thaniyanSummary}
+                          {details.thaniyan}
                         </div>
                       )}
                     </div>
@@ -534,13 +524,13 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     {/* Action Bar */}
                     <div className="mt-2 pt-2 sm:mt-4 sm:pt-2.5 border-t border-[#F0EAE1] flex items-center justify-between">
                       <span className="text-[10px] text-[#8C827A]">
-                        {item.pontiff.muttNameEnglish}
+                        {details.muttName}
                       </span>
                       <button
                         onClick={() => handleDaySelect(item.date)}
                         className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer flex items-center gap-1 transition-colors"
                       >
-                        <span>View Day</span>
+                        <span>{SNDG_UI.viewDay[language]}</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
@@ -562,13 +552,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
           <div className="bg-[#FAF3ED] p-2.5 sm:p-4 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E]">
             <h3 className="font-bold text-[#C15F3D] text-sm mb-1 flex items-center gap-1.5">
               <Star className="w-4 h-4 text-[#D97757]" />
-              Sacred Significance of Thiruvonam (Shravana Nakshatra)
+              {SNDG_UI.thiruvonamBannerTitle[language]}
             </h3>
             <p className="leading-relaxed font-serif">
-              Thiruvonam is the divine Janma Nakshatra of <strong>Lord Srinivasa (Balaji)</strong>, 
-              <strong>Lord Oppiliappan</strong>, and <strong>Thoopul Nigamantha Mahadesikan (Swami Desikan)</strong>.
-              In Srivaishnava homes and Divya Desams, Shravana Vratam is observed with specialized Aradhana, recitation of
-              Desika Stotras, Divya Prabandham, and Lighting of the sacred Shravana Deepam at dusk.
+              {SNDG_UI.thiruvonamBannerDesc[language]}
             </p>
           </div>
 
@@ -577,11 +564,11 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
               <table className="w-full text-left text-xs text-[#2C2723]">
                 <thead className="bg-[#FAF8F5] border-b border-[#EFE9E0] text-[11px] font-bold text-[#5C554E] uppercase">
                   <tr>
-                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">Solar Maasam</th>
-                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">Gregorian Date</th>
-                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">Temple Observances</th>
-                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">SNDG Srivaishnava Vidhi</th>
-                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4 text-right">Action</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">{SNDG_UI.tableSolarMaasam[language]}</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">{SNDG_UI.tableGregorianDate[language]}</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">{SNDG_UI.tableTempleObservances[language]}</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4">{SNDG_UI.tableSndgVidhi[language]}</th>
+                    <th className="py-1.5 sm:py-2.5 px-2 sm:px-4 text-right">{SNDG_UI.tableAction[language]}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFE9E0]">
@@ -606,8 +593,8 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           const dateObj = new Date(row.date + 'T12:00:00');
                           const localizedMonth = row.solarMonthIndex !== undefined
                             ? `${getLocalizedSolarMonth(row.solarMonthIndex, language).name} ${row.solarDay || ''}`
-                            : row.solarMonthTamil;
-                          const localizedVara = getLocalizedVara(dateObj.getDay(), language).short;
+                            : getLocalizedSolarMonth(0, language).name;
+                          const rowDetails = getLocalizedThiruvonamRow(row, language);
 
                           return (
                             <tr key={`${group.monthIndex}-${idx}`} className="hover:bg-[#FDFBF7] transition-colors">
@@ -615,19 +602,19 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                                 {localizedMonth}
                               </td>
                               <td className="py-2 sm:py-3 px-2 sm:px-4 font-semibold text-[#2C2723]">
-                                {localizedVara}, {dateObj.toLocaleDateString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
+                                {formatLocalizedGregorianDate(dateObj, language, {
+                                  shortMonth: true,
+                                  shortWeekday: true,
+                                  includeWeekday: true,
                                 })}
                               </td>
                               <td className="py-2 sm:py-3 px-2 sm:px-4 text-[#5C554E]">
-                                <span className="font-semibold text-[#2C2723] block">{row.templeObservances}</span>
-                                <span className="text-[11px] text-[#8C827A] font-serif block">Special Deepam at dusk</span>
+                                <span className="font-semibold text-[#2C2723] block">{rowDetails.templeObservances}</span>
+                                <span className="text-[11px] text-[#8C827A] font-serif block">{SNDG_UI.specialDeepamAtDusk[language]}</span>
                                 <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
                                   {row.nakshatraEndTimeNazhigai && (
                                     <span className="inline-block font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
-                                      {getLocalizedNakshatra(22, language)}: {row.nakshatraEndTime ? `${row.nakshatraEndTime} • ` : ''}{formatLocalizedNazhigai(row.nakshatraEndTimeNazhigai, language)}
+                                      {getLocalizedNakshatra(22, language)}: {row.nakshatraEndTime ? `${formatLocalizedClockTime(row.nakshatraEndTime, language)} • ` : ''}{formatLocalizedNazhigai(row.nakshatraEndTimeNazhigai, language)}
                                     </span>
                                   )}
                                   {row.tithiIndex !== undefined && row.tithiEndTimeNazhigai && (
@@ -638,14 +625,14 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                                 </div>
                               </td>
                               <td className="py-2 sm:py-3 px-2 sm:px-4 text-[#5C554E]">
-                                {row.notes}
+                                {rowDetails.notes}
                               </td>
                               <td className="py-2 sm:py-3 px-2 sm:px-4 text-right">
                                 <button
                                   onClick={() => handleDaySelect(dateObj)}
                                   className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer"
                                 >
-                                  View Day
+                                  {SNDG_UI.viewDay[language]}
                                 </button>
                               </td>
                             </tr>
@@ -666,13 +653,13 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
         <div className="space-y-2 sm:space-y-4">
           <div className="bg-[#FAF3ED] p-2.5 sm:p-3.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span className="font-bold text-[#C15F3D]">The 12 Azhvars — Chronological Avatara Thirunakshathirams ({selectedYear})</span>
+              <span className="font-bold text-[#C15F3D]">{SNDG_UI.azhvarsBannerTitle[language]} ({selectedYear})</span>
               <p className="text-[11px] text-[#70675E] font-serif">
-                Dates calculated based on each Azhvar's Janma Nakshatra and Solar Month for {selectedYear} in strict chronological order.
+                {SNDG_UI.azhvarsBannerDesc[language]}
               </p>
             </div>
             <span className="px-2.5 py-1 rounded bg-[#EFE7DE] text-[11px] font-bold text-[#5C554E]">
-              {language === 'en' ? '12 Azhvars' : '12 Azhvars / 12 ஆழ்வார்கள்'}
+              {SNDG_UI.twelveAzhvarsBadge[language]}
             </span>
           </div>
 
@@ -688,23 +675,18 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                         {locMonth.name} {selectedYear}
                       </h3>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
-                        {group.items.length} {group.items.length === 1 ? 'Azhvar' : 'Azhvars'}
+                        {group.items.length} {group.items.length === 1 ? SNDG_UI.azhvarSingular[language] : SNDG_UI.azhvarPlural[language]}
                       </span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
                     {group.items.map((item) => {
-              const { azhvar, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime, nakshatraEndTimeNazhigai, tithiIndex, tithiPaksha, tithiEndTimeNazhigai } = item;
-              const localizedMonthName = solarMonthIndex !== undefined
-                ? getLocalizedSolarMonth(solarMonthIndex, language).name
-                : getLocalizedSolarMonth(azhvar.solarMonthIndex, language).name;
-              const localizedVara = dayOfWeekIndex !== undefined
-                ? getLocalizedVara(dayOfWeekIndex, language).name
-                : getLocalizedGeneric(dayOfWeek, dayOfWeek, language);
-              const localizedStarName = nakshatraIndex !== undefined
-                ? getLocalizedNakshatra(nakshatraIndex, language)
-                : getLocalizedGeneric(azhvar.birthNakshatraSanskrit, nakshatraTamil, language);
+              const { azhvar, date, dayOfWeekIndex, solarMonthIndex, solarDay, nakshatraIndex, nakshatraEndTime, nakshatraEndTimeNazhigai, tithiIndex, tithiPaksha, tithiEndTimeNazhigai } = item;
+              const azDetails = getLocalizedAzhvarDetails(azhvar, language);
+              const localizedMonthName = getLocalizedSolarMonth(solarMonthIndex ?? azhvar.solarMonthIndex, language).name;
+              const localizedVara = getLocalizedVara(dayOfWeekIndex ?? date.getDay(), language).name;
+              const localizedStarName = getLocalizedNakshatra(nakshatraIndex ?? azhvar.nakshatraIndex, language);
 
               return (
                 <div
@@ -715,15 +697,14 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     {/* Header Date Banner */}
                     <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#F0EAE1]">
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D]">
-                        Azhvar #{azhvar.index}
+                        {SNDG_UI.azhvarSingular[language]} #{azhvar.index}
                       </span>
                       <div className="text-right">
                         <span className="text-xs font-bold text-[#2C2723] block">
-                          {date.toLocaleDateString('en-US', {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
+                          {formatLocalizedGregorianDate(date, language, {
+                            shortMonth: true,
+                            shortWeekday: true,
+                            includeWeekday: true,
                           })}
                         </span>
                         <span className="text-[10px] text-[#8C827A]">
@@ -735,7 +716,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div>
                         <h3 className="text-sm font-bold text-[#2C2723]">
-                          {getLocalizedAzhvar(azhvar.index, azhvar.nameEnglish, azhvar.nameTamil, language).bilingual}
+                          {azDetails.name}
                         </h3>
                       </div>
 
@@ -753,7 +734,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           {localizedStarName}
                           {nakshatraEndTime && (
                             <span className="text-[10px] text-[#8C827A] block font-normal">
-                              upto {nakshatraEndTime}
+                              {SNDG_UI.uptoLabel[language]} {formatLocalizedClockTime(nakshatraEndTime, language)}
                               {nakshatraEndTimeNazhigai && (
                                 <span className="ml-1 inline-block font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
                                   {formatLocalizedNazhigai(nakshatraEndTimeNazhigai, language)}
@@ -784,14 +765,14 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                         <span className="text-[#8C827A]">
                           {VIEW_UI_LABELS.birthPlace[language] || VIEW_UI_LABELS.birthPlace.en}
                         </span>
-                        <span className="font-medium text-[#2C2723] text-right">{azhvar.avataraSthalam}</span>
+                        <span className="font-medium text-[#2C2723] text-right">{azDetails.avataraSthalam}</span>
                       </div>
 
                       <div className="flex justify-between py-1 border-b border-[#F0EAE1]">
                         <span className="text-[#8C827A]">
                           {VIEW_UI_LABELS.pasuramCount[language] || VIEW_UI_LABELS.pasuramCount.en}
                         </span>
-                        <span className="font-bold text-[#C15F3D]">{azhvar.pasuramCount} Pasurams</span>
+                        <span className="font-bold text-[#C15F3D]">{azhvar.pasuramCount} {SNDG_UI.pasuramsUnit[language]}</span>
                       </div>
 
                       <div className="pt-2">
@@ -799,7 +780,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           {VIEW_UI_LABELS.keyWorks[language] || VIEW_UI_LABELS.keyWorks.en}
                         </span>
                         <p className="text-[11px] font-serif text-[#70675E] italic">
-                          {azhvar.works}
+                          {azDetails.works}
                         </p>
                       </div>
                     </div>
@@ -807,13 +788,13 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
                   <div className="mt-3 pt-2 border-t border-[#F0EAE1] flex items-center justify-between">
                     <span className="text-[10px] text-[#8C827A]">
-                      {VIEW_UI_LABELS.amsham[language] || VIEW_UI_LABELS.amsham.en}: <strong className="text-[#2C2723]">{azhvar.deityAmsham}</strong>
+                      {VIEW_UI_LABELS.amsham[language] || VIEW_UI_LABELS.amsham.en}: <strong className="text-[#2C2723]">{azDetails.deityAmsham}</strong>
                     </span>
                     <button
                       onClick={() => handleDaySelect(date)}
                       className="px-2.5 py-1 rounded bg-[#FAF8F5] hover:bg-[#F0EAE1] border border-[#DDD5C9] text-xs font-semibold text-[#C15F3D] cursor-pointer"
                     >
-                      View Day
+                      {SNDG_UI.viewDay[language]}
                     </button>
                   </div>
                 </div>
@@ -832,9 +813,9 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
         <div className="space-y-2 sm:space-y-4">
           <div className="bg-[#FAF3ED] p-2.5 sm:p-3.5 rounded-xl border border-[#EADBCE] text-xs text-[#5C554E] flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span className="font-bold text-[#C15F3D]">Sri Vaishnava Poorvacharyas — Chronological Thirunakshathirams ({selectedYear})</span>
+              <span className="font-bold text-[#C15F3D]">{SNDG_UI.acharyasBannerTitle[language]} ({selectedYear})</span>
               <p className="text-[11px] text-[#70675E] font-serif">
-                Exact anniversary dates for Sri Ramanuja, Swami Desikan, Nathamunigal, Alavandar, Koorathazhvan, Manavala Mamunigal, and other Poorvacharyas in {selectedYear}.
+                {SNDG_UI.acharyasBannerDesc[language]}
               </p>
             </div>
             <button
@@ -842,7 +823,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
               className="px-3 py-1.5 rounded-md bg-[#D97757] hover:bg-[#C15F3D] text-white font-semibold text-xs transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>View Mutt Pontiffs</span>
+              <span>{SNDG_UI.viewMuttPontiffs[language]}</span>
             </button>
           </div>
 
@@ -858,23 +839,18 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                         {locMonth.name} {selectedYear}
                       </h3>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D97757]/10 text-[#C15F3D] border border-[#D97757]/20">
-                        {group.items.length} {group.items.length === 1 ? 'Acharya' : 'Acharyas'}
+                        {group.items.length} {group.items.length === 1 ? SNDG_UI.acharyaSingular[language] : SNDG_UI.acharyaPlural[language]}
                       </span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                     {group.items.map((item) => {
-              const { acharya, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime, nakshatraEndTimeNazhigai, tithiIndex, tithiPaksha, tithiEndTimeNazhigai } = item;
-              const localizedMonthName = solarMonthIndex !== undefined
-                ? getLocalizedSolarMonth(solarMonthIndex, language).name
-                : getLocalizedSolarMonth(acharya.solarMonthIndex, language).name;
-              const localizedVara = dayOfWeekIndex !== undefined
-                ? getLocalizedVara(dayOfWeekIndex, language).name
-                : getLocalizedGeneric(dayOfWeek, dayOfWeek, language);
-              const localizedStarName = nakshatraIndex !== undefined
-                ? getLocalizedNakshatra(nakshatraIndex, language)
-                : getLocalizedGeneric(acharya.birthNakshatraSanskrit, nakshatraTamil, language);
+              const { acharya, date, dayOfWeekIndex, solarMonthIndex, solarDay, nakshatraIndex, nakshatraEndTime, nakshatraEndTimeNazhigai, tithiIndex, tithiPaksha, tithiEndTimeNazhigai } = item;
+              const achDetails = getLocalizedAcharyaDetails(acharya, language);
+              const localizedMonthName = getLocalizedSolarMonth(solarMonthIndex ?? acharya.solarMonthIndex, language).name;
+              const localizedVara = getLocalizedVara(dayOfWeekIndex ?? date.getDay(), language).name;
+              const localizedStarName = getLocalizedNakshatra(nakshatraIndex ?? acharya.nakshatraIndex, language);
 
               return (
                 <div
@@ -889,11 +865,10 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       </span>
                       <div className="text-right">
                         <span className="text-xs font-bold text-[#2C2723] block">
-                          {date.toLocaleDateString('en-US', {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
+                          {formatLocalizedGregorianDate(date, language, {
+                            shortMonth: true,
+                            shortWeekday: true,
+                            includeWeekday: true,
                           })}
                         </span>
                         <span className="text-[10px] text-[#8C827A]">
@@ -905,7 +880,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div>
                         <h3 className="text-sm font-bold text-[#2C2723]">
-                          {getLocalizedAcharya(acharya.id, acharya.nameEnglish, acharya.nameTamil, language).bilingual}
+                          {achDetails.name}
                         </h3>
                       </div>
                     </div>
@@ -919,7 +894,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           {localizedStarName}
                           {nakshatraEndTime && (
                             <span className="text-[10px] text-[#8C827A] block font-normal">
-                              upto {nakshatraEndTime}
+                              {SNDG_UI.uptoLabel[language]} {formatLocalizedClockTime(nakshatraEndTime, language)}
                               {nakshatraEndTimeNazhigai && (
                                 <span className="ml-1 inline-block font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
                                   {formatLocalizedNazhigai(nakshatraEndTimeNazhigai, language)}
@@ -956,7 +931,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       </div>
 
                       <p className="text-xs leading-relaxed text-[#4A453F] pt-2">
-                        {acharya.significance}
+                        {achDetails.significance}
                       </p>
                     </div>
                   </div>
@@ -966,7 +941,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                       <span className="font-semibold text-[#2C2723] block mb-0.5">
                         {VIEW_UI_LABELS.keyWorks[language] || VIEW_UI_LABELS.keyWorks.en}
                       </span>
-                      <p className="italic font-serif">{acharya.keyWorks}</p>
+                      <p className="italic font-serif">{achDetails.keyWorks}</p>
                     </div>
 
                     <div className="flex justify-end pt-1">

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Table, Sparkles } 
 import { LocationPreset, DailyPanchangamData } from '../types/panchangam';
 import { calculateDailyPanchangam } from '../utils/astronomy';
 import { buildMultiYearSpecialsMap, getSpecialItemsForDay } from '../utils/specialObservances';
+import { useShraddhamScheduleRevision } from '../utils/shraddhamSchedule';
 import { useLanguage, SupportedLanguage } from '../context/LanguageContext';
 import { getYearOptions, SOLAR_MONTHS } from '../utils/panchangamData';
 import {
@@ -405,6 +406,8 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
     language,
   ]);
 
+  const shraddhamRev = useShraddhamScheduleRevision();
+
   const specialsByDate = useMemo(() => {
     const years = monthRows.rows.map((r) => r.dateObj.getFullYear());
     return buildMultiYearSpecialsMap(
@@ -412,7 +415,7 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
       currentLocation,
       language
     );
-  }, [monthRows.rows, currentYear, currentLocation, language]);
+  }, [monthRows.rows, currentYear, currentLocation, language, shraddhamRev]);
 
   const handlePrevPeriod = () => {
     if (maasamDisplay) {
@@ -807,7 +810,7 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                   key={mmdd}
                   onClick={() => onSelectDay(dateObj)}
                   className={`cursor-pointer transition-colors text-xs ${dayBlockTone}`}
-                  title={`Open Daily Panchangam for ${mmdd}/${currentYear}`}
+                  title={`Open Daily Sankalpam for ${mmdd}/${currentYear}`}
                 >
                   {/* Sub-row 1: Julian Date (rowSpan=2) | Maasam Date | Day of Week | Vasaram */}
                   <tr className="align-top">

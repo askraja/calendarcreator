@@ -386,7 +386,7 @@ export function calculateVaishnavaFestivals(
   if (aadiPooramDay) {
     addFest({
       id: 'thiru_adi_pooram',
-      nameEnglish: 'Thiru Adi Pooram (Sri Andal Jayanthi) / திருவாடிப் பூரம்',
+      nameEnglish: 'Thiru Adi Pooram (Sri Andal Jayanthi)',
       nameTamil: 'திருவாடிப் பூரம் / ஆண்டாள் ஜெயந்தி (சூடிக் கொடுத்த சுடர்க்கொடி அவதாரம்)',
       category: 'Azhvar',
       secondaryCategories: ['Bhagavan', 'Utsavam'],
@@ -1010,7 +1010,7 @@ export function calculateVaishnavaFestivals(
     '2-Krishna': { en: 'Apara Ekadashi', ta: 'அபரா ஏகாதசி', sig: 'Grants boundless merit (apara punya) and removes grave sins.', cus: 'Fasting, worship of Lord Trivikrama, offering Tulasi leaves.' },
     '2-Shukla': { en: 'Nirjala Ekadashi (Bhima Ekadashi)', ta: 'நிர்ஜல ஏகாதசி (பீம ஏகாதசி)', sig: 'Waterless fast bestowing the merit of all 24 Ekadashis combined.', cus: 'Strict waterless fast from sunrise to sunrise, Kumbha daana.' },
     '3-Krishna': { en: 'Yogini Ekadashi', ta: 'யோகினி ஏகாதசி', sig: 'Cures chronic ailments and purifies body and mind.', cus: 'Fasting and feeding pious Brahmins or the needy.' },
-    '3-Shukla': { en: 'Devashayana Ekadashi (Shayana Ekadashi)', ta: 'சயன ஏகாதசி (சாतुர்மாஸ்ய விரத ஆரம்பம்)', sig: 'Lord Vishnu begins Yoga Nidra on Adisesha; Chaturmasya begins.', cus: 'Chaturmasya sankalpam, Harivasara fast, shaka/dadhi vratas.' },
+    '3-Shukla': { en: 'Devashayana Ekadashi (Shayana Ekadashi)', ta: 'சயன ஏகாதசி (சாதுர்மாஸ்ய விரத ஆரம்பம்)', sig: 'Lord Vishnu begins Yoga Nidra on Adisesha; Chaturmasya begins.', cus: 'Chaturmasya sankalpam, Harivasara fast, shaka/dadhi vratas.' },
     '4-Krishna': { en: 'Kamika Ekadashi', ta: 'காமிக ஏகாதசி', sig: 'Washes away sins equivalent to brahmahatya and elevates the soul.', cus: 'Worship of Lord Shridhara with Tulasi leaves, night chanting.' },
     '4-Shukla': { en: 'Shravana Putrada / Pavitropana Ekadashi', ta: 'புத்திராதா / பவித்ரோபண ஏகாதசி', sig: 'Grants noble progeny and purifies temple sanctums.', cus: 'Pavitrotsavam in Vishnu temples, fasting, prayers for progeny.' },
     '5-Krishna': { en: 'Aja Ekadashi', ta: 'அஜா ஏகாதசி', sig: 'Removes all obstacles and grants liberation from material bondage.', cus: 'Fasting, worship of Hrishikesha, reading sacred scriptures.' },
