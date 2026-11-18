@@ -569,7 +569,7 @@ export function transliterateToIndic(text: string, lang: SupportedLanguage): str
       } else if (offset === 0x29) { // ன
         if (lang === 'sa' || lang === 'mr') result += '\u0928'; // न
         else if (lang === 'te') result += '\u0C28'; // న
-        else if (lang === 'kn') result += '\u0C98'; // ನ
+        else if (lang === 'kn') result += '\u0CA8'; // ನ
         else if (lang === 'ml') result += '\u0D28'; // ന
         else if (lang === 'bn') result += '\u09A8'; // ন
       } else {

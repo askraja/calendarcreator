@@ -5,7 +5,143 @@ import {
   calculateAcharyaAnniversaries,
   calculatePontiffAnniversaries,
 } from './sndgData';
-import { getLocalizedObservanceBadge } from './language';
+import {
+  getLocalizedObservanceBadge,
+  getLocalizedFestival,
+  getLocalizedAzhvar,
+  getLocalizedAcharya,
+  getLocalizedPontiff,
+  getLocalizedMutt,
+  SPECIAL_TODAY_LABELS,
+} from './language';
+
+export interface SpecialObservanceEntry {
+  primary: string;
+  english: string;
+}
+
+export function buildAnnualSpecialsEntryMap(
+  year: number,
+  location: LocationPreset,
+  language: SupportedLanguage
+): Map<string, SpecialObservanceEntry[]> {
+  const map = new Map<string, SpecialObservanceEntry[]>();
+  const pushEntry = (dateStr: string, primary: string, english: string) => {
+    const cleanEn = english.trim();
+    const cleanPrimary = primary.trim() || cleanEn;
+    if (!dateStr || (!cleanEn && !cleanPrimary)) return;
+    const existing = map.get(dateStr) || [];
+    if (
+      !existing.some(
+        (x) =>
+          x.english.toLowerCase() === cleanEn.toLowerCase() ||
+          x.primary.toLowerCase() === cleanPrimary.toLowerCase()
+      )
+    ) {
+      existing.push({ primary: cleanPrimary, english: cleanEn });
+      map.set(dateStr, existing);
+    }
+  };
+
+  try {
+    const festivals = getFestivalsForYear(year, location);
+    for (const f of festivals) {
+      const loc = getLocalizedFestival(f.nameEnglish, f.nameTamil, language);
+      pushEntry(f.date, language === 'en' ? loc.en : loc.local, loc.en);
+    }
+  } catch {
+    // Safe fallback
+  }
+
+  try {
+    const azhvars = calculateAzhvarAnniversaries(year, location);
+    const thiruWord = SPECIAL_TODAY_LABELS.thirunakshatram[language];
+    for (const a of azhvars) {
+      const loc = getLocalizedAzhvar(
+        a.azhvar.index,
+        a.azhvar.nameEnglish,
+        a.azhvar.nameTamil,
+        language
+      );
+      pushEntry(
+        a.dateStr,
+        language === 'en' ? `${loc.en} Thirunakshatram` : `${loc.local} ${thiruWord}`,
+        `${loc.en} Thirunakshatram`
+      );
+    }
+    const acharyas = calculateAcharyaAnniversaries(year, location);
+    for (const c of acharyas) {
+      const loc = getLocalizedAcharya(
+        c.acharya.id,
+        c.acharya.nameEnglish,
+        c.acharya.nameTamil,
+        language
+      );
+      pushEntry(
+        c.dateStr,
+        language === 'en' ? `${loc.en} Thirunakshatram` : `${loc.local} ${thiruWord}`,
+        `${loc.en} Thirunakshatram`
+      );
+    }
+    const pontiffs = calculatePontiffAnniversaries(year, location);
+    for (const p of pontiffs) {
+      const pLoc = getLocalizedPontiff(p.pontiff.nameEnglish, p.pontiff.nameTamil, language);
+      const mLoc = getLocalizedMutt(p.pontiff.mutt, language);
+      pushEntry(
+        p.dateStr,
+        language === 'en' ? `${pLoc.en} (${p.pontiff.muttNameEnglish})` : `${pLoc.local} (${mLoc.local})`,
+        `${pLoc.en} (${p.pontiff.muttNameEnglish})`
+      );
+    }
+  } catch {
+    // Safe fallback
+  }
+
+  return map;
+}
+
+export function getStructuredSpecialItemsForDay(
+  annualMap: Map<string, SpecialObservanceEntry[]>,
+  panchangam: DailyPanchangamData,
+  language: SupportedLanguage
+): SpecialObservanceEntry[] {
+  const combined: SpecialObservanceEntry[] = [];
+  const seenKeys = new Set<string>();
+
+  const addUnique = (entry: SpecialObservanceEntry) => {
+    const cleanPrimary = entry.primary.trim();
+    const cleanEn = entry.english.trim();
+    if (!cleanPrimary && !cleanEn) return;
+    const keyEn = cleanEn.toLowerCase();
+    const keyPrimary = cleanPrimary.toLowerCase();
+    if (seenKeys.has(keyEn) || seenKeys.has(keyPrimary)) return;
+    for (const existing of seenKeys) {
+      if (
+        (keyEn && (existing.includes(keyEn) || keyEn.includes(existing))) ||
+        (keyPrimary && (existing.includes(keyPrimary) || keyPrimary.includes(existing)))
+      ) {
+        return;
+      }
+    }
+    if (keyEn) seenKeys.add(keyEn);
+    if (keyPrimary) seenKeys.add(keyPrimary);
+    combined.push({ primary: cleanPrimary || cleanEn, english: cleanEn || cleanPrimary });
+  };
+
+  const annualForDate = annualMap.get(panchangam.date) || [];
+  for (const item of annualForDate) {
+    addUnique(item);
+  }
+
+  for (const obs of panchangam.specialObservances || []) {
+    addUnique({
+      primary: getLocalizedObservanceBadge(obs, language),
+      english: getLocalizedObservanceBadge(obs, 'en'),
+    });
+  }
+
+  return combined;
+}
 
 export function buildAnnualSpecialsMap(
   year: number,

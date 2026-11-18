@@ -1,6 +1,6 @@
 import { SupportedLanguage } from '../context/LanguageContext';
 import { SAMVATSARAS, NAKSHATRAS, SOLAR_MONTHS } from './panchangamData';
-import { HoraPlanet, HoraNature } from '../types/panchangam';
+import { HoraPlanet, HoraNature, LocationPreset } from '../types/panchangam';
 
 export interface LocalizedNavTab {
   id: string;
@@ -769,77 +769,77 @@ export const SANKALPAM_SECTION_LABELS: Record<SupportedLanguage, {
     recitationCardHeader: "Today's Sankalpam Recitation",
   },
   ta: {
-    badge: 'தின சங்கல்பம் (ஸங்கல்பம்)',
+    badge: 'தின சங்கல்பம்',
     sub: 'சந்தியாவந்தனம், பகவத் ஆராதனம் அல்லது நித்திய கர்மாவுக்கு முன் ஓதவும்',
     title: 'தினசரி ஸ்ரீ வைஷ்ணவ வைதிக சங்கல்பம்',
-    mantraLabel: 'ஸம்ஸ்க்ருத மந்த்ரம் (Sanskrit Mantra):',
-    meaningLabel: 'தமிழ் விளக்கம் (Tamil Meaning):',
+    mantraLabel: 'ஸம்ஸ்க்ருத மந்த்ரம்:',
+    meaningLabel: 'தமிழ் விளக்கம்:',
     specialObservanceHeader: 'இன்றைய விசேஷ அனுஷ்டானம்:',
     reciteButton: 'சங்கல்பம் ஓதுக',
     stopButton: 'நிறுத்துக',
     recitationCardHeader: 'இன்றைய சங்கல்ப வாக்கியம்',
   },
   te: {
-    badge: 'దిన సంకల్పము (సంకల్పము)',
+    badge: 'దిన సంకల్పము',
     sub: 'సంధ్యావందనము, భగవదారాధన లేదా నిత్య కర్మకు ముందు పఠించవలసినది',
     title: 'దినసరి శ్రీ వైష్ణవ వైదిక సంకల్పము',
-    mantraLabel: 'సంస్కృత మంత్రము (Sanskrit Mantra):',
-    meaningLabel: 'తెలుగు అర్థము (Telugu Meaning):',
+    mantraLabel: 'సంస్కృత మంత్రము:',
+    meaningLabel: 'తెలుగు అర్థము:',
     specialObservanceHeader: 'నేటి విశేష అనుష్ఠానము:',
     reciteButton: 'సంకల్పం పఠించండి',
     stopButton: 'ఆపండి',
     recitationCardHeader: 'నేటి సంకల్ప వాక్యము',
   },
   kn: {
-    badge: 'ದಿನ ಸಂಕಲ್ಪ (ಸಂಕಲ್ಪ)',
+    badge: 'ದಿನ ಸಂಕಲ್ಪ',
     sub: 'ಸಂಧ್ಯಾ ವಂದನೆ, ಭಗವದಾರಾಧನೆ ಅಥವಾ ನಿತ್ಯ ಕರ್ಮಕ್ಕೆ ಮುನ್ನ ಪಠಿಸಬೇಕು',
     title: 'ದಿನದ ಶ್ರೀ ವೈಷ್ಣವ ವೈದಿಕ ಸಂಕಲ್ಪ',
-    mantraLabel: 'ಸಂಸ್ಕೃತ ಮಂತ್ರ (Sanskrit Mantra):',
-    meaningLabel: 'ಕನ್ನಡ ವಿವರಣೆ (Kannada Meaning):',
+    mantraLabel: 'ಸಂಸ್ಕೃತ ಮಂತ್ರ:',
+    meaningLabel: 'ಕನ್ನಡ ವಿವರಣೆ:',
     specialObservanceHeader: 'ಇಂದಿನ ವಿಶೇಷ ಆಚರಣೆ:',
     reciteButton: 'ಸಂಕಲ್ಪ ಪಠಿಸಿ',
     stopButton: 'ನಿಲ್ಲಿಸಿ',
     recitationCardHeader: 'ಇಂದಿನ ಸಂಕಲ್ಪ ವಾಕ್ಯ',
   },
   sa: {
-    badge: 'दैनिक-सङ्कल्पः (सङ्कल्पः)',
+    badge: 'दैनिक-सङ्कल्पः',
     sub: 'सन्ध्यावन्दने, भगवदाराधने, नित्यकर्मसु च उच्चारणीयम्',
     title: 'दैनिक-श्रीवैष्णव-वैदिक-सङ्कल्पः',
-    mantraLabel: 'संस्कृत-मन्त्रम् (Sanskrit Mantra):',
-    meaningLabel: 'मन्त्रार्थः (Sanskrit Meaning):',
+    mantraLabel: 'संस्कृत-मन्त्रम्:',
+    meaningLabel: 'मन्त्रार्थः:',
     specialObservanceHeader: 'अद्यतन-विशेषाचरणम्:',
     reciteButton: 'सङ्कल्पं पठतु',
     stopButton: 'स्थगयतु',
     recitationCardHeader: 'अद्यतन-सङ्कल्प-वाक्यम्',
   },
   ml: {
-    badge: 'ദിന സങ്കല്പം (സങ്കല്പം)',
+    badge: 'ദിന സങ്കല്പം',
     sub: 'സന്ധ്യാവന്ദനം, ഭഗവദാരാധന അല്ലെങ്കിൽ കർമ്മത്തിന് മുൻപ് ജപിക്കേണ്ടത്',
     title: 'ദിന ശ്രീ വൈഷ്ണവ വൈദിക സങ്കല്പം',
-    mantraLabel: 'സംസ്കൃത മന്ത്രം (Sanskrit Mantra):',
-    meaningLabel: 'മലയാള അർത്ഥം (Malayalam Meaning):',
+    mantraLabel: 'സംസ്കൃത മന്ത്രം:',
+    meaningLabel: 'മലയാള അർത്ഥം:',
     specialObservanceHeader: 'ഇന്നത്തെ വിശേഷ ആചരണം:',
     reciteButton: 'സങ്കല്പം ചൊല്ലുക',
     stopButton: 'നിർത്തുക',
     recitationCardHeader: 'ഇന്നത്തെ സങ്കല്പ വാക്യം',
   },
   mr: {
-    badge: 'दैनिक संकल्प (संकल्प)',
+    badge: 'दैनिक संकल्प',
     sub: 'संध्यावंदन, भगवदाराधना किंवा कर्मापूर्वी उच्चारावे',
     title: 'दैनिक श्री वैष्णव वैदिक संकल्प',
-    mantraLabel: 'संस्कृत मंत्र (Sanskrit Mantra):',
-    meaningLabel: 'मराठी अर्थ (Marathi Meaning):',
+    mantraLabel: 'संस्कृत मंत्र:',
+    meaningLabel: 'मराठी अर्थ:',
     specialObservanceHeader: 'आजचे विशेष अनुष्ठान:',
     reciteButton: 'संकल्प म्हणा',
     stopButton: 'थांबवा',
     recitationCardHeader: 'आजचे संकल्प वाक्य',
   },
   bn: {
-    badge: 'দৈনিক সংকল্প (সংকল্প)',
+    badge: 'দৈনিক সংকল্প',
     sub: 'সন্ধ্যাবন্দন, ভগবদ আরাধনা বা নিত্যকর্মের পূর্বে পাঠ্য',
     title: 'দৈনিক শ্রী বৈষ্ণব বৈদিক সংকল্প',
-    mantraLabel: 'সংস্কৃত মন্ত্র (Sanskrit Mantra):',
-    meaningLabel: 'বাংলা অর্থ (Bengali Meaning):',
+    mantraLabel: 'সংস্কৃত মন্ত্র:',
+    meaningLabel: 'বাংলা অর্থ:',
     specialObservanceHeader: 'আজকের বিশেষ অনুষ্ঠান:',
     reciteButton: 'সংকল্প পাঠ করুন',
     stopButton: 'থামান',
@@ -2122,7 +2122,11 @@ export const getLocalizedAcharya = (
   fallbackTamil: string,
   lang: SupportedLanguage
 ): { en: string; local: string; bilingual: string } => {
-  const dict = ACHARYA_NAMES_LOCALIZED[id];
+  const normId = id
+    .replace(/^(sri_|swami_)/, '')
+    .replace(/_/g, '-')
+    .replace('mudhaliandan', 'mudaliandan');
+  const dict = ACHARYA_NAMES_LOCALIZED[id] || ACHARYA_NAMES_LOCALIZED[normId];
   const en = dict?.en || fallbackEnglish;
   const local = dict?.[lang] || (lang === 'ta' ? (dict?.ta || fallbackTamil) : transliterateToIndic(fallbackTamil, lang));
   return {
@@ -2890,3 +2894,366 @@ export function formatElapsedMinutesAsNazhigai(
     .toString()
     .padStart(2, '0')} ${meta.viUnit}`;
 }
+
+export const PAKSHA_LOCALIZED: Record<'Shukla' | 'Krishna', Record<SupportedLanguage, string>> = {
+  Shukla: {
+    en: 'Shukla Paksha',
+    ta: 'சுக்கில பக்ஷம்',
+    sa: 'शुक्लपक्षः',
+    te: 'శుక్లపక్షము',
+    kn: 'ಶುಕ್ಲಪಕ್ಷ',
+    ml: 'ശുക്ലപക്ഷം',
+    mr: 'शुक्लपक्ष',
+    bn: 'শুক্লপক্ষ',
+  },
+  Krishna: {
+    en: 'Krishna Paksha',
+    ta: 'கிருஷ்ண பக்ஷம்',
+    sa: 'कृष्णपक्षः',
+    te: 'కృష్ణపక్షము',
+    kn: 'ಕೃಷ್ಣಪಕ್ಷ',
+    ml: 'കൃഷ്ണപക്ഷം',
+    mr: 'कृष्णपक्ष',
+    bn: 'কৃষ্ণপক্ষ',
+  },
+};
+
+export const PAKSHA_SUB_LOCALIZED: Record<'Shukla' | 'Krishna', Record<SupportedLanguage, string>> = {
+  Shukla: {
+    en: 'Waxing Moon',
+    ta: 'வளர்பிறை',
+    sa: 'वर्धमानचन्द्रः',
+    te: 'వెన్నెల పక్షము',
+    kn: 'ಬೆಳುದಿಂಗಳ ಪಕ್ಷ',
+    ml: 'വെളുത്ത പക്ഷം',
+    mr: 'शुक्ल / वाढती चंद्रकला',
+    bn: 'শুক্ল / বর্ধমান চন্দ্র',
+  },
+  Krishna: {
+    en: 'Waning Moon',
+    ta: 'தேய்பிறை',
+    sa: 'क्षीयमाणचन्द्रः',
+    te: 'చీకటి పక్షము',
+    kn: 'ಕೃಷ್ಣ / ಕತ್ತಲೆಯ ಪಕ್ಷ',
+    ml: 'കറുത്ത പക്ഷം',
+    mr: 'कृष्ण / घटती चंद्रकला',
+    bn: 'কৃষ্ণ / ক্ষীয়মাণ চন্দ্র',
+  },
+};
+
+export function formatLocalizedGregorianDate(
+  date: Date,
+  lang: SupportedLanguage,
+  options?: { shortMonth?: boolean; includeWeekday?: boolean; shortWeekday?: boolean }
+): string {
+  const safe = !date || isNaN(date.getTime()) ? new Date() : date;
+  const includeWeekday = options?.includeWeekday !== false;
+  const vara = getLocalizedVara(safe.getDay(), lang);
+  const weekday = options?.shortWeekday ? vara.short : vara.full;
+  const monthInfo = getLocalizedEnglishMonth(safe.getMonth(), lang);
+  const month = options?.shortMonth ? monthInfo.short : monthInfo.name;
+  const day = safe.getDate();
+  const yr = safe.getFullYear();
+  if (lang === 'en') {
+    return includeWeekday ? `${weekday}, ${month} ${day}, ${yr}` : `${month} ${day}, ${yr}`;
+  }
+  return includeWeekday ? `${weekday}, ${day} ${month} ${yr}` : `${day} ${month} ${yr}`;
+}
+
+const PERIOD_MARKERS_LOCALIZED: Record<SupportedLanguage, { am: string; pm: string; nextDay: string; fullDay: string; noMoonrise: string; noMoonset: string; hourUnit: string; minUnit: string }> = {
+  en: { am: 'AM', pm: 'PM', nextDay: 'Next day', fullDay: 'Full day', noMoonrise: 'No moonrise', noMoonset: 'No moonset', hourUnit: 'h', minUnit: 'm' },
+  ta: { am: 'மு.ப.', pm: 'பி.ப.', nextDay: 'மறுநாள்', fullDay: 'முழு நாள்', noMoonrise: 'சந்திரோதயம் இல்லை', noMoonset: 'சந்திராஸ்தமனம் இல்லை', hourUnit: 'ம', minUnit: 'நி' },
+  sa: { am: 'पू.', pm: 'अ.', nextDay: 'परदिनम्', fullDay: 'सम्पूर्णदिनम्', noMoonrise: 'चन्द्रोदयो नास्ति', noMoonset: 'चन्द्रास्तो नास्ति', hourUnit: 'हो', minUnit: 'नि' },
+  te: { am: 'పూ.', pm: 'అ.', nextDay: 'మరునాడు', fullDay: 'పూర్తి దినము', noMoonrise: 'చంద్రోదయం లేదు', noMoonset: 'చంద్రాస్తమయం లేదు', hourUnit: 'గం', minUnit: 'ని' },
+  kn: { am: 'ಪೂ.', pm: 'ಅ.', nextDay: 'ಮರುದಿನ', fullDay: 'ಪೂರ್ಣ ದಿನ', noMoonrise: 'ಚಂದ್ರೋದಯವಿಲ್ಲ', noMoonset: 'ಚಂದ್ರಾಸ್ತವಿಲ್ಲ', hourUnit: 'ಗಂ', minUnit: 'ನಿ' },
+  ml: { am: 'പൂ.', pm: 'അ.', nextDay: 'അടുത്ത ദിവസം', fullDay: 'മുഴുവൻ ദിവസം', noMoonrise: 'ചന്ദ്രോദയം ഇല്ല', noMoonset: 'ചന്ദ്രാസ്തമയം ഇല്ല', hourUnit: 'മ', minUnit: 'മി' },
+  mr: { am: 'पू.', pm: 'अ.', nextDay: 'पुढील दिवस', fullDay: 'संपूर्ण दिवस', noMoonrise: 'चंद्रोदय नाही', noMoonset: 'चंद्रास्त नाही', hourUnit: 'ता', minUnit: 'मि' },
+  bn: { am: 'পূ.', pm: 'অ.', nextDay: 'পরদিন', fullDay: 'সারা দিন', noMoonrise: 'চন্দ্রোদয় নেই', noMoonset: 'চন্দ্রাস্ত নেই', hourUnit: 'ঘ', minUnit: 'মি' },
+};
+
+export function formatLocalizedClockTime(timeStr: string | undefined, lang: SupportedLanguage): string {
+  if (!timeStr) return '--';
+  if (lang === 'en') return timeStr;
+  const markers = PERIOD_MARKERS_LOCALIZED[lang] || PERIOD_MARKERS_LOCALIZED.en;
+  const trimmed = timeStr.trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === 'full day') return markers.fullDay;
+  if (lower === 'no moonrise') return markers.noMoonrise;
+  if (lower === 'no moonset') return markers.noMoonset;
+  let out = trimmed.replace(/\(\+\)/g, '').replace(/next day/gi, markers.nextDay).replace(/\s{2,}/g, ' ').trim();
+  out = out.replace(/\bAM\b/gi, markers.am).replace(/\bPM\b/gi, markers.pm);
+  return out;
+}
+
+export function formatLocalizedDuration(totalMinutes: number, lang: SupportedLanguage): string {
+  const markers = PERIOD_MARKERS_LOCALIZED[lang] || PERIOD_MARKERS_LOCALIZED.en;
+  const hrs = Math.floor(totalMinutes / 60);
+  const mins = Math.round(totalMinutes % 60);
+  return `${hrs}${markers.hourUnit} ${mins}${markers.minUnit}`;
+}
+
+export const LOCATION_NAMES_LOCALIZED: Record<string, Record<SupportedLanguage, string>> = {
+  seattle: { en: 'Seattle', ta: 'சியாட்டில்', sa: 'सियाटल्', te: 'సియాటిల్', kn: 'ಸಿಯಾಟಲ್', ml: 'സിയാറ്റിൽ', mr: 'सिएटल', bn: 'সিয়াটল' },
+  chennai: { en: 'Chennai', ta: 'சென்னை', sa: 'चेन्नई', te: 'చెన్నై', kn: 'ಚೆನ್ನೈ', ml: 'ചെന്നൈ', mr: 'चेन्नई', bn: 'চেন্নাই' },
+  srirangam: { en: 'Srirangam', ta: 'ஸ்ரீரங்கம்', sa: 'श्रीरङ्गम्', te: 'శ్రీరంగం', kn: 'ಶ್ರೀರಂಗಂ', ml: 'ശ്രീരംഗം', mr: 'श्रीरंगम', bn: 'শ্রীরঙ্গম' },
+  kanchipuram: { en: 'Kanchipuram', ta: 'காஞ்சிபுரம்', sa: 'काञ्चीपुरम्', te: 'కాంచీపురం', kn: 'ಕಾಂಚೀಪುರಂ', ml: 'കാഞ്ചീപുരം', mr: 'कांचीपुरम', bn: 'কাঞ্চীপুরম' },
+  tirupati: { en: 'Tirupati', ta: 'திருப்பதி', sa: 'तिरुपतिः', te: 'తిరుపతి', kn: 'ತಿರುಪತಿ', ml: 'തിരുപ്പതി', mr: 'तिरुपती', bn: 'তিরুপতি' },
+  bengaluru: { en: 'Bengaluru', ta: 'பெங்களூரு', sa: 'बेङ्गलूरु', te: 'బెంగళూరు', kn: 'ಬೆಂಗಳೂರು', ml: 'ബെംഗളൂരു', mr: 'बेंगळुरू', bn: 'বেঙ্গালুরু' },
+  new_delhi: { en: 'New Delhi', ta: 'புது தில்லி', sa: 'नवदेहली', te: 'న్యూఢిల్లీ', kn: 'ನವದೆಹಲಿ', ml: 'ന്യൂഡൽഹി', mr: 'नवी दिल्ली', bn: 'নতুন দিল্লি' },
+  mumbai: { en: 'Mumbai', ta: 'மும்பை', sa: 'मुम्बई', te: 'ముంబయి', kn: 'ಮುಂಬೈ', ml: 'മുംബൈ', mr: 'मुंबई', bn: 'মুম্বাই' },
+  hyderabad: { en: 'Hyderabad', ta: 'ஹைதராபாத்', sa: 'हैदराबाद्', te: 'హైదరాబాద్', kn: 'ಹೈದರಾಬಾದ್', ml: 'ഹൈദരാബാദ്', mr: 'हैदराबाद', bn: 'হায়দরাবাদ' },
+  kolkata: { en: 'Kolkata', ta: 'கொல்கத்தா', sa: 'कोलकाता', te: 'కోల్‌కతా', kn: 'ಕೋಲ್ಕತ್ತಾ', ml: 'കൊൽക്കത്ത', mr: 'कोलकाता', bn: 'কলকাতা' },
+  sf_bay: { en: 'San Francisco / Bay Area', ta: 'சான் பிரான்சிஸ்கோ', sa: 'सैन्-फ्रांसिस्को', te: 'శాన్ ఫ్రాన్సిస్కో', kn: 'ಸ್ಯಾನ್ ಫ್ರಾನ್ಸಿಸ್ಕೋ', ml: 'സാൻ ഫ്രാൻസിസ്കോ', mr: 'सॅन फ्रान्सिस्को', bn: 'সান ফ্রান্সিসকো' },
+  los_angeles: { en: 'Los Angeles', ta: 'லாஸ் ஏஞ்சல்ஸ்', sa: 'लॉस्-एञ्जेल्स्', te: 'లాస్ ఏంజిల్స్', kn: 'ಲಾಸ್ ಏಂಜಲೀಸ್', ml: 'ലോസ് ഏഞ്ചൽസ്', mr: 'लॉस एंजेलिस', bn: 'লস অ্যাঞ্জেলেস' },
+  new_york: { en: 'New York', ta: 'நியூயார்க்', sa: 'न्यूयॉर्क्', te: 'న్యూయార్క్', kn: 'ನ್ಯೂಯಾರ್ಕ್', ml: 'ന്യൂയോർക്ക്', mr: 'न्यूयॉर्क', bn: 'নিউ ইয়র্ক' },
+  dallas: { en: 'Dallas', ta: 'டல்லாஸ்', sa: 'डल्लास्', te: 'డల్లాస్', kn: 'ಡಲ್ಲಾಸ್', ml: 'ഡാളസ്', mr: 'डल्लास', bn: 'ডালাস' },
+  chicago: { en: 'Chicago', ta: 'சிகாகோ', sa: 'शिकागो', te: 'చికాగో', kn: 'ಚಿಕಾಗೋ', ml: 'ചിക്കാഗോ', mr: 'शिकागो', bn: 'শিকাগো' },
+  atlanta: { en: 'Atlanta', ta: 'அட்லாண்டா', sa: 'अट्लाण्टा', te: 'అట్లాంటా', kn: 'ಅಟ್ಲಾಂಟಾ', ml: 'അറ്റ്ലാന്റ', mr: 'अटलांटा', bn: 'আটলান্টা' },
+  washington_dc: { en: 'Washington DC', ta: 'வாஷிங்டன் டி.சி.', sa: 'वाशिङ्गटन्', te: 'వాషింగ్టన్ డిసి', kn: 'ವಾಷಿಂಗ್ಟನ್ ಡಿ.ಸಿ.', ml: 'വാഷിംഗ്ടൺ ഡി.സി.', mr: 'वॉशिंग्टन डी.सी.', bn: 'ওয়াশিংটন ডিসি' },
+  boston: { en: 'Boston', ta: 'பாஸ்டன்', sa: 'बॉस्टन्', te: 'బోస్టన్', kn: 'ಬಾಸ್ಟನ್', ml: 'ബോസ്റ്റൺ', mr: 'बॉस्टन', bn: 'বস্টন' },
+  london: { en: 'London', ta: 'லண்டன்', sa: 'लण्डन्', te: 'లండన్', kn: 'ಲಂಡನ್', ml: 'ലണ്ടൻ', mr: 'लंडन', bn: 'লন্ডন' },
+  singapore: { en: 'Singapore', ta: 'சிங்கப்பூர்', sa: 'सिङ्गापुरम्', te: 'సింగపూర్', kn: 'ಸಿಂಗಾಪುರ್', ml: 'സിംഗപ്പൂർ', mr: 'सिंगापूर', bn: 'সিঙ্গাপুর' },
+  sydney: { en: 'Sydney', ta: 'சிட்னி', sa: 'सिड्नी', te: 'సిడ్నీ', kn: 'ಸಿಡ್ನಿ', ml: 'സിഡ്‌നി', mr: 'सिडनी', bn: 'সিডনি' },
+  toronto: { en: 'Toronto', ta: 'டொராண்டோ', sa: 'टोरण्टो', te: 'టొరంటో', kn: 'ಟೊರಾಂಟೋ', ml: 'ടൊറന്റോ', mr: 'टोरंटो', bn: 'টরন্টো' },
+  custom: { en: 'Custom Location', ta: 'தனிப்பயன் இடம்', sa: 'स्वकीय-स्थानम्', te: 'ప్రత్యేక స్థలము', kn: 'ಕಸ್ಟಮ್ ಸ್ಥಳ', ml: 'ഇഷ്ടാനുസൃത സ്ഥലം', mr: 'इच्छित स्थान', bn: 'নির্ধারিত স্থান' },
+};
+
+export function getLocalizedLocationName(loc: LocationPreset, lang: SupportedLanguage): string {
+  if (lang === 'en') return loc.name;
+  const preset = LOCATION_NAMES_LOCALIZED[loc.id];
+  if (preset?.[lang]) return preset[lang];
+  return `${loc.latitude.toFixed(2)}°, ${loc.longitude.toFixed(2)}°`;
+}
+
+export const NAKSHATRA_DEITIES_LOCALIZED: Record<number, Record<SupportedLanguage, string>> = {
+  1: { en: 'Ashvini Kumaras', ta: 'அஸ்வினி குமாரர்கள்', sa: 'अश्विनीकुमारौ', te: 'అశ్వినీ కుమారులు', kn: 'ಅಶ್ವಿನೀ ಕುಮಾರರು', ml: 'അശ്വിനി കുമാരന്മാർ', mr: 'अश्विनी कुमार', bn: 'অশ্বিনীকুমারদ্বয়' },
+  2: { en: 'Yama', ta: 'யமன்', sa: 'यमः', te: 'యముడు', kn: 'ಯಮ', ml: 'യമൻ', mr: 'यम', bn: 'যম' },
+  3: { en: 'Agni', ta: 'அக்னி', sa: 'अग्निः', te: 'అగ్ని', kn: 'ಅಗ್ನಿ', ml: 'അഗ്നി', mr: 'अग्नी', bn: 'অগ্নি' },
+  4: { en: 'Brahma / Prajapati', ta: 'பிரம்மா / பிரஜாபதி', sa: 'ब्रह्मा / प्रजापतिः', te: 'బ్రహ్మ / ప్రజాపతి', kn: 'ಬ್ರಹ್ಮ / ಪ್ರಜಾಪತಿ', ml: 'ബ്രഹ്മാവ് / പ്രജാപതി', mr: 'ब्रह्मा / प्रजापती', bn: 'ব্রহ্মা / প্রজাপতি' },
+  5: { en: 'Soma / Chandra', ta: 'சோமன் / சந்திரன்', sa: 'सोमः / चन्द्रः', te: 'సోముడు / చంద్రుడు', kn: 'ಸೋಮ / ಚಂದ್ರ', ml: 'സോമൻ / ചന്ദ്രൻ', mr: 'सोम / चंद्र', bn: 'সোম / চন্দ্র' },
+  6: { en: 'Rudra', ta: 'ருத்ரன்', sa: 'रुद्रः', te: 'రుద్రుడు', kn: 'ರುದ್ರ', ml: 'രുദ്രൻ', mr: 'रुद्र', bn: 'রুদ্র' },
+  7: { en: 'Aditi', ta: 'அதிதி', sa: 'अदितिः', te: 'అదితి', kn: 'ಅದಿತಿ', ml: 'അദിതി', mr: 'अदिती', bn: 'অদিতি' },
+  8: { en: 'Brihaspati', ta: 'பிரஹஸ்பதி (குரு)', sa: 'बृहस्पतिः', te: 'బృహస్పతి', kn: 'ಬೃಹಸ್ಪತಿ', ml: 'ബൃഹസ്പതി', mr: 'बृहस्पती', bn: 'বৃহস্পতি' },
+  9: { en: 'Sarpas / Nagas', ta: 'சர்ப்பங்கள் / நாகர்கள்', sa: 'सर्पाः / नागाः', te: 'సర్పాలు', kn: 'ಸರ್ಪಗಳು', ml: 'സർപ്പങ്ങൾ', mr: 'सर्प / नाग', bn: 'সর্পগণ' },
+  10: { en: 'Pitrus', ta: 'பித்ருக்கள்', sa: 'पितरः', te: 'పితృదేవతలు', kn: 'ಪಿತೃಗಳು', ml: 'പിതൃക്കൾ', mr: 'पितर', bn: 'পিতৃগণ' },
+  11: { en: 'Bhaga', ta: 'பகன்', sa: 'भगः', te: 'భగుడు', kn: 'ಭಗ', ml: 'ഭഗൻ', mr: 'भग', bn: 'ভগ' },
+  12: { en: 'Aryaman', ta: 'அர்யமான்', sa: 'अर्यमा', te: 'అర్యముడు', kn: 'ಅರ್ಯಮ', ml: 'അര്യമാവ്', mr: 'अर्यमा', bn: 'অর্যমা' },
+  13: { en: 'Savitr / Surya', ta: 'சூரியன் / ஸவிதா', sa: 'सविता / सूर्यः', te: 'సవిత / సూర్యుడు', kn: 'ಸವಿತೃ / ಸೂರ್ಯ', ml: 'സവിതാ / സൂര്യൻ', mr: 'सविता / सूर्य', bn: 'সবিতা / সূর্য' },
+  14: { en: 'Vishwakarma / Tvashtar', ta: 'விஸ்வகர்மா / த்வஷ்டா', sa: 'त्वष्टा / विश्वकर्मा', te: 'విశ్వకర్మ', kn: 'ತ್ವಷ್ಟೃ / ವಿಶ್ವಕರ್ಮ', ml: 'വിശ്വകർമ്മാവ്', mr: 'विश्वकर्मा / त्वष्टा', bn: 'বিশ্বকর্মা / ত্বষ্টা' },
+  15: { en: 'Vayu', ta: 'வாயு', sa: 'वायुः', te: 'వాయువు', kn: 'ವಾಯು', ml: 'വായു', mr: 'वायू', bn: 'বায়ু' },
+  16: { en: 'Indra & Agni', ta: 'இந்திரன் & அக்னி', sa: 'इन्द्राग्नी', te: 'ఇంద్రాగ్నులు', kn: 'ಇಂದ್ರಾಗ್ನಿ', ml: 'ഇന്ദ്രാഗ്നികൾ', mr: 'इंद्राग्नी', bn: 'ইন্দ্রাগ্নি' },
+  17: { en: 'Mitra', ta: 'மித்ரன்', sa: 'मित्रः', te: 'మిత్రుడు', kn: 'ಮಿತ್ರ', ml: 'മിത്രൻ', mr: 'मित्र', bn: 'মিত্র' },
+  18: { en: 'Indra', ta: 'இந்திரன்', sa: 'इन्द्रः', te: 'ఇంద్రుడు', kn: 'ಇಂದ್ರ', ml: 'ഇന്ദ്രൻ', mr: 'इंद्र', bn: 'ইন্দ্র' },
+  19: { en: 'Nirriti', ta: 'நிருதி', sa: 'निरृतिः', te: 'నిరృతి', kn: 'ನಿರೃತಿ', ml: 'നിര്യതി', mr: 'निरृती', bn: 'নিরৃতি' },
+  20: { en: 'Apas (Water)', ta: 'ஜல தேவதை (ஆபஸ்)', sa: 'आपः', te: 'జలదేవత (ఆపః)', kn: 'ಜಲದೇವತೆ (ಆಪಃ)', ml: 'ജലദേവത', mr: 'जलदेवता (आपः)', bn: 'জলদেবতা (আপঃ)' },
+  21: { en: 'Vishwadevas', ta: 'விஸ்வேதேவர்கள்', sa: 'विश्वेदेवाः', te: 'విశ్వేదేవతలు', kn: 'ವಿಶ್ವೇದೇವತೆಗಳು', ml: 'വിശ്വേദേവകൾ', mr: 'विश्वेदेव', bn: 'বিশ্বদেবগণ' },
+  22: { en: 'Maha Vishnu', ta: 'மஹா விஷ்ணு', sa: 'महाविष्णुः', te: 'మహావిష్ణువు', kn: 'ಮಹಾವಿಷ್ಣು', ml: 'മഹാവിഷ്ണു', mr: 'महाविष्णू', bn: 'মহাবিষ্ণু' },
+  23: { en: 'Ashta Vasus', ta: 'அஷ்ட வசுக்கள்', sa: 'अष्टवसवः', te: 'అష్టవసువులు', kn: 'ಅಷ್ಟವಸುಗಳು', ml: 'അഷ്ടവസുക്കൾ', mr: 'अष्टवसू', bn: 'অষ্টবসু' },
+  24: { en: 'Varuna', ta: 'வருணன்', sa: 'वरुणः', te: 'వరుణుడు', kn: 'ವರುಣ', ml: 'വരുണൻ', mr: 'वरुण', bn: 'বরুণ' },
+  25: { en: 'Aja Ekapada', ta: 'அஜ ஏகபாதன்', sa: 'अजैकपात्', te: 'అజైకపాదుడు', kn: 'ಅಜೈಕಪಾದ', ml: 'അജൈകപാദ്', mr: 'अजैकपाद', bn: 'অজৈকপাদ' },
+  26: { en: 'Ahir Budhnya', ta: 'அஹிர் புத்நியன்', sa: 'अहिर्बुध्न्यः', te: 'అహిర్బుధ్న్యుడు', kn: 'ಅಹಿರ್ಬುಧ್ನ್ಯ', ml: 'അഹിർബുധ്ന്യൻ', mr: 'अहिर्बुध्न्य', bn: 'অহিব্রধ্ন' },
+  27: { en: 'Pushan', ta: 'பூஷா', sa: 'पूषा', te: 'పూషుడు', kn: 'ಪೂಷನ್', ml: 'പൂഷാവ്', mr: 'पूषा', bn: 'পূষা' },
+};
+
+export const SPECIAL_TODAY_LABELS = {
+  header: {
+    en: 'Special Today',
+    ta: 'இன்றைய விசேஷம்',
+    sa: 'अद्यतन-विशेषः',
+    te: 'నేటి విశేషము',
+    kn: 'ಇಂದಿನ ವಿಶೇಷ',
+    ml: 'ഇന്നത്തെ വിശേഷം',
+    mr: 'आजचे विशेष',
+    bn: 'আজকের বিশেষ',
+  } as Record<SupportedLanguage, string>,
+  empty: {
+    en: 'Regular Panchangam day — no special vratham or utsavam',
+    ta: 'சாதாரண பஞ்சாங்க நாள் — சிறப்பு விரதம் அல்லது உற்சவம் இல்லை',
+    sa: 'सामान्य-पञ्चाङ्ग-दिनम् — विशेष-व्रतम् उत्सवो वा नास्ति',
+    te: 'సాధారణ పంచాంగ దినము — ప్రత్యేక వ్రతము లేదా ఉత్సవము లేదు',
+    kn: 'ಸಾಮಾನ್ಯ ಪಂಚಾಂಗ ದಿನ — ವಿಶೇಷ ವ್ರತ ಅಥವಾ ಉತ್ಸವವಿಲ್ಲ',
+    ml: 'സാധാരണ പഞ്ചാംഗ ദിനം — പ്രത്യേക വ്രതമോ ഉത്സവമോ ഇല്ല',
+    mr: 'सामान्य पंचांग दिवस — विशेष व्रत किंवा उत्सव नाही',
+    bn: 'সাধারণ পঞ্জিকা দিন — বিশেষ ব্রত বা উৎসব নেই',
+  } as Record<SupportedLanguage, string>,
+  thirunakshatram: {
+    en: 'Thirunakshatram',
+    ta: 'திருநட்சத்திரம்',
+    sa: 'तिरुऋक्षम्',
+    te: 'తిరునక్షత్రము',
+    kn: 'ತಿರುನಕ್ಷತ್ರ',
+    ml: 'തിരുനക്ഷത്രം',
+    mr: 'तिरुनक्षत्र',
+    bn: 'তিরুনক্ষত্র',
+  } as Record<SupportedLanguage, string>,
+};
+
+export const MUHURTHAM_DETAILS_LOCALIZED = {
+  brahmaMuhurtham: {
+    desc: {
+      en: 'Pre-dawn meditation & prayer',
+      ta: 'விடியற்காலை தியானம் & பிரார்த்தனை',
+      sa: 'ब्राह्म-ध्यान-प्रार्थना-वेला',
+      te: 'బ్రాహ్మీ ధ్యాన & ప్రార్థన సమయము',
+      kn: 'ಬ್ರಾಹ್ಮೀ ಧ್ಯಾನ ಮತ್ತು ಪ್ರಾರ್ಥನೆ',
+      ml: 'പ്രഭാത ധ്യാനവും പ്രാർത്ഥനയും',
+      mr: 'पहाटेचे ध्यान व प्रार्थना',
+      bn: 'প্রাতঃকালীন ধ্যান ও প্রার্থনা',
+    } as Record<SupportedLanguage, string>,
+    snapshotDesc: {
+      en: 'Auspicious · Pre-dawn meditation & prayer',
+      ta: 'சுபம் · விடியற்காலை தியானம் & பிரார்த்தனை',
+      sa: 'शुभम् · ब्राह्म-ध्यान-प्रार्थना-वेला',
+      te: 'శుభము · బ్రాహ్మీ ధ్యాన ప్రార్థన సమయము',
+      kn: 'ಶುಭ · ಬ್ರಾಹ್ಮೀ ಧ್ಯಾನ ಮತ್ತು ಪ್ರಾರ್ಥನೆ',
+      ml: 'ശുഭം · പ്രഭാത ധ്യാനവും പ്രാർത്ഥനയും',
+      mr: 'शुभ · पहाटेचे ध्यान व प्रार्थना',
+      bn: 'শুভ · প্রাতঃকালীন ধ্যান ও প্রার্থনা',
+    } as Record<SupportedLanguage, string>,
+  },
+  abhijitMuhurtham: {
+    desc: {
+      en: 'Highly auspicious daytime window',
+      ta: 'மிகவும் சுபமான மதிய நேரம்',
+      sa: 'अत्यन्त-शुभ-मध्याह्न-वेला',
+      te: 'అత్యంత శుభప్రదమైన మధ్యాహ్న వేళ',
+      kn: 'ಅತ್ಯಂತ ಶುಭ ಮಧ್ಯಾಹ್ನದ ಸಮಯ',
+      ml: 'അത്യന്തം ശുഭകരമായ ഉച്ചസമയം',
+      mr: 'अत्यंत शुभ मध्यान्ह वेळ',
+      bn: 'অত্যন্ত শুভ মধ্যাহ্ন সময়',
+    } as Record<SupportedLanguage, string>,
+    snapshotDesc: {
+      en: 'Auspicious · Midday window',
+      ta: 'சுபம் · மதிய சுப வேளை',
+      sa: 'शुभम् · मध्याह्न-शुभवेला',
+      te: 'శుభము · మధ్యాహ్న శుభ వేళ',
+      kn: 'ಶುಭ · ಮಧ್ಯಾಹ್ನದ ಶುಭ ವೇಳೆ',
+      ml: 'ശുഭം · മധ്യാഹ്ന ശുഭവേള',
+      mr: 'शुभ · मध्यान्ह शुभ काळ',
+      bn: 'শুভ · মধ্যাহ্ন শুভক্ষণ',
+    } as Record<SupportedLanguage, string>,
+  },
+  rahuKalam: {
+    desc: {
+      en: 'Inauspicious — avoid starts',
+      ta: 'அசுப நேரம் — சுப காரிய ஆரம்பம் தவிர்க்கவும்',
+      sa: 'अशुभ-कालः — कार्यारम्भं वर्जयेत्',
+      te: 'అశుభ సమయము — శుభకార్యాలు ప్రారంభించవద్దు',
+      kn: 'ಅಶುಭ ಸಮಯ — ಹೊಸ ಕಾರ್ಯ ಆರಂಭಿಸಬೇಡಿ',
+      ml: 'അശുഭ സമയം — ശുഭാരംഭങ്ങൾ ഒഴിവാക്കുക',
+      mr: 'अशुभ काळ — नवीन सुरुवात टाळावी',
+      bn: 'অশুভ কাল — শুভ কাজ শুরু করবেন না',
+    } as Record<SupportedLanguage, string>,
+    snapshotDesc: {
+      en: 'Inauspicious · Avoid new beginnings',
+      ta: 'அசுபம் · புதிய ஆரம்பம் தவிர்க்கவும்',
+      sa: 'अशुभम् · नवारम्भं वर्जयेत्',
+      te: 'అశుభము · కొత్త పనులు ప్రారంభించవద్దు',
+      kn: 'ಅಶುಭ · ಹೊಸ ಆರಂಭಗಳನ್ನು ತಪ್ಪಿಸಿ',
+      ml: 'അശുഭം · പുതിയ തുടക്കങ്ങൾ ഒഴിവാക്കുക',
+      mr: 'अशुभ · नवीन प्रारंभ टाळावा',
+      bn: 'অশুভ · নতুন সূচনা এড়িয়ে চলুন',
+    } as Record<SupportedLanguage, string>,
+  },
+  yamagandam: {
+    desc: {
+      en: 'Avoid travel and signing',
+      ta: 'பயணம் மற்றும் ஒப்பந்தம் தவிர்க்கவும்',
+      sa: 'यात्रा-निर्णय-कार्याणि वर्जयेत्',
+      te: 'ప్రయాణము మరియు ఒప్పందాలు వద్దు',
+      kn: 'ಪ್ರಯಾಣ ಮತ್ತು ಒಪ್ಪಂದ ತಪ್ಪಿಸಿ',
+      ml: 'യാത്രയും കരാറുകളും ഒഴിവാക്കുക',
+      mr: 'प्रवास व करार टाळावेत',
+      bn: 'ভ্রমণ ও চুক্তি এড়িয়ে চলুন',
+    } as Record<SupportedLanguage, string>,
+    snapshotDesc: {
+      en: 'Inauspicious · Avoid travel & signing',
+      ta: 'அசுபம் · பயணம் & ஒப்பந்தம் தவிர்க்கவும்',
+      sa: 'अशुभम् · यात्रां निर्णयं च वर्जयेत्',
+      te: 'అశుభము · ప్రయాణం, సంతకాలు వద్దు',
+      kn: 'ಅಶುಭ · ಪ್ರಯಾಣ ಮತ್ತು ಸಹಿ ತಪ್ಪಿಸಿ',
+      ml: 'അശുഭം · യാത്രയും ഒപ്പുവെക്കലും ഒഴിവാക്കുക',
+      mr: 'अशुभ · प्रवास व स्वाक्षरी टाळावी',
+      bn: 'অশুভ · ভ্রমণ ও স্বাক্ষর এড়িয়ে চলুন',
+    } as Record<SupportedLanguage, string>,
+  },
+  gulikaKalam: {
+    desc: {
+      en: 'Favorable for repetitive work',
+      ta: 'மீண்டும் செய்யும் செயல்களுக்கு நன்று',
+      sa: 'पुनरावृत्ति-कार्येषु अनुकूलः',
+      te: 'పునరావృత పనులకు అనుకూలము',
+      kn: 'ಪುನರಾವರ್ತಿತ ಕಾರ್ಯಗಳಿಗೆ ಅನುಕೂಲ',
+      ml: 'തുടർ പ്രവൃത്തികൾക്ക് അനുകൂലം',
+      mr: 'पुनरावृत्ती कामांसाठी अनुकूल',
+      bn: 'পুনরাবৃত্তিমূলক কাজের জন্য অনুকূল',
+    } as Record<SupportedLanguage, string>,
+    snapshotDesc: {
+      en: 'Neutral · Repetitive tasks',
+      ta: 'சமம் · தொடர் செயல்களுக்கு நன்று',
+      sa: 'मध्यमः · पुनरावृत्ति-कार्याणि',
+      te: 'సామాన్యము · పునరావృత పనులు',
+      kn: 'ಸಾಮಾನ್ಯ · ಪುನರಾವರ್ತಿತ ಕಾರ್ಯಗಳು',
+      ml: 'സാധാരണം · ആവർത്തന പ്രവൃത്തികൾ',
+      mr: 'सामान्य · पुनरावृत्ती कामे',
+      bn: 'মধ্যম · পুনরাবৃত্তিমূলক কাজ',
+    } as Record<SupportedLanguage, string>,
+  },
+};
+
+export const SANKALPAM_FORMULA_LOCALIZED: Record<SupportedLanguage, string> = {
+  en: 'Recitation Formula: <Samvatsaram> nāma samvatsarE, <Ayanam> (DakshinaayanE / UttaraayanE), <Rithu> rithow, <Maasam> maasE, <Paksham> pakshE, <Tithi>-yam, Śubha-thithow, <Vasara> vāsarE, <Nakshatram> nakshatra-yuktāyām, Shri Vishnu Yoga, Shri Vishnu Karana, Shubha Yoga, Shubha Karana, Evanguna, Visheshena, Vashishtaayam, Asyaam, Shuba Thithow, Shri Bhagavath Agnaya Śrīman-Nārāyaṇa Prītyartham.',
+  ta: 'ஓதும் முறை: <ஸம்வத்ஸரம்> நாம ஸம்வத்ஸரே, <அயனம்>, <ருது> ருதௌ, <மாதம்> மாஸே, <பக்ஷம்> பக்ஷே, <திதி>-யாம், சுப திதௌ, <வாஸரம்> வாஸரே, <நக்ஷத்ரம்> நக்ஷத்ர-யுக்தாயாம், ஸ்ரீ விஷ்ணு யோக, ஸ்ரீ விஷ்ணு கரண, சுப யோக, சுப கரண, ஏவங்குண விசேஷேண விசிஷ்டாயாம் அஸ்யாம் சுப திதௌ, ஸ்ரீ பகவத் ஆக்ஞயா ஸ்ரீமந் நாராயண ப்ரீத்யர்த்தம்.',
+  sa: 'सङ्कल्प-क्रमः: <संवत्सर>-नाम-संवत्सरे, <अयने>, <ऋतु>-ऋतौ, <मास>-मासे, <पक्ष>-पक्षे, <तिथि>-तिथौ, शुभतिथौ, <वासर>-वासरे, <नक्षत्र>-नक्षत्रयुक्तायाम्, श्रीविष्णुयोग, श्रीविष्णुकरण, शुभयोग, शुभकरण, एवं-गुण-विशेषेण विशिष्टायाम् अस्यां शुभतिथौ, श्रीभगवदाज्ञया श्रीमन्नारायण-प्रीत्यर्थम्।',
+  te: 'పఠన క్రమము: <సంవత్సరం> నామ సంవత్సరే, <అయనం>, <ఋతు> ఋతౌ, <మాసం> మాసే, <పక్షం> పక్షే, <తిథి>-యాం, శుభతిథౌ, <వాసర> వాసరే, <నక్షత్ర> నక్షత్రయుక్తాయాం, శ్రీ విష్ణు యోగ, శ్రీ విష్ణు కరణ, శుభ యోగ, శుభ కరణ, ఏవంగుణ విశేషేణ విశిష్టాయాం అస్యాం శుభతిథౌ, శ్రీ భగవదాజ్ఞయా శ్రీమన్నారాయణ ప్రీత్యర్థమ్।',
+  kn: 'ಪಠಣ ಕ್ರಮ: <ಸಂವತ್ಸರ> ನಾಮ ಸಂವತ್ಸರೇ, <ಅಯನ>, <ಋತು> ಋತೌ, <ಮಾಸ> ಮಾಸೇ, <ಪಕ್ಷ> ಪಕ್ಷೇ, <ತಿಥಿ>-ಯಾಂ, ಶುಭತಿಥೌ, <ವಾಸರ> ವಾಸರೇ, <ನಕ್ಷತ್ರ> ನಕ್ಷತ್ರಯುಕ್ತಾಯಾಂ, ಶ್ರೀ ವಿಷ್ಣು ಯೋಗ, ಶ್ರೀ ವಿಷ್ಣು ಕರಣ, ಶುಭ ಯೋಗ, ಶುಭ ಕರಣ, ಏವಂಗುಣ ವಿಶೇಷೇಣ ವಿಶಿಷ್ಟಾಯಾಂ ಅಸ್ಯಾಂ ಶುಭತಿಥೌ, ಶ್ರೀ ಭಗವದಾಜ್ಞೆಯಾ ಶ್ರೀಮನ್ನಾರಾಯಣ ಪ್ರೀತ್ಯರ್ಥಮ್।',
+  ml: 'ജപക്രമം: <സംവത്സരം> നാമ സംവത്സരേ, <അയനം>, <ഋതു> ഋതൗ, <മാസം> മാസേ, <പക്ഷം> പക്ഷേ, <തിഥി>-യാം, ശുഭതിഥൗ, <വാസര> വാസരേ, <നക്ഷത്ര> നക്ഷത്രയുക്തായാം, ശ്രീ വിഷ്ണു യോഗ, ശ്രീ വിഷ്ണു കരണ, ശുഭ യോഗ, ശുഭ കരണ, ഏവം-ഗുണ വിശേഷേണ വിശിഷ്ടായാം അസ്യാം ശുഭതിഥൗ, ശ്രീ ഭഗവദാജ്ഞയാ ശ്രീമൻ നാരായണ പ്രീത്യർത്ഥം.',
+  mr: 'पठण क्रम: <संवत्सर> नाम संवत्सरे, <अयन>, <ऋतू> ऋतौ, <मास> मासे, <पक्ष> पक्षे, <तिथी>-यां, शुभतिथौ, <वासर> वासरे, <नक्षत्र> नक्षत्रयुक्तायाम्, श्रीविष्णुयोग, श्रीविष्णुकरण, शुभयोग, शुभकरण, एवं गुण विशेषेण विशिष्टायाम् अस्यां शुभतिथौ, श्रीभगवदाज्ञया श्रीमन्नारायण प्रीत्यर्थम्।',
+  bn: 'উচ্চারণ ক্রম: <সংবৎসর> নাম সংবৎসরে, <অয়ন>, <ঋতু> ঋতৌ, <মাস> মাসে, <পক্ষ> পক্ষে, <তিথি>-য়াং, শুভতিথৌ, <বাসর> বাসরে, <নক্ষত্র> নক্ষত্রযুক্তায়াং, শ্রী বিষ্ণু যোগ, শ্রী বিষ্ণু করণ, শুভ যোগ, শুভ করণ, এবংগুণ বিশেষেণ বিশিষ্টায়াং অস্যাং শুভতিথৌ, শ্রী ভগবদাজ্ঞায় শ্রীমন্নারায়ণ প্রীত্যর্থম্।',
+};
+
+export const DAILY_UI_LABELS = {
+  solarBadge: { en: 'Solar', ta: 'சூரியம்', sa: 'सौरः', te: 'సౌర', kn: 'ಸೌರ', ml: 'സൗരം', mr: 'सौर', bn: 'সৌর' } as Record<SupportedLanguage, string>,
+  cycle60: { en: '60-Yr Cycle', ta: '60 ஆண்டு சுழற்சி', sa: 'षष्टि-संवत्सर-चक्रम्', te: '60 ఏళ్ల చక్రము', kn: '೬೦ ವರ್ಷ ಚಕ್ರ', ml: '60 വർഷ ചക്രം', mr: '६० वर्ष चक्र', bn: '৬০ বছর চক্র' } as Record<SupportedLanguage, string>,
+  northTransit: { en: 'Northward Transit', ta: 'வடதிசைப் பயணம்', sa: 'उत्तरायण-गतिः', te: 'ఉత్తర దిశ గమనం', kn: 'ಉತ್ತರಾಯಣ ಪಥ', ml: 'ഉത്തര ദിശാ ഗതി', mr: 'उत्तरेकडे प्रवास', bn: 'উত্তরায়ন গতি' } as Record<SupportedLanguage, string>,
+  southTransit: { en: 'Southward Transit', ta: 'தென்திசைப் பயணம்', sa: 'दक्षिणायन-गतिः', te: 'దక్షిణ దిశ గమనం', kn: 'ದಕ್ಷಿಣಾಯಣ ಪಥ', ml: 'ദക്ഷിണ ദിശാ ഗതി', mr: 'दक्षिणेकडे प्रवास', bn: 'দক্ষিণায়ন গতি' } as Record<SupportedLanguage, string>,
+  solarSeason: { en: 'Solar Season', ta: 'சூரியப் பருவம்', sa: 'सौर-ऋतुः', te: 'సౌర ఋతువు', kn: 'ಸೌರ ಋತು', ml: 'സൗര ഋതു', mr: 'सौर ऋतू', bn: 'সৌর ঋতু' } as Record<SupportedLanguage, string>,
+  sunIn: { en: 'Sun in', ta: 'சூரியன்:', sa: 'सूर्यः:', te: 'సూర్యుడు:', kn: 'ಸೂರ್ಯ:', ml: 'സൂര്യൻ:', mr: 'सूर्य:', bn: 'সূর্য:' } as Record<SupportedLanguage, string>,
+  pada: { en: 'P', ta: 'பாதம் ', sa: 'पादः ', te: 'పాదం ', kn: 'ಪಾದ ', ml: 'പാദം ', mr: 'चरण ', bn: 'পাদ ' } as Record<SupportedLanguage, string>,
+  until: { en: 'until', ta: 'வரை:', sa: 'पर्यन्तम्', te: 'వరకు', kn: 'ವರೆಗೆ', ml: 'വരെ', mr: 'पर्यंत', bn: 'পর্যন্ত' } as Record<SupportedLanguage, string>,
+  deity: { en: 'Deity:', ta: 'அதிதேவதை:', sa: 'देवता:', te: 'దేవత:', kn: 'ದೇವತೆ:', ml: 'ദേവത:', mr: 'देवता:', bn: 'দেবতা:' } as Record<SupportedLanguage, string>,
+  ayanamsa: { en: 'Ayanamsa', ta: 'அயனாம்சம்', sa: 'अयनांशः', te: 'అయనాంశము', kn: 'ಅಯನಾಂಶ', ml: 'അയനാംശം', mr: 'अयनांश', bn: 'অয়নাংশ' } as Record<SupportedLanguage, string>,
+  activeHora: { en: 'Active Hora', ta: 'தற்போதைய ஹோரை', sa: 'वर्तमान-होरा', te: 'ప్రస్తుత హోర', kn: 'ಪ್ರಸ್ತುತ ಹೋರೆ', ml: 'നിലവിലെ ഹോര', mr: 'सध्याची होरा', bn: 'বর্তমান হোরা' } as Record<SupportedLanguage, string>,
+  sunriseHora: { en: 'Sunrise Hora', ta: 'உதய ஹோரை', sa: 'सूर्योदय-होरा', te: 'సూర్యోదయ హోర', kn: 'ಸೂರ್ಯೋದಯ ಹೋರೆ', ml: 'ഉദയ ഹോര', mr: 'सूर्योदय होरा', bn: 'সূর্যোদয় হোরা' } as Record<SupportedLanguage, string>,
+  starts: { en: 'Starts', ta: 'ஆரம்பம்', sa: 'आरम्भः', te: 'ప్రారంభం', kn: 'ಪ್ರಾರಂಭ', ml: 'ആരംഭം', mr: 'सुरुवात', bn: 'শুরু' } as Record<SupportedLanguage, string>,
+  hours24: { en: '24h', ta: '24ம', sa: '२४हो', te: '24గం', kn: '24ಗಂ', ml: '24മ', mr: '24ता', bn: '২৪ঘ' } as Record<SupportedLanguage, string>,
+  all24HorasTitle: { en: '24 Planetary Horas', ta: '24 கிரக ஹோரைகள்', sa: 'चतुर्विंशति-होराः', te: '24 గ్రహ హోరలు', kn: '24 ಗ್ರಹ ಹೋರೆಗಳು', ml: '24 ഗ്രഹ ഹോരകൾ', mr: '२४ ग्रह होरा', bn: '২৪ গ্রহ হোরা' } as Record<SupportedLanguage, string>,
+  dayHorasLabel: { en: 'Day Horas', ta: 'பகல் ஹோரைகள்', sa: 'दिन-होराः', te: 'పగటి హోరలు', kn: 'ಹಗಲು ಹೋರೆಗಳು', ml: 'പകൽ ഹോരകൾ', mr: 'दिवसाच्या होरा', bn: 'দিনের হোরা' } as Record<SupportedLanguage, string>,
+  nightHorasLabel: { en: 'Night Horas', ta: 'இரவு ஹோரைகள்', sa: 'रात्रि-होराः', te: 'రాత్రి హోరలు', kn: 'ರಾತ್ರಿ ಹೋರೆಗಳು', ml: 'രാത്രി ഹോരകൾ', mr: 'रात्रीच्या होरा', bn: 'রাতের হোরা' } as Record<SupportedLanguage, string>,
+  nextSunrise: { en: 'Next Sunrise', ta: 'அடுத்த சூரியோதயம்', sa: 'अग्रिम-सूर्योदयः', te: 'మరునాటి సూర్యోదయం', kn: 'ಮುಂದಿನ ಸೂರ್ಯೋದಯ', ml: 'അടുത്ത സൂര്യോദയം', mr: 'पुढील सूर्योदय', bn: 'পরবর্তী সূর্যোদয়' } as Record<SupportedLanguage, string>,
+  toWord: { en: 'to', ta: 'முதல்', sa: 'यावत्', te: 'వరకు', kn: 'ವರೆಗೆ', ml: 'മുതൽ', mr: 'ते', bn: 'থেকে' } as Record<SupportedLanguage, string>,
+  tooltipPrevDay: { en: 'Previous Day', ta: 'முந்தைய நாள்', sa: 'पूर्वदिनम्', te: 'ముందు రోజు', kn: 'ಹಿಂದಿನ ದಿನ', ml: 'കഴിഞ്ഞ ദിവസം', mr: 'मागील दिवस', bn: 'আগের দিন' } as Record<SupportedLanguage, string>,
+  tooltipNextDay: { en: 'Next Day', ta: 'அடுத்த நாள்', sa: 'अग्रिमदिनम्', te: 'తరువాతి రోజు', kn: 'ಮುಂದಿನ ದಿನ', ml: 'അടുത്ത ദിവസം', mr: 'पुढील दिवस', bn: 'পরের দিন' } as Record<SupportedLanguage, string>,
+  tooltipToday: { en: 'Reset to Today', ta: 'இன்றைய தேதிக்குச் செல்', sa: 'अद्यतन-दिनम्', te: 'నేటి తేదీకి వెళ్ళు', kn: 'ಇಂದಿನ ದಿನಕ್ಕೆ ಹೋಗಿ', ml: 'ഇന്നത്തേക്ക് പോവുക', mr: 'आजच्या तारखेवर जा', bn: 'আজকের দিনে যান' } as Record<SupportedLanguage, string>,
+  tooltipMonth: { en: 'Select Month', ta: 'மாதம் தேர்வு செய்க', sa: 'मासं चिनुत', te: 'నెలను ఎంచుకోండి', kn: 'ತಿಂಗಳು ಆಯ್ಕೆಮಾಡಿ', ml: 'മാസം തിരഞ്ഞെടുക്കുക', mr: 'महिना निवडा', bn: 'মাস নির্বাচন করুন' } as Record<SupportedLanguage, string>,
+  tooltipDay: { en: 'Select Day', ta: 'நாள் தேர்வு செய்க', sa: 'दिनं चिनुत', te: 'రోజును ఎంచుకోండి', kn: 'ದಿನ ಆಯ್ಕೆಮಾಡಿ', ml: 'ദിവസം തിരഞ്ഞെടുക്കുക', mr: 'दिवस निवडा', bn: 'দিন নির্বাচন করুন' } as Record<SupportedLanguage, string>,
+  tooltipYear: { en: 'Select Year', ta: 'வருடம் தேர்வு செய்க', sa: 'वर्षं चिनुत', te: 'సంవత్సరం ఎంచుకోండి', kn: 'ವರ್ಷ ಆಯ್ಕೆಮಾಡಿ', ml: 'വർഷം തിരഞ്ഞെടുക്കുക', mr: 'वर्ष निवडा', bn: 'বছর নির্বাচন করুন' } as Record<SupportedLanguage, string>,
+  tooltipRecite: { en: 'Recite Sankalpam Audio', ta: 'சங்கல்பம் ஒலிபரப்புக', sa: 'सङ्कल्प-श्रवणम्', te: 'సంకల్పం వినండి', kn: 'ಸಂಕಲ್ಪ ಆಲಿಸಿ', ml: 'സങ്കല്പം കേൾക്കുക', mr: 'संकल्प ऐका', bn: 'সংকল্প শুনুন' } as Record<SupportedLanguage, string>,
+};
+
+export const SNAPSHOT_UI_LABELS = {
+  dayLabel: { en: 'Day', ta: 'நாள்', sa: 'दिनम्', te: 'దినము', kn: 'ದಿನ', ml: 'ദിവസം', mr: 'दिवस', bn: 'দিন' } as Record<SupportedLanguage, string>,
+  padaWord: { en: 'Pada', ta: 'பாதம்', sa: 'पादः', te: 'పాదము', kn: 'ಪಾದ', ml: 'പാദം', mr: 'चरण', bn: 'পাদ' } as Record<SupportedLanguage, string>,
+  suryaRashi: { en: 'Surya Rashi', ta: 'சூரிய ராசி', sa: 'सूर्यराशिः', te: 'సూర్య రాశి', kn: 'ಸೂರ್ಯ ರಾಶಿ', ml: 'സൂര്യരാശി', mr: 'सूर्य राशी', bn: 'সূর্য রাশি' } as Record<SupportedLanguage, string>,
+  chandraRashi: { en: 'Chandra Rashi', ta: 'சந்திர ராசி', sa: 'चन्द्रराशिः', te: 'చంద్ర రాశి', kn: 'ಚಂದ್ರ ರಾಶಿ', ml: 'ചന്ദ്രരാശി', mr: 'चंद्र राशी', bn: 'चंद्र রাশি' } as Record<SupportedLanguage, string>,
+  siderealSun: { en: 'Sidereal Sun', ta: 'நிரயன சூரியன்', sa: 'निरयण-सूर्यः', te: 'నిరయన సూర్యుడు', kn: 'ನಿರಯನ ಸೂರ್ಯ', ml: 'നിരയന സൂര്യൻ', mr: 'निरयन सूर्य', bn: 'নিরয়ণ সূর্য' } as Record<SupportedLanguage, string>,
+  siderealMoon: { en: 'Sidereal Moon', ta: 'நிரயன சந்திரன்', sa: 'निरयण-चन्द्रः', te: 'నిరయన చంద్రుడు', kn: 'ನಿರಯನ ಚಂದ್ರ', ml: 'നിരയന ചന്ദ്രൻ', mr: 'निरयन चंद्र', bn: 'নিরয়ণ চন্দ্র' } as Record<SupportedLanguage, string>,
+};
+
+export const getLocalizedNakshatraDeity = (index: number | undefined | null, fallbackDeity: string | undefined, lang: SupportedLanguage): string => {
+  if (lang === 'en') return fallbackDeity || '';
+  if (index === undefined || index === null || isNaN(Number(index))) return fallbackDeity || '';
+  const num = Number(index);
+  const normIndex = num === 0 ? 1 : (((num - 1) % 27 + 27) % 27) + 1;
+  return NAKSHATRA_DEITIES_LOCALIZED[normIndex]?.[lang] || fallbackDeity || '';
+};

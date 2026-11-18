@@ -32,7 +32,9 @@ import {
   getLocalizedChandra,
   getLocalizedCombinedQuality,
   getLocalizedGeneric,
-  getLocalizedTithi
+  getLocalizedTithi,
+  formatLocalizedNazhigai,
+  formatElapsedMinutesAsNazhigai
 } from '../utils/language';
 
 interface TarabalamViewProps {
@@ -83,6 +85,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
     interval: TimelineInterval;
     date: Date;
     dayOfWeek: string;
+    sunriseMinutesFromMidnight?: number;
   } | null>(null);
 
   // Compute all weekly continuous timeline bars of the month + all month days
@@ -720,7 +723,8 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                                         setActiveInterval({
                                           interval,
                                           date: dayData.date,
-                                          dayOfWeek: dayData.dayOfWeekShort
+                                          dayOfWeek: dayData.dayOfWeekShort,
+                                          sunriseMinutesFromMidnight: dayData.sunriseMinutesFromMidnight,
                                         });
                                         handleSelectDayAndScroll(dayData.date, dayData.dateStr);
                                       }}
@@ -728,11 +732,12 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                                         setActiveInterval({
                                           interval,
                                           date: dayData.date,
-                                          dayOfWeek: dayData.dayOfWeekShort
+                                          dayOfWeek: dayData.dayOfWeekShort,
+                                          sunriseMinutesFromMidnight: dayData.sunriseMinutesFromMidnight,
                                         })
                                       }
                                       style={{ width: `${widthPct}%` }}
-                                      title={`${dayData.dayOfWeekShort} ${interval.startTime24}–${interval.endTime24} (24h) | ${colors.label}`}
+                                      title={`${dayData.dayOfWeekShort} ${interval.startTime24}–${interval.endTime24} (${formatElapsedMinutesAsNazhigai(interval.startMinutes - (dayData.sunriseMinutesFromMidnight ?? 360), language)} – ${formatElapsedMinutesAsNazhigai(interval.endMinutes - (dayData.sunriseMinutesFromMidnight ?? 360), language, interval.endMinutes === 1440)}) | ${colors.label}`}
                                       className={`h-full relative group cursor-pointer transition-all ${colors.bg} ${colors.hoverBg} ${
                                         isHovered ? 'ring-2 ring-white ring-inset z-10 brightness-110' : ''
                                       } flex flex-col justify-center items-center px-0.5`}
@@ -809,7 +814,19 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                   />
                   <div>
                     <span className="font-bold text-[#2C2723]">
-                      Selected Window: {activeInterval.dayOfWeek} {activeInterval.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {activeInterval.interval.startTime24} to {activeInterval.interval.endTime24} (24-hour format)
+                      Selected Window: {activeInterval.dayOfWeek} {activeInterval.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {activeInterval.interval.startTime24} to {activeInterval.interval.endTime24}
+                      <span className="ml-1.5 inline-block text-[10.5px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                        {formatElapsedMinutesAsNazhigai(
+                          activeInterval.interval.startMinutes - (activeInterval.sunriseMinutesFromMidnight ?? 360),
+                          language
+                        )}{' '}
+                        –{' '}
+                        {formatElapsedMinutesAsNazhigai(
+                          activeInterval.interval.endMinutes - (activeInterval.sunriseMinutesFromMidnight ?? 360),
+                          language,
+                          activeInterval.interval.endMinutes === 1440
+                        )}
+                      </span>
                     </span>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#5C554E] mt-0.5 text-[11.5px]">
                       <span>
@@ -944,9 +961,19 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                         </span>
                         <span className="text-xs text-[#70675E] font-serif">
                           Star: <strong>{getLocalizedNakshatra(dayData.nakshatraIndex ?? 0, language)}</strong> ({dayData.nakshatraSanskrit})
+                          {dayData.nakshatraEndTimeNazhigai && (
+                            <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                              {formatLocalizedNazhigai(dayData.nakshatraEndTimeNazhigai, language)}
+                            </span>
+                          )}
                         </span>
                         <span className="text-xs text-[#70675E] font-serif">
                           • Tithi: <strong>{getLocalizedTithi(dayData.tithiIndex ?? 1, dayData.tithiPaksha || 'Shukla', language).name}</strong>
+                          {dayData.tithiEndTimeNazhigai && (
+                            <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                              {formatLocalizedNazhigai(dayData.tithiEndTimeNazhigai, language)}
+                            </span>
+                          )}
                         </span>
                       </div>
 
@@ -1050,11 +1077,12 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                                     setActiveInterval({
                                       interval: inv,
                                       date: dayData.date,
-                                      dayOfWeek: dayData.dayOfWeekShort
+                                      dayOfWeek: dayData.dayOfWeekShort,
+                                      sunriseMinutesFromMidnight: dayData.sunriseMinutesFromMidnight,
                                     })
                                   }
                                   className={`h-full ${col.bg} ${col.hoverBg} ${col.text} flex items-center justify-between px-2.5 text-xs font-bold border-r border-white/25 last:border-r-0 cursor-pointer transition-all hover:brightness-105`}
-                                  title={`${inv.startTime24}–${inv.endTime24} (24h) | ${getLocalizedCombinedQuality(inv.combinedQuality, language).bilingual} | Tara: ${getLocalizedTara(inv.taraNumber, language).bilingual} | Chandra: ${getLocalizedChandra(inv.chandraHouse, language).bilingual}`}
+                                  title={`${inv.startTime24}–${inv.endTime24} (${formatElapsedMinutesAsNazhigai(inv.startMinutes - (dayData.sunriseMinutesFromMidnight ?? 360), language)} – ${formatElapsedMinutesAsNazhigai(inv.endMinutes - (dayData.sunriseMinutesFromMidnight ?? 360), language, inv.endMinutes === 1440)}) | ${getLocalizedCombinedQuality(inv.combinedQuality, language).bilingual} | Tara: ${getLocalizedTara(inv.taraNumber, language).bilingual} | Chandra: ${getLocalizedChandra(inv.chandraHouse, language).bilingual}`}
                                 >
                                   <div className="truncate flex items-center gap-1.5">
                                     <span className="truncate font-semibold">
@@ -1109,15 +1137,19 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                         {dayData.intervals.map((inv, idx) => {
                           const q = getIntervalQuality(inv, timelineLayer);
                           const col = getQualityColor(q);
+                          const sunriseMin = dayData.sunriseMinutesFromMidnight ?? 360;
 
                           return (
                             <div
                               key={idx}
-                              className={`px-2.5 py-1 rounded-md border text-[11px] flex items-center gap-1.5 bg-white ${col.border}`}
+                              className={`px-2.5 py-1 rounded-md border text-[11px] flex flex-wrap items-center gap-1.5 bg-white ${col.border}`}
                             >
                               <span className={`w-2 h-2 rounded-full ${col.bg}`} />
                               <span className="font-mono font-bold text-[#2C2723]">
                                 {inv.startTime24} – {inv.endTime24}
+                              </span>
+                              <span className="font-mono text-[10px] font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                                {formatElapsedMinutesAsNazhigai(inv.startMinutes - sunriseMin, language)} – {formatElapsedMinutesAsNazhigai(inv.endMinutes - sunriseMin, language, inv.endMinutes === 1440)}
                               </span>
                               <span className="text-[#70675E]">
                                 {inv.taraNameSanskrit} ({inv.taraQuality}) • {inv.chandraHouse}th House
@@ -1217,7 +1249,7 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                               key={idx}
                               style={{ width: `${widthPct}%` }}
                               className={`h-full ${col.bg} border-r border-white/20 last:border-r-0`}
-                              title={`${inv.startTime24}–${inv.endTime24} (24h) | ${getLocalizedCombinedQuality(inv.combinedQuality, language).bilingual}`}
+                              title={`${inv.startTime24}–${inv.endTime24} (${formatElapsedMinutesAsNazhigai(inv.startMinutes - (tile.dayTimeline.sunriseMinutesFromMidnight ?? 360), language)} – ${formatElapsedMinutesAsNazhigai(inv.endMinutes - (tile.dayTimeline.sunriseMinutesFromMidnight ?? 360), language, inv.endMinutes === 1440)}) | ${getLocalizedCombinedQuality(inv.combinedQuality, language).bilingual}`}
                             />
                           );
                         })}
@@ -1337,9 +1369,11 @@ export const TarabalamView: React.FC<TarabalamViewProps> = ({
                               setActiveInterval({
                                 interval,
                                 date: dayData.date,
-                                dayOfWeek: dayData.dayOfWeekShort
+                                dayOfWeek: dayData.dayOfWeekShort,
+                                sunriseMinutesFromMidnight: dayData.sunriseMinutesFromMidnight,
                               })
                             }
+                            title={`${interval.startTime24}–${interval.endTime24} (${formatElapsedMinutesAsNazhigai(interval.startMinutes - (dayData.sunriseMinutesFromMidnight ?? 360), language)} – ${formatElapsedMinutesAsNazhigai(interval.endMinutes - (dayData.sunriseMinutesFromMidnight ?? 360), language, interval.endMinutes === 1440)}) | ${colors.label}`}
                             style={{ width: `${widthPct}%` }}
                             className={`h-full relative group cursor-pointer transition-all ${colors.bg} ${colors.hoverBg} flex flex-col justify-center items-center px-0.5`}
                           >

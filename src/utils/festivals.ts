@@ -142,6 +142,10 @@ export function calculateVaishnavaFestivals(
         if (item.tithiPaksha === undefined) item.tithiPaksha = matchingDay.p.tithi.paksha;
         if (item.nakshatraIndex === undefined) item.nakshatraIndex = matchingDay.p.nakshatra.index;
         if (item.dayOfWeekIndex === undefined) item.dayOfWeekIndex = matchingDay.date.getDay();
+        if (item.tithiEndTime === undefined) item.tithiEndTime = matchingDay.p.tithi.endTime;
+        if (item.tithiEndTimeNazhigai === undefined) item.tithiEndTimeNazhigai = matchingDay.p.tithi.endTimeNazhigai;
+        if (item.nakshatraEndTime === undefined) item.nakshatraEndTime = matchingDay.p.nakshatra.endTime;
+        if (item.nakshatraEndTimeNazhigai === undefined) item.nakshatraEndTimeNazhigai = matchingDay.p.nakshatra.endTimeNazhigai;
       }
       festivals.push(item);
     }

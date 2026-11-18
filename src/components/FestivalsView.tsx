@@ -17,6 +17,7 @@ import {
   ENGLISH_MONTHS_LOCALIZED,
   ALL_FESTIVALS_LOCALIZED,
   getLocalizedEnglishMonth,
+  formatLocalizedNazhigai,
 } from '../utils/language';
 
 interface FestivalsViewProps {
@@ -208,14 +209,30 @@ export const FestivalsView: React.FC<FestivalsViewProps> = ({
                   : getLocalizedGeneric(fest.solarMonth, fest.solarMonth, language)}
               </span>
               <span className="text-[#8C827A]">•</span>
-              <span className="font-medium text-[#2C2723]">
-                {fest.tithiIndex !== undefined
-                  ? getLocalizedTithi(fest.tithiIndex, fest.tithiPaksha || 'Shukla', language).name
-                  : ''}
-                {fest.tithiIndex !== undefined && fest.nakshatraIndex !== undefined ? ' • ' : ''}
-                {fest.nakshatraIndex !== undefined
-                  ? getLocalizedNakshatra(fest.nakshatraIndex, language)
-                  : (fest.tithiIndex === undefined ? getLocalizedGeneric(fest.tithiOrStar, fest.tithiOrStar, language) : '')}
+              <span className="font-medium text-[#2C2723] flex flex-wrap items-center gap-1">
+                {fest.tithiIndex !== undefined && (
+                  <span>
+                    {getLocalizedTithi(fest.tithiIndex, fest.tithiPaksha || 'Shukla', language).name}
+                    {fest.tithiEndTimeNazhigai && (
+                      <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                        {formatLocalizedNazhigai(fest.tithiEndTimeNazhigai, language)}
+                      </span>
+                    )}
+                  </span>
+                )}
+                {fest.tithiIndex !== undefined && fest.nakshatraIndex !== undefined && <span>•</span>}
+                {fest.nakshatraIndex !== undefined ? (
+                  <span>
+                    {getLocalizedNakshatra(fest.nakshatraIndex, language)}
+                    {fest.nakshatraEndTimeNazhigai && (
+                      <span className="ml-1 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                        {formatLocalizedNazhigai(fest.nakshatraEndTimeNazhigai, language)}
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  fest.tithiIndex === undefined && getLocalizedGeneric(fest.tithiOrStar, fest.tithiOrStar, language)
+                )}
               </span>
             </div>
 

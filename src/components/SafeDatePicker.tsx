@@ -1,12 +1,18 @@
 import React from 'react';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getYearOptions } from '../utils/panchangamData';
+import {
+  GLOBAL_UI_LABELS,
+  DAILY_UI_LABELS,
+  getLocalizedEnglishMonth,
+} from '../utils/language';
 
 interface SafeDatePickerProps {
   selectedDate: Date;
   onChangeDate: (newDate: Date) => void;
   showQuickJump?: boolean;
+  singleLanguageOnly?: boolean;
 }
 
 const MONTH_NAMES = [
@@ -18,8 +24,10 @@ export const SafeDatePicker: React.FC<SafeDatePickerProps> = ({
   selectedDate,
   onChangeDate,
   showQuickJump = true,
+  singleLanguageOnly = false,
 }) => {
   const { language } = useLanguage();
+  const isSingleNonEn = singleLanguageOnly && language !== 'en';
 
   // Ensure selectedDate is valid
   const validDate = (!selectedDate || isNaN(selectedDate.getTime()))
@@ -74,7 +82,7 @@ export const SafeDatePicker: React.FC<SafeDatePickerProps> = ({
         <button
           onClick={handlePrevDay}
           className="p-1 sm:p-1.5 rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
-          title="Previous Day"
+          title={isSingleNonEn ? DAILY_UI_LABELS.tooltipPrevDay[language] : 'Previous Day'}
           type="button"
         >
           <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -84,16 +92,16 @@ export const SafeDatePicker: React.FC<SafeDatePickerProps> = ({
           onClick={handleToday}
           className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#F7F3EE] text-[11px] sm:text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors cursor-pointer flex items-center gap-1"
           type="button"
-          title="Reset to Today"
+          title={isSingleNonEn ? DAILY_UI_LABELS.tooltipToday[language] : 'Reset to Today'}
         >
           <RotateCcw className="w-3 h-3 text-[#D97757]" />
-          <span>Today</span>
+          <span>{isSingleNonEn ? GLOBAL_UI_LABELS.today[language] : 'Today'}</span>
         </button>
 
         <button
           onClick={handleNextDay}
           className="p-1 sm:p-1.5 rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
-          title="Next Day"
+          title={isSingleNonEn ? DAILY_UI_LABELS.tooltipNextDay[language] : 'Next Day'}
           type="button"
         >
           <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -108,11 +116,11 @@ export const SafeDatePicker: React.FC<SafeDatePickerProps> = ({
             value={currentMonth}
             onChange={(e) => handleMonthChange(Number(e.target.value))}
             className="text-xs font-semibold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
-            title="Select Month"
+            title={isSingleNonEn ? DAILY_UI_LABELS.tooltipMonth[language] : 'Select Month'}
           >
             {MONTH_NAMES.map((name, i) => (
               <option key={i} value={i}>
-                {name}
+                {isSingleNonEn ? getLocalizedEnglishMonth(i, language).name : name}
               </option>
             ))}
           </select>
@@ -122,7 +130,7 @@ export const SafeDatePicker: React.FC<SafeDatePickerProps> = ({
             value={currentDay}
             onChange={(e) => handleDayChange(Number(e.target.value))}
             className="text-xs font-semibold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer w-14"
-            title="Select Day"
+            title={isSingleNonEn ? DAILY_UI_LABELS.tooltipDay[language] : 'Select Day'}
           >
             {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
               <option key={d} value={d}>
@@ -136,7 +144,7 @@ export const SafeDatePicker: React.FC<SafeDatePickerProps> = ({
             value={currentYear}
             onChange={(e) => handleYearSelect(Number(e.target.value))}
             className="text-xs font-bold text-[#2C2723] bg-white border border-[#DDD5C9] rounded-md px-2 py-1 focus:border-[#D97757] focus:outline-hidden cursor-pointer"
-            title="Select Year"
+            title={isSingleNonEn ? DAILY_UI_LABELS.tooltipYear[language] : 'Select Year'}
           >
             {yearOptions.map((yr) => (
               <option key={yr} value={yr}>

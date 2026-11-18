@@ -28,7 +28,8 @@ import {
   getLocalizedSolarMonth,
   getLocalizedNakshatra,
   getLocalizedTithi,
-  getLocalizedEnglishMonth
+  getLocalizedEnglishMonth,
+  formatLocalizedNazhigai
 } from '../utils/language';
 
 interface SNDGViewProps {
@@ -480,23 +481,37 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] text-[#5C554E] pt-1 border-t border-[#E8DCCB]/60">
-                          <span>
+                        <div className="flex items-start justify-between gap-2 text-[11px] text-[#5C554E] pt-1 border-t border-[#E8DCCB]/60">
+                          <div>
                             {VIEW_UI_LABELS.starAtSunrise[language] || VIEW_UI_LABELS.starAtSunrise.en}{' '}
                             <strong>
                               {item.nakshatraIndex !== undefined
                                 ? getLocalizedNakshatra(item.nakshatraIndex, language)
                                 : getLocalizedGeneric(item.pontiff.nakshatraEnglish, item.nakshatraTamil, language)}
                             </strong>
-                          </span>
-                          <span>
+                            {item.nakshatraEndTimeNazhigai && (
+                              <span className="block mt-0.5">
+                                <span className="inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                                  {formatLocalizedNazhigai(item.nakshatraEndTimeNazhigai, language)}
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-right">
                             {VIEW_UI_LABELS.tithiLabel[language] || VIEW_UI_LABELS.tithiLabel.en}{' '}
                             <strong>
                               {item.tithiIndex !== undefined
                                 ? getLocalizedTithi(item.tithiIndex, item.tithiPaksha || 'Shukla', language).name
                                 : getLocalizedTithi(1, 'Shukla', language).name}
                             </strong>
-                          </span>
+                            {item.tithiEndTimeNazhigai && (
+                              <span className="block mt-0.5">
+                                <span className="inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                                  {formatLocalizedNazhigai(item.tithiEndTimeNazhigai, language)}
+                                </span>
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -608,7 +623,19 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                               </td>
                               <td className="py-2 sm:py-3 px-2 sm:px-4 text-[#5C554E]">
                                 <span className="font-semibold text-[#2C2723] block">{row.templeObservances}</span>
-                                <span className="text-[11px] text-[#8C827A] font-serif">Special Deepam at dusk</span>
+                                <span className="text-[11px] text-[#8C827A] font-serif block">Special Deepam at dusk</span>
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                                  {row.nakshatraEndTimeNazhigai && (
+                                    <span className="inline-block font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1.5 py-0.2 rounded">
+                                      {getLocalizedNakshatra(22, language)}: {row.nakshatraEndTime ? `${row.nakshatraEndTime} • ` : ''}{formatLocalizedNazhigai(row.nakshatraEndTimeNazhigai, language)}
+                                    </span>
+                                  )}
+                                  {row.tithiIndex !== undefined && row.tithiEndTimeNazhigai && (
+                                    <span className="inline-block font-mono font-semibold text-[#5C554E] bg-[#FAF8F5] border border-[#E0D6C8] px-1.5 py-0.2 rounded">
+                                      {getLocalizedTithi(row.tithiIndex, row.tithiPaksha || 'Shukla', language).name}: {formatLocalizedNazhigai(row.tithiEndTimeNazhigai, language)}
+                                    </span>
+                                  )}
+                                </div>
                               </td>
                               <td className="py-2 sm:py-3 px-2 sm:px-4 text-[#5C554E]">
                                 {row.notes}
@@ -668,7 +695,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
                     {group.items.map((item) => {
-              const { azhvar, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime } = item;
+              const { azhvar, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime, nakshatraEndTimeNazhigai, tithiIndex, tithiPaksha, tithiEndTimeNazhigai } = item;
               const localizedMonthName = solarMonthIndex !== undefined
                 ? getLocalizedSolarMonth(solarMonthIndex, language).name
                 : getLocalizedSolarMonth(azhvar.solarMonthIndex, language).name;
@@ -722,11 +749,36 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                         <span className="text-[#8C827A]">
                           {VIEW_UI_LABELS.traditionalStar[language] || VIEW_UI_LABELS.traditionalStar.en}
                         </span>
-                        <span className="font-bold text-[#2C2723]">
+                        <span className="font-bold text-[#2C2723] text-right">
                           {localizedStarName}
-                          {nakshatraEndTime && <span className="text-[10px] text-[#8C827A] block font-normal">upto {nakshatraEndTime}</span>}
+                          {nakshatraEndTime && (
+                            <span className="text-[10px] text-[#8C827A] block font-normal">
+                              upto {nakshatraEndTime}
+                              {nakshatraEndTimeNazhigai && (
+                                <span className="ml-1 inline-block font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                                  {formatLocalizedNazhigai(nakshatraEndTimeNazhigai, language)}
+                                </span>
+                              )}
+                            </span>
+                          )}
                         </span>
                       </div>
+
+                      {tithiIndex !== undefined && (
+                        <div className="flex justify-between py-1 border-b border-[#F0EAE1]">
+                          <span className="text-[#8C827A]">
+                            {VIEW_UI_LABELS.tithiLabel[language] || VIEW_UI_LABELS.tithiLabel.en}
+                          </span>
+                          <span className="font-semibold text-[#2C2723] text-right">
+                            {getLocalizedTithi(tithiIndex, tithiPaksha || 'Shukla', language).name}
+                            {tithiEndTimeNazhigai && (
+                              <span className="ml-1.5 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                                {formatLocalizedNazhigai(tithiEndTimeNazhigai, language)}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="flex justify-between py-1 border-b border-[#F0EAE1]">
                         <span className="text-[#8C827A]">
@@ -813,7 +865,7 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                     {group.items.map((item) => {
-              const { acharya, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime } = item;
+              const { acharya, date, dayOfWeek, dayOfWeekIndex, solarMonthIndex, solarMonthTamil, solarDay, nakshatraIndex, nakshatraTamil, nakshatraEndTime, nakshatraEndTimeNazhigai, tithiIndex, tithiPaksha, tithiEndTimeNazhigai } = item;
               const localizedMonthName = solarMonthIndex !== undefined
                 ? getLocalizedSolarMonth(solarMonthIndex, language).name
                 : getLocalizedSolarMonth(acharya.solarMonthIndex, language).name;
@@ -863,11 +915,36 @@ export const SNDGView: React.FC<SNDGViewProps> = ({
                         <span className="text-[#8C827A]">
                           {VIEW_UI_LABELS.traditionalStar[language] || VIEW_UI_LABELS.traditionalStar.en}
                         </span>
-                        <span className="font-bold text-[#2C2723]">
+                        <span className="font-bold text-[#2C2723] text-right">
                           {localizedStarName}
-                          {nakshatraEndTime && <span className="text-[10px] text-[#8C827A] block font-normal">upto {nakshatraEndTime}</span>}
+                          {nakshatraEndTime && (
+                            <span className="text-[10px] text-[#8C827A] block font-normal">
+                              upto {nakshatraEndTime}
+                              {nakshatraEndTimeNazhigai && (
+                                <span className="ml-1 inline-block font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                                  {formatLocalizedNazhigai(nakshatraEndTimeNazhigai, language)}
+                                </span>
+                              )}
+                            </span>
+                          )}
                         </span>
                       </div>
+
+                      {tithiIndex !== undefined && (
+                        <div className="flex justify-between py-1 border-b border-[#F0EAE1]">
+                          <span className="text-[#8C827A]">
+                            {VIEW_UI_LABELS.tithiLabel[language] || VIEW_UI_LABELS.tithiLabel.en}
+                          </span>
+                          <span className="font-semibold text-[#2C2723] text-right">
+                            {getLocalizedTithi(tithiIndex, tithiPaksha || 'Shukla', language).name}
+                            {tithiEndTimeNazhigai && (
+                              <span className="ml-1.5 inline-block text-[10px] font-mono font-semibold text-[#8B3216] bg-[#FFF4E8] border border-[#E8C9A8] px-1 rounded">
+                                {formatLocalizedNazhigai(tithiEndTimeNazhigai, language)}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="flex justify-between py-1 border-b border-[#F0EAE1]">
                         <span className="text-[#8C827A]">

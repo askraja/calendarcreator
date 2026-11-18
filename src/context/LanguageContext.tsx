@@ -29,14 +29,14 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType>({
   language: 'ta',
   setLanguage: () => {},
-  showNazhigai: false,
+  showNazhigai: true,
   setShowNazhigai: () => {},
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Default is Tamil (so default display is English + Tamil)
   const [language, setLanguage] = useState<SupportedLanguage>('ta');
-  const [showNazhigai, setShowNazhigai] = useState<boolean>(false);
+  const [showNazhigai, setShowNazhigai] = useState<boolean>(true);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, showNazhigai, setShowNazhigai }}>

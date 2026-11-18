@@ -36,9 +36,12 @@ export interface PontiffAnniversaryResult {
   nakshatraTamil: string;
   nakshatraIndex?: number;
   nakshatraEndTime?: string;
+  nakshatraEndTimeNazhigai?: string;
   tithiTamil: string;
   tithiIndex?: number;
   tithiPaksha?: string;
+  tithiEndTime?: string;
+  tithiEndTimeNazhigai?: string;
 }
 
 export interface AzhvarItem {
@@ -83,9 +86,12 @@ export interface AzhvarAnniversaryResult {
   nakshatraTamil: string;
   nakshatraIndex?: number;
   nakshatraEndTime?: string;
+  nakshatraEndTimeNazhigai?: string;
   tithiTamil: string;
   tithiIndex?: number;
   tithiPaksha?: string;
+  tithiEndTime?: string;
+  tithiEndTimeNazhigai?: string;
 }
 
 export interface AcharyaAnniversaryResult {
@@ -100,9 +106,12 @@ export interface AcharyaAnniversaryResult {
   nakshatraTamil: string;
   nakshatraIndex?: number;
   nakshatraEndTime?: string;
+  nakshatraEndTimeNazhigai?: string;
   tithiTamil: string;
   tithiIndex?: number;
   tithiPaksha?: string;
+  tithiEndTime?: string;
+  tithiEndTimeNazhigai?: string;
 }
 
 export interface ThiruvonamDayRecord {
@@ -111,6 +120,12 @@ export interface ThiruvonamDayRecord {
   solarMonthTamil: string;
   solarMonthIndex?: number;
   solarDay?: number;
+  nakshatraEndTime?: string;
+  nakshatraEndTimeNazhigai?: string;
+  tithiIndex?: number;
+  tithiPaksha?: 'Shukla' | 'Krishna';
+  tithiEndTime?: string;
+  tithiEndTimeNazhigai?: string;
   templeObservances: string;
   notes: string;
 }
@@ -523,6 +538,12 @@ export function getMonthlyThiruvonamDays(
         solarMonthTamil: p.solarMonth.nameTamil,
         solarMonthIndex: p.solarMonth.index,
         solarDay: p.solarMonth.dayOfMonth,
+        nakshatraEndTime: p.nakshatra.endTime,
+        nakshatraEndTimeNazhigai: p.nakshatra.endTimeNazhigai,
+        tithiIndex: p.tithi.index,
+        tithiPaksha: p.tithi.paksha,
+        tithiEndTime: p.tithi.endTime,
+        tithiEndTimeNazhigai: p.tithi.endTimeNazhigai,
         templeObservances,
         notes
       });
@@ -1128,9 +1149,12 @@ export function calculatePontiffAnniversaries(
         nakshatraTamil: match.p.nakshatra.nameTamil,
         nakshatraIndex: match.p.nakshatra.index,
         nakshatraEndTime: match.p.nakshatra.endTime,
+        nakshatraEndTimeNazhigai: match.p.nakshatra.endTimeNazhigai,
         tithiTamil: match.p.tithi.nameTamil,
         tithiIndex: match.p.tithi.index,
-        tithiPaksha: match.p.tithi.paksha
+        tithiPaksha: match.p.tithi.paksha,
+        tithiEndTime: match.p.tithi.endTime,
+        tithiEndTimeNazhigai: match.p.tithi.endTimeNazhigai
       });
     }
   }
@@ -1193,9 +1217,12 @@ export function calculateAzhvarAnniversaries(
         nakshatraTamil: match.p.nakshatra.nameTamil,
         nakshatraIndex: match.p.nakshatra.index,
         nakshatraEndTime: match.p.nakshatra.endTime,
+        nakshatraEndTimeNazhigai: match.p.nakshatra.endTimeNazhigai,
         tithiTamil: match.p.tithi.nameTamil,
         tithiIndex: match.p.tithi.index,
-        tithiPaksha: match.p.tithi.paksha
+        tithiPaksha: match.p.tithi.paksha,
+        tithiEndTime: match.p.tithi.endTime,
+        tithiEndTimeNazhigai: match.p.tithi.endTimeNazhigai
       });
     }
   }
@@ -1258,9 +1285,12 @@ export function calculateAcharyaAnniversaries(
         nakshatraTamil: match.p.nakshatra.nameTamil,
         nakshatraIndex: match.p.nakshatra.index,
         nakshatraEndTime: match.p.nakshatra.endTime,
+        nakshatraEndTimeNazhigai: match.p.nakshatra.endTimeNazhigai,
         tithiTamil: match.p.tithi.nameTamil,
         tithiIndex: match.p.tithi.index,
-        tithiPaksha: match.p.tithi.paksha
+        tithiPaksha: match.p.tithi.paksha,
+        tithiEndTime: match.p.tithi.endTime,
+        tithiEndTimeNazhigai: match.p.tithi.endTimeNazhigai
       });
     }
   }

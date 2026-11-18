@@ -304,9 +304,14 @@ export interface DayTimelineData {
   nakshatraIndex?: number;
   nakshatraTamil: string;
   nakshatraSanskrit: string;
+  nakshatraEndTime?: string;
+  nakshatraEndTimeNazhigai?: string;
   tithiIndex?: number;
   tithiPaksha?: 'Shukla' | 'Krishna';
   tithiTamil?: string;
+  tithiEndTime?: string;
+  tithiEndTimeNazhigai?: string;
+  sunriseMinutesFromMidnight?: number;
   intervals: TimelineInterval[];
   taraSegments: TaraSegment[];
   chandraSegments: ChandraSegment[];
@@ -345,6 +350,10 @@ export interface VaishnavaFestival {
   nakshatraIndex?: number;
   dayOfWeekIndex?: number;
   tithiOrStar: string;
+  tithiEndTime?: string;
+  tithiEndTimeNazhigai?: string;
+  nakshatraEndTime?: string;
+  nakshatraEndTimeNazhigai?: string;
   significance: string;
   customs: string;
 }
