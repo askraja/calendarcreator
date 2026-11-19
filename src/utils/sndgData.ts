@@ -576,168 +576,6 @@ export const MUTT_PONTIFFS: PontiffItem[] = [
   // Srirangam Srimath Andavan Ashramam
   // ==========================================
   {
-    id: 'andavan_periyandavan',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: 'Prathama Acharya / Founder',
-    pattamTamil: 'முதற்பட்டம் / பெரியாண்டவன்',
-    nameEnglish: 'Srimad Srinivasa Ramanuja Mahadesikan (Periyandavan)',
-    nameTamil: 'ஸ்ரீமத் ஸ்ரீனிவாச ராமானுஜ மஹாதேசிகன் (பெரியாண்டவன்)',
-    solarMonthIndex: 11, // Panguni
-    solarMonthEnglish: 'Panguni (Meena)',
-    solarMonthTamil: 'பங்குனி',
-    nakshatraIndex: 4,   // Rohini
-    nakshatraEnglish: 'Rohini',
-    nakshatraTamil: 'ரோகிணி',
-    significance: 'Prathama Acharya of Periya Ashramam in the direct Munithraya Sampradayam. Known for extraordinary tapas, gnanam, and establishment of the Srirangam Ashramam.',
-    thaniyanSummary: 'Śrīmad-Gopālasūrer-anupama-karuṇā-labdha-tattvāvabodhaṃ...'
-  },
-  {
-    id: 'andavan_chinna_andavan',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '2nd Pontiff',
-    pattamTamil: '2-வது பட்டம் / சின்ன ஆண்டவன்',
-    nameEnglish: 'Srimad Ranganatha Mahadesikan (Chinna Andavan)',
-    nameTamil: 'ஸ்ரீமத் ரங்கநாத மஹாதேசிகன் (சின்ன ஆண்டவன்)',
-    solarMonthIndex: 11,
-    solarMonthEnglish: 'Panguni (Meena)',
-    solarMonthTamil: 'பங்குனி',
-    nakshatraIndex: 4,
-    nakshatraEnglish: 'Rohini',
-    nakshatraTamil: 'ரோகிணி',
-    significance: 'Revered successor to Periyandavan. Sustained and expanded the Sri Bhashya Kalakshepams and Paduka Aradhana.',
-    thaniyanSummary: 'Śrī-Śrīnivāsa-muni-pādayuga-prasādam...'
-  },
-  {
-    id: 'andavan_nammandavan',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '3rd Pontiff',
-    pattamTamil: '3-வது பட்டம் / நம்மாண்டவன்',
-    nameEnglish: 'Srimad Ramanuja Mahadesikan (Nammandavan)',
-    nameTamil: 'ஸ்ரீமத் ராமானுஜ மஹாதேசிகன் (நம்மாண்டவன்)',
-    solarMonthIndex: 10, // Maasi
-    solarMonthEnglish: 'Maasi (Kumbha)',
-    solarMonthTamil: 'மாசி',
-    nakshatraIndex: 7,   // Punarvasu
-    nakshatraEnglish: 'Punarvasu',
-    nakshatraTamil: 'புனர்பூசம்',
-    significance: 'Beloved Acharya renowned for intense compassion, Divya Prabandha recitation, and deep devotion to Namperumal.',
-    thaniyanSummary: 'Śrī-Raṅganātha-padapaṅkaja-saṃśrayāya...'
-  },
-  {
-    id: 'andavan_akkoor',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '4th Pontiff',
-    pattamTamil: '4-வது பட்டம் / ஆக்கூர் ஆண்டவன்',
-    nameEnglish: 'Srimad Srinivasa Mahadesikan (Akkoor Andavan)',
-    nameTamil: 'ஸ்ரீமத் ஸ்ரீனிவாச மஹாதேசிகன் (ஆக்கூர் ஆண்டவன்)',
-    solarMonthIndex: 7,  // Karthigai
-    solarMonthEnglish: 'Karthigai (Vrischika)',
-    solarMonthTamil: 'கார்த்திகை',
-    nakshatraIndex: 4,   // Rohini
-    nakshatraEnglish: 'Rohini',
-    nakshatraTamil: 'ரோகிணி',
-    significance: 'Propagated Srimad Rahasyatrayasaram far and wide across the Kaveri delta and Tamil Nadu.',
-    thaniyanSummary: 'Śrī-Rāmānuja-yogīndra-labdha-vedānta-yugmakam...'
-  },
-  {
-    id: 'andavan_therazhundur',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '5th Pontiff',
-    pattamTamil: '5-வது பட்டம் / தேரழுந்தூர் ஆண்டவன்',
-    nameEnglish: 'Srimad Vedantaramanuja Mahadesikan (Therazhundur Andavan)',
-    nameTamil: 'ஸ்ரீமத் வேதாந்தராமானுஜ மஹாதேசிகன் (தேரழுந்தூர் ஆண்டவன்)',
-    solarMonthIndex: 11, // Panguni
-    solarMonthEnglish: 'Panguni (Meena)',
-    solarMonthTamil: 'பங்குனி',
-    nakshatraIndex: 8,   // Pushyam
-    nakshatraEnglish: 'Pushya (Poosam)',
-    nakshatraTamil: 'பூசம்',
-    significance: 'Master of Ubhaya Vedanta originating from holy Therazhundur; celebrated for his austere Vairagyam and anushtanam.',
-    thaniyanSummary: 'Śrī-Śrīnivāsa-yativara-labdha-vedānta-śāsanam...'
-  },
-  {
-    id: 'andavan_velliangudi',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '6th Pontiff',
-    pattamTamil: '6-வது பட்டம் / வெள்ளியங்குடி ஆண்டவன்',
-    nameEnglish: 'Srimad Srinivasa Ramanuja Mahadesikan (Velliangudi Andavan)',
-    nameTamil: 'ஸ்ரீமத் ஸ்ரீனிவாச ராமானுஜ மஹாதேசிகன் (வெள்ளியங்குடி ஆண்டவன்)',
-    solarMonthIndex: 1,  // Vaikasi
-    solarMonthEnglish: 'Vaikasi (Rishabha)',
-    solarMonthTamil: 'வைகாசி',
-    nakshatraIndex: 4,   // Rohini
-    nakshatraEnglish: 'Rohini',
-    nakshatraTamil: 'ரோகிணி',
-    significance: 'Great exponent of grantha kalakshepams and preserver of traditional temple kainkaryams.',
-    thaniyanSummary: 'Śrīmad-Vedānta-rāmānuja-munivara-kṛpāpātram...'
-  },
-  {
-    id: 'andavan_thenbirai',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '7th Pontiff',
-    pattamTamil: '7-வது பட்டம் / தென்பரை ஆண்டவன்',
-    nameEnglish: 'Srimad Ramanuja Mahadesikan (Thenbirai Andavan)',
-    nameTamil: 'ஸ்ரீமத் ராமானுஜ மஹாதேசிகன் (தென்பரை ஆண்டவன்)',
-    solarMonthIndex: 4,  // Avani
-    solarMonthEnglish: 'Avani (Simha)',
-    solarMonthTamil: 'ஆவணி',
-    nakshatraIndex: 8,   // Pushyam
-    nakshatraEnglish: 'Pushya (Poosam)',
-    nakshatraTamil: 'பூசம்',
-    significance: 'Deeply committed to Nitya Sandhyavandanam, Prapatti, and strict Vedic adherence.',
-    thaniyanSummary: 'Śrī-Śrīnivāsa-rāmānuja-muni-padapadma-bhṛṅgam...'
-  },
-  {
-    id: 'andavan_thirukkudanthai',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '8th Pontiff',
-    pattamTamil: '8-வது பட்டம் / திருக்குடந்தை ஆண்டவன்',
-    nameEnglish: 'Srimad Srinivasa Mahadesikan (Thirukkudanthai Andavan)',
-    nameTamil: 'ஸ்ரீமத் ஸ்ரீனிவாச மஹாதேசிகன் (திருக்குடந்தை ஆண்டவன்)',
-    solarMonthIndex: 11, // Panguni
-    solarMonthEnglish: 'Panguni (Meena)',
-    solarMonthTamil: 'பங்குனி',
-    nakshatraIndex: 8,   // Pushyam
-    nakshatraEnglish: 'Pushya (Poosam)',
-    nakshatraTamil: 'பூசம்',
-    significance: 'Legendary Yugapurusha of the Ashramam. Rebuilt and expanded Srimath Andavan Ashramam branches across India, established Veda Patashalas, and touched the lives of tens of thousands.',
-    thaniyanSummary: 'Śrīmad-Gopāla-deśika-kṛpāpātraṃ paraṃ śubham...'
-  },
-  {
-    id: 'andavan_mysore',
-    mutt: 'andavan',
-    muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
-    muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
-    pattam: '9th Pontiff',
-    pattamTamil: '9-வது பட்டம் / மைசூர் ஆண்டவன்',
-    nameEnglish: 'Srimad Gopala Ramanuja Mahadesikan (Mysore Andavan)',
-    nameTamil: 'ஸ்ரீமத் கோபால ராமானுஜ மஹாதேசிகன் (மைசூர் ஆண்டவன்)',
-    solarMonthIndex: 11, // Panguni
-    solarMonthEnglish: 'Panguni (Meena)',
-    solarMonthTamil: 'பங்குனி',
-    nakshatraIndex: 9,   // Aslesha
-    nakshatraEnglish: 'Aslesha (Ayilyam)',
-    nakshatraTamil: 'ஆயில்யம்',
-    significance: 'Formidable scholar of Nyaya, Tarka, and Vedanta from Mysore, champion of shastric education.',
-    thaniyanSummary: 'Śrīmad-Vedānta-rāmānuja-yati-padapaṅkaja-bhṛṅgam...'
-  },
-  {
     id: 'andavan_srimushnam',
     mutt: 'andavan',
     muttNameEnglish: 'Srirangam Srimath Andavan Ashramam',
@@ -762,14 +600,14 @@ export const MUTT_PONTIFFS: PontiffItem[] = [
     muttNameTamil: 'ஸ்ரீமத் ஆண்டவன் ஆசிரமம்',
     pattam: '11th Peetadhipathi (Current Pontiff)',
     pattamTamil: '11-வது பட்டம் / தற்போதைய ஆண்டவன் ஸ்வாமிகள்',
-    nameEnglish: 'Srimad Varaha Mahadesikan (Sri Varahamukhi Swamy)',
-    nameTamil: 'ஸ்ரீமத் வராக மஹாதேசிகன் (ஸ்ரீ வராகமுகி ஸ்வாமிகள்)',
-    solarMonthIndex: 2,  // Aani
-    solarMonthEnglish: 'Aani (Mithuna)',
-    solarMonthTamil: 'ஆனி',
-    nakshatraIndex: 5,   // Mrigashirsha
-    nakshatraEnglish: 'Mrigashirsha',
-    nakshatraTamil: 'மிருகசீரிஷம்',
+    nameEnglish: 'Shrimad Andavan Shri Varaha Mahadesikan',
+    nameTamil: 'ஸ்ரீமத் ஆண்டவன் ஸ்ரீ வராக மஹாதேசிகன்',
+    solarMonthIndex: 9,  // Thai
+    solarMonthEnglish: 'Thai (Makara)',
+    solarMonthTamil: 'தை',
+    nakshatraIndex: 21,  // Uttara Ashadha
+    nakshatraEnglish: 'Uttara Ashadha (Uthiradam)',
+    nakshatraTamil: 'உத்திராடம்',
     significance: 'Present reigning 11th Peetadhipathi of Srimath Andavan Ashramam, tirelessly guiding the satsangam with Veda Samrakshanam, Annadanam, and spiritual upliftment.',
     thaniyanSummary: 'Śrī-raṅga-rāmānuja-deśikendrāt saṃprāpta-tattvārtha-yugānvita-śrīm...',
     isCurrentPontiff: true
@@ -797,96 +635,6 @@ export const MUTT_PONTIFFS: PontiffItem[] = [
     thaniyanSummary: 'Śrī-nārāyaṇa-yatīndra-mahādeśikāya namaḥ...'
   },
   {
-    id: 'ahobila_33',
-    mutt: 'ahobila',
-    muttNameEnglish: 'Sri Ahobila Mutt',
-    muttNameTamil: 'ஸ்ரீ அஹோபில மடம்',
-    pattam: '33rd Pattam',
-    pattamTamil: '33-வது பட்டம்',
-    nameEnglish: 'Srimad Satakopa Yatindra Mahadesikan',
-    nameTamil: 'ஸ்ரீமத் சடகோப யதீந்திர மஹாதேசிகன்',
-    solarMonthIndex: 2,  // Aani
-    solarMonthEnglish: 'Aani (Mithuna)',
-    solarMonthTamil: 'ஆனி',
-    nakshatraIndex: 18,  // Jyeshtha
-    nakshatraEnglish: 'Jyeshtha (Kettai)',
-    nakshatraTamil: 'கேட்டை',
-    significance: 'Distinguished tapomurthy and protector of Sri Malola Narasimha Divya Paduka aradhana during challenging historic times.',
-    thaniyanSummary: 'Śrī-vīrarāghava-munīndra-kṛpātta-bodham...'
-  },
-  {
-    id: 'ahobila_41',
-    mutt: 'ahobila',
-    muttNameEnglish: 'Sri Ahobila Mutt',
-    muttNameTamil: 'ஸ்ரீ அஹோபில மடம்',
-    pattam: '41st Pattam (Injimedu)',
-    pattamTamil: '41-வது பட்டம் (இஞ்சிமேடு அழகியசிங்கர்)',
-    nameEnglish: 'Srimad Injimedu Sri Ranganatha Yatindra Mahadesikan',
-    nameTamil: 'ஸ்ரீமத் இஞ்சிமேடு ரங்கநாத யதீந்திர மஹாதேசிகன்',
-    solarMonthIndex: 1,  // Vaikasi
-    solarMonthEnglish: 'Vaikasi (Rishabha)',
-    solarMonthTamil: 'வைகாசி',
-    nakshatraIndex: 15,  // Swati
-    nakshatraEnglish: 'Swati',
-    nakshatraTamil: 'சுவாதி',
-    significance: 'Divya Paduka Sevaka par excellence. Intensely devoted to Sri Lakshmi Narasimha and Swami Desikan.',
-    thaniyanSummary: 'Śrī-lakṣmī-nṛsiṃha-divya-pādukā-sevaka...'
-  },
-  {
-    id: 'ahobila_42',
-    mutt: 'ahobila',
-    muttNameEnglish: 'Sri Ahobila Mutt',
-    muttNameTamil: 'ஸ்ரீ அஹோபில மடம்',
-    pattam: '42nd Pattam (Injimedu / Devanarvilagam)',
-    pattamTamil: '42-வது பட்டம்',
-    nameEnglish: 'Srimad Sri Veeraraghava Yatindra Mahadesikan',
-    nameTamil: 'ஸ்ரீமத் வீரராகவ யதீந்திர மஹாதேசிகன்',
-    solarMonthIndex: 9,  // Thai
-    solarMonthEnglish: 'Thai (Makara)',
-    solarMonthTamil: 'தை',
-    nakshatraIndex: 18,  // Jyeshtha
-    nakshatraEnglish: 'Jyeshtha (Kettai)',
-    nakshatraTamil: 'கேட்டை',
-    significance: 'Illustrious scholar renowned for shastric debates, deep sampradaya fidelity, and peaceful aura.',
-    thaniyanSummary: 'Śrī-raṅganātha-yati-śekhara-labdha-bodham...'
-  },
-  {
-    id: 'ahobila_43',
-    mutt: 'ahobila',
-    muttNameEnglish: 'Sri Ahobila Mutt',
-    muttNameTamil: 'ஸ்ரீ அஹோபில மடம்',
-    pattam: '43rd Pattam (Devanarvilagam)',
-    pattamTamil: '43-வது பட்டம் (தேவனார்விளாகம் அழகியசிங்கர்)',
-    nameEnglish: 'Srimad Devanarvilagam Sri Srinivasa Yatindra Mahadesikan',
-    nameTamil: 'ஸ்ரீமத் ஸ்ரீனிவாச யதீந்திர மஹாதேசிகன்',
-    solarMonthIndex: 0,  // Chithirai
-    solarMonthEnglish: 'Chithirai (Mesha)',
-    solarMonthTamil: 'சித்திரை',
-    nakshatraIndex: 4,   // Rohini
-    nakshatraEnglish: 'Rohini',
-    nakshatraTamil: 'ரோகிணி',
-    significance: 'Prolific lecturer on Sri Bhashyam and Gita Bhashyam who initiated thousands into the fold of Saranagati.',
-    thaniyanSummary: 'Śrī-vīrarāghava-yatīndra-kṛpā-pravāha...'
-  },
-  {
-    id: 'ahobila_44',
-    mutt: 'ahobila',
-    muttNameEnglish: 'Sri Ahobila Mutt',
-    muttNameTamil: 'ஸ்ரீ அஹோபில மடம்',
-    pattam: '44th Pattam (Mukkur Azhagiyasingar)',
-    pattamTamil: '44-வது பட்டம் (முக்கூர் அழகியசிங்கர்)',
-    nameEnglish: 'Srimad Mukkur Azhagiyasingar (Sri Vedantadesika Yatindra Mahadesikan)',
-    nameTamil: 'ஸ்ரீமத் வேதாந்த தேசிக யதீந்திர மஹாதேசிகன் (முக்கூர் அழகியசிங்கர்)',
-    solarMonthIndex: 4,  // Avani
-    solarMonthEnglish: 'Avani (Simha)',
-    solarMonthTamil: 'ஆவணி',
-    nakshatraIndex: 13,  // Hasta
-    nakshatraEnglish: 'Hasta (Hastham)',
-    nakshatraTamil: 'ஹஸ்தம்',
-    significance: 'Iconic epoch-maker who accomplished the historic construction of the 236-foot colossal 13-tier Srirangam Southern Rajagopuram, standing as an eternal monument of devotion.',
-    thaniyanSummary: 'Śrī-śrīnivāsa-yati-varya-dayātta-bodhaṃ...'
-  },
-  {
     id: 'ahobila_45',
     mutt: 'ahobila',
     muttNameEnglish: 'Sri Ahobila Mutt',
@@ -898,9 +646,9 @@ export const MUTT_PONTIFFS: PontiffItem[] = [
     solarMonthIndex: 7,  // Karthigai
     solarMonthEnglish: 'Karthigai (Vrischika)',
     solarMonthTamil: 'கார்த்திகை',
-    nakshatraIndex: 4,   // Rohini
-    nakshatraEnglish: 'Rohini',
-    nakshatraTamil: 'ரோகிணி',
+    nakshatraIndex: 26,  // Uttara Bhadrapada
+    nakshatraEnglish: 'Uttara Bhadrapada',
+    nakshatraTamil: 'உத்திரட்டாதி',
     significance: 'Master builder and tireless traveler across India who renovated temples, expanded Ahobila Mutt oriental schools, and composed divine stotras.',
     thaniyanSummary: 'Śrī-vedānta-deśika-yatīndra-kṛpā-niketaṃ...'
   },
@@ -913,12 +661,12 @@ export const MUTT_PONTIFFS: PontiffItem[] = [
     pattamTamil: '46-வது பட்டம் / தற்போதைய அழகியசிங்கர்',
     nameEnglish: 'Srimad Sri Ranganatha Yatindra Mahadesikan',
     nameTamil: 'ஸ்ரீமத் ஸ்ரீ ரங்கநாத யதீந்திர மஹாதேசிகன் (46-வது பட்டம்)',
-    solarMonthIndex: 4,  // Avani
-    solarMonthEnglish: 'Avani (Simha)',
-    solarMonthTamil: 'ஆவணி',
-    nakshatraIndex: 26,  // Uttara Bhadrapada
-    nakshatraEnglish: 'Uttara Bhadrapada (Uthirattathi)',
-    nakshatraTamil: 'உத்திரட்டாதி',
+    solarMonthIndex: 2,  // Aani
+    solarMonthEnglish: 'Aani (Mithuna)',
+    solarMonthTamil: 'ஆனி',
+    nakshatraIndex: 10,  // Magha
+    nakshatraEnglish: 'Magha (Makam)',
+    nakshatraTamil: 'மகம்',
     significance: 'Present reigning 46th Peetadhipathi of Sri Ahobila Mutt, carrying forward the divine Paduka kainkaryam of Sri Malola Narasimha with matchless grace and erudition.',
     thaniyanSummary: 'Śrī-nārāyaṇa-yatīndra-kṛpātta-bodhaṃ...',
     isCurrentPontiff: true
@@ -928,165 +676,21 @@ export const MUTT_PONTIFFS: PontiffItem[] = [
   // Sri Brahmatantra Swatantra Parakala Mutt (Mysore)
   // ==========================================
   {
-    id: 'parakala_1',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '1st Pattam / Founder',
-    pattamTamil: 'முதற்பட்டம் / ஸ்தாபக ஜீயர்',
-    nameEnglish: 'Sri Brahmatantra Swatantra Parakala Mahadesikan',
-    nameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மஹாதேசிகன் (1வது பட்டம்)',
-    solarMonthIndex: 5,  // Purattasi
-    solarMonthEnglish: 'Purattasi (Kanya)',
-    solarMonthTamil: 'புரட்டாசி',
-    nakshatraIndex: 22,  // Shravana
-    nakshatraEnglish: 'Shravana (Thiruvonam)',
-    nakshatraTamil: 'திருவோணம்',
-    significance: 'Foremost direct disciple of Swami Vedanta Desikan. Consecrated the sacred Vigraha of Sri Lakshmi Hayagriva gifted by Swami Desikan, founding the hallowed Parakala Mutt in Mysore.',
-    thaniyanSummary: 'Śrī-vedānta-mahādeśika-karuṇā-pātram...'
-  },
-  {
-    id: 'parakala_30',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '30th Pattam',
-    pattamTamil: '30-வது பட்டம்',
-    nameEnglish: 'Sri Srinivasa Brahmatantra Parakala Swamy',
-    nameTamil: 'ஸ்ரீ ஸ்ரீனிவாச பிரம்மதந்திர பரகால ஸ்வாமி (30வது பட்டம்)',
-    solarMonthIndex: 0,  // Chithirai
-    solarMonthEnglish: 'Chithirai (Mesha)',
-    solarMonthTamil: 'சித்திரை',
-    nakshatraIndex: 7,   // Punarvasu
-    nakshatraEnglish: 'Punarvasu (Punarpoosam)',
-    nakshatraTamil: 'புனர்பூசம்',
-    significance: 'Eminent scholar in Mimamsa and Tarka who maintained the royal Hayagriva Aradhana at Mysore Palace.',
-    thaniyanSummary: 'Śrī-brahmatantra-parakāla-yati-kṛpāpātraṃ...'
-  },
-  {
-    id: 'parakala_31',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '31st Pattam',
-    pattamTamil: '31-வது பட்டம்',
-    nameEnglish: 'Sri Ramanuja Brahmatantra Parakala Swamy',
-    nameTamil: 'ஸ்ரீ ராமானுஜ பிரம்மதந்திர பரகால ஸ்வாமி (31வது பட்டம்)',
-    solarMonthIndex: 4,  // Avani
-    solarMonthEnglish: 'Avani (Simha)',
-    solarMonthTamil: 'ஆவணி',
-    nakshatraIndex: 4,   // Rohini
-    nakshatraEnglish: 'Rohini',
-    nakshatraTamil: 'ரோகிணி',
-    significance: 'Champion of Vedanta Desika Stotras and patron of Vedic research.',
-    thaniyanSummary: 'Śrī-śrīnivāsa-guror-labdha-samasta-tattva...'
-  },
-  {
-    id: 'parakala_33',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '33rd Pattam (Navaneetham Swamy)',
-    pattamTamil: '33-வது பட்டம் (நவநீதம் ஸ்வாமி)',
-    nameEnglish: 'Sri Krishna Brahmatantra Parakala Swamy',
-    nameTamil: 'ஸ்ரீ கிருஷ்ண பிரம்மதந்திர பரகால ஸ்வாமி (33வது பட்டம்)',
-    solarMonthIndex: 2,  // Aani
-    solarMonthEnglish: 'Aani (Mithuna)',
-    solarMonthTamil: 'ஆனி',
-    nakshatraIndex: 21,  // Uttara Ashadha
-    nakshatraEnglish: 'Uttara Ashadha (Uthiradam)',
-    nakshatraTamil: 'உத்திராடம்',
-    significance: 'Celebrated genius and author of "Alankara Manihara" and numerous philosophical treatises spanning Tarka, Vyakarana, and Ubhaya Vedanta.',
-    thaniyanSummary: 'Śrī-kṛṣṇa-brahmatantra-parakāla-mahādeśika...'
-  },
-  {
-    id: 'parakala_34',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '34th Pattam',
-    pattamTamil: '34-வது பட்டம்',
-    nameEnglish: 'Sri Vageesha Brahmatantra Parakala Swamy',
-    nameTamil: 'ஸ்ரீ வாகீச பிரம்மதந்திர பரகால ஸ்வாமி (34வது பட்டம்)',
-    solarMonthIndex: 8,  // Margazhi
-    solarMonthEnglish: 'Margazhi (Dhanus)',
-    solarMonthTamil: 'மார்கழி',
-    nakshatraIndex: 5,   // Mrigashirsha
-    nakshatraEnglish: 'Mrigashirsha',
-    nakshatraTamil: 'மிருகசீரிஷம்',
-    significance: 'Revered for profound Hayagriva Upasana, Sanskrit prose, and expansion of the Mysore Matha.',
-    thaniyanSummary: 'Śrī-vīkṣāraṇya-kṛpāpātraṃ vāgīśa-muni-puṅgavam...'
-  },
-  {
-    id: 'parakala_35',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '35th Pattam',
-    pattamTamil: '35-வது பட்டம்',
-    nameEnglish: 'Sri Abhinava Ramanuja Brahmatantra Parakala Swamy',
-    nameTamil: 'ஸ்ரீ அபிநவ ராமானுஜ பிரம்மதந்திர பரகால ஸ்வாமி (35வது பட்டம்)',
-    solarMonthIndex: 0,  // Chithirai
-    solarMonthEnglish: 'Chithirai (Mesha)',
-    solarMonthTamil: 'சித்திரை',
-    nakshatraIndex: 27,  // Revati
-    nakshatraEnglish: 'Revati',
-    nakshatraTamil: 'ரேவதி',
-    significance: 'Fostered traditional Veda Patashalas and Sri Bhashya Santhai in South India.',
-    thaniyanSummary: 'Śrīmad-abhinava-rāmānuja-brahmatantra-parakāla...'
-  },
-  {
     id: 'parakala_36',
     mutt: 'parakala',
     muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
     muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '36th Pattam',
-    pattamTamil: '36-வது பட்டம்',
-    nameEnglish: 'Sri Abhinava Ranganatha Brahmatantra Parakala Swamy',
-    nameTamil: 'ஸ்ரீ அபிநவ ரங்கநாத பிரம்மதந்திர பரகால ஸ்வாமி (36வது பட்டம்)',
-    solarMonthIndex: 1,  // Vaikasi
-    solarMonthEnglish: 'Vaikasi (Rishabha)',
-    solarMonthTamil: 'வைகாசி',
-    nakshatraIndex: 7,   // Punarvasu
-    nakshatraEnglish: 'Punarvasu (Punarpoosam)',
-    nakshatraTamil: 'புனர்பூசம்',
-    significance: 'Preserved rare palm-leaf manuscripts and expounded Sri Rahasyatrayasaram.',
-    thaniyanSummary: 'Śrīmad-abhinava-raṅganātha-mahādeśikāya namaḥ...'
-  },
-  {
-    id: 'parakala_37',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '37th Pattam',
-    pattamTamil: '37-வது பட்டம்',
-    nameEnglish: 'Sri Abhinava Srinivasa Brahmatantra Parakala Swamy',
-    nameTamil: 'ஸ்ரீ அபிநவ ஸ்ரீனிவாச பிரம்மதந்திர பரகால ஸ்வாமி (37வது பட்டம்)',
-    solarMonthIndex: 6,  // Aippasi
-    solarMonthEnglish: 'Aippasi (Tula)',
-    solarMonthTamil: 'ஐப்பசி',
-    nakshatraIndex: 13,  // Hasta
-    nakshatraEnglish: 'Hasta (Hastham)',
-    nakshatraTamil: 'ஹஸ்தம்',
-    significance: 'Conducted nationwide Sancharam, inaugurated prayer halls, and spread Swami Desikan works.',
-    thaniyanSummary: 'Śrī-śrīnivāsa-brahmatantra-yati-varyāya te namaḥ...'
-  },
-  {
-    id: 'parakala_38',
-    mutt: 'parakala',
-    muttNameEnglish: 'Sri Brahmatantra Swatantra Parakala Mutt',
-    muttNameTamil: 'ஸ்ரீ பிரம்மதந்திர ஸ்வதந்திர பரகால மடம்',
-    pattam: '38th Peetadhipathi (Current Pontiff)',
-    pattamTamil: '38-வது பட்டம் / தற்போதைய பரகால மடம் ஜீயர்',
+    pattam: '36th Peetadhipathi (Current Pontiff)',
+    pattamTamil: '36-வது பட்டம் / தற்போதைய பரகால மடம் ஜீயர்',
     nameEnglish: 'Srimad Abhinava Vageesha Brahmatantra Parakala Jeeyar',
-    nameTamil: 'ஸ்ரீ அபிநவ வாகீச பிரம்மதந்திர பரகால ஜீயர் (38வது பட்டம்)',
+    nameTamil: 'ஸ்ரீ அபிநவ வாகீச பிரம்மதந்திர பரகால ஜீயர் (36வது பட்டம்)',
     solarMonthIndex: 1,  // Vaikasi
     solarMonthEnglish: 'Vaikasi (Rishabha)',
     solarMonthTamil: 'வைகாசி',
     nakshatraIndex: 10,  // Magha
     nakshatraEnglish: 'Magha (Makam)',
     nakshatraTamil: 'மகம்',
-    significance: 'Present reigning 38th Peetadhipathi of Sri Parakala Mutt (Rajaguru Peetam of the Mysore Royal Dynasty), upholding the glorious Hayagriva Aradhana and spiritual tradition.',
+    significance: 'Present reigning 36th Peetadhipathi of Sri Parakala Mutt (Rajaguru Peetam of the Mysore Royal Dynasty), upholding the glorious Hayagriva Aradhana and spiritual tradition.',
     thaniyanSummary: 'Śrīmad-abhinava-vāgīśa-brahmatantra-parakāla-yatīndra...',
     isCurrentPontiff: true
   }
