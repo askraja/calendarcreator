@@ -120,6 +120,37 @@ export function buildAnnualSpecialsEntryMap(
   return map;
 }
 
+export function buildMultiYearSpecialsEntryMap(
+  years: number[],
+  location: LocationPreset,
+  language: SupportedLanguage
+): Map<string, SpecialObservanceEntry[]> {
+  const uniqueYears = Array.from(new Set(years.filter((y) => !isNaN(y))));
+  if (uniqueYears.length === 1) {
+    return buildAnnualSpecialsEntryMap(uniqueYears[0], location, language);
+  }
+  const merged = new Map<string, SpecialObservanceEntry[]>();
+  for (const yr of uniqueYears) {
+    const annual = buildAnnualSpecialsEntryMap(yr, location, language);
+    for (const [dateStr, items] of annual.entries()) {
+      const existing = merged.get(dateStr) || [];
+      for (const item of items) {
+        if (
+          !existing.some(
+            (x) =>
+              x.english.toLowerCase() === item.english.toLowerCase() ||
+              x.primary.toLowerCase() === item.primary.toLowerCase()
+          )
+        ) {
+          existing.push(item);
+        }
+      }
+      merged.set(dateStr, existing);
+    }
+  }
+  return merged;
+}
+
 export function getStructuredSpecialItemsForDay(
   annualMap: Map<string, SpecialObservanceEntry[]>,
   panchangam: DailyPanchangamData,

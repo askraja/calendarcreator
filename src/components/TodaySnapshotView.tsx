@@ -122,9 +122,9 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto pb-4 sm:pb-8">
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#E5DDD0] shadow-xs overflow-hidden divide-y divide-[#EFE9E0]">
-        {/* ROW 1: Date Navigation Arrows + Date/Location */}
-        <div className="px-2.5 py-2 sm:px-5 sm:py-3 bg-[#FDFBF7] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2.5">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#DFD6C7] shadow-xs overflow-hidden">
+        {/* Top Bar: Date Navigation Arrows + Date/Location */}
+        <div className="px-3 py-2.5 sm:px-5 sm:py-3.5 bg-[#F6F0E6] border-b border-[#DFD6C7] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <SafeDatePicker
             selectedDate={selectedDate}
             onChangeDate={onChangeDate}
@@ -132,452 +132,395 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
             singleLanguageOnly={true}
           />
           <div className="text-right ml-auto tabular-nums">
-            <div className="text-xs sm:text-sm font-bold text-[#1F1B18]">
+            <div className="text-sm sm:text-base font-bold text-[#1F1B18]">
               {isEn ? formattedGregorianDateEn : localizedDateStr}
             </div>
-            <div className="text-xs font-semibold text-[#3E3832]">
+            <div className="text-xs sm:text-sm font-semibold text-[#3E3832]">
               {isEn
                 ? `${currentLocation.name} (${currentLocation.stateCountry})`
                 : localizedLocation}
             </div>
             {showEnglishSub && (
-              <div className="text-[11px] font-normal text-[#7A7168] mt-0.5">
+              <div className="text-[11px] sm:text-xs font-normal text-[#7A7168] mt-0.5">
                 {formattedGregorianDateEn} · {currentLocation.name}
               </div>
             )}
           </div>
         </div>
 
-        {/* ROW 2: Special Observances for the Selected Day (Always Left Label / Right Value) */}
-        <div
-          className={`px-2.5 py-2 sm:px-5 sm:py-3 ${
-            specialItemsForDay.length > 0 ? 'bg-[#FFFBF2]' : 'bg-white'
-          }`}
-        >
-          <div className="flex items-start justify-between gap-2 sm:gap-4">
-            <div className="text-left shrink-0 max-w-[42%]">
-              <span className="text-xs sm:text-sm font-semibold text-[#8B3216] flex items-center gap-1.5 leading-tight">
-                <Sparkles className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
-                <span>{SPECIAL_TODAY_LABELS.header[language]}</span>
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-normal text-[#8C827A] pl-5 leading-tight mt-0.5">
-                  Special Today
+        {/* Striped Snapshot Table */}
+        <table className="w-full border-collapse">
+          <tbody className="divide-y divide-[#E9E1D4]">
+            {/* Special Observances for the Selected Day */}
+            <tr
+              className={`transition-colors ${
+                specialItemsForDay.length > 0
+                  ? 'bg-[#FFF8E8] hover:bg-[#FEF1D6]'
+                  : 'odd:bg-white even:bg-[#F7F2E9] hover:bg-[#F2EAE0]'
+              }`}
+            >
+              <th
+                scope="row"
+                className="text-left align-middle px-3.5 py-3 sm:px-6 sm:py-3.5 w-[44%] sm:w-[42%] font-semibold"
+              >
+                <span className="text-[15px] sm:text-[17px] font-bold text-[#8B3216] flex items-center gap-1.5 leading-snug">
+                  <Sparkles className="w-4 h-4 text-[#D97757] shrink-0" />
+                  <span>{SPECIAL_TODAY_LABELS.header[language]}</span>
                 </span>
-              )}
-            </div>
-
-            <div className="text-right min-w-0 flex-1">
-              {specialItemsForDay.length > 0 ? (
-                <ul className="space-y-1">
-                  {specialItemsForDay.map((item, idx) => (
-                    <li key={idx} className="leading-snug">
-                      <span className="block text-sm sm:text-[15px] font-bold text-[#4A1404]">
-                        {item.primary}
-                      </span>
-                      {showEnglishSub && (
-                        <span className="block text-[11px] sm:text-xs font-normal text-[#7A7168]">
-                          {item.english}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div>
-                  <span className="block text-xs sm:text-sm font-semibold text-[#1F1B18]">
-                    {SPECIAL_TODAY_LABELS.empty[language]}
+                {showEnglishSub && (
+                  <span className="block text-xs font-normal text-[#8C827A] pl-[22px] leading-snug mt-0.5">
+                    Special Today
                   </span>
-                  {showEnglishSub && (
-                    <span className="block text-[11px] font-normal text-[#7A7168] mt-0.5">
-                      {SPECIAL_TODAY_LABELS.empty.en}
+                )}
+              </th>
+
+              <td className="text-right align-middle px-3.5 py-3 sm:px-6 sm:py-3.5">
+                {specialItemsForDay.length > 0 ? (
+                  <ul className="space-y-1">
+                    {specialItemsForDay.map((item, idx) => (
+                      <li key={idx} className="leading-snug">
+                        <span className="block text-sm sm:text-[15px] font-bold text-[#4A1404]">
+                          {item.primary}
+                        </span>
+                        {showEnglishSub && (
+                          <span className="block text-[11px] sm:text-xs font-normal text-[#7A7168]">
+                            {item.english}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div>
+                    <span className="block text-sm sm:text-[15px] font-semibold text-[#1F1B18]">
+                      {SPECIAL_TODAY_LABELS.empty[language]}
                     </span>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+                    {showEnglishSub && (
+                      <span className="block text-[11px] sm:text-xs font-normal text-[#7A7168] mt-0.5">
+                        {SPECIAL_TODAY_LABELS.empty.en}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </td>
+            </tr>
 
-        {/* ROWS 3–13: Core Panchangam Details (Always Left Field Name / Right Details) */}
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.samvatsaram[language]}
-          labelEnSub={showEnglishSub ? 'Samvatsaram' : undefined}
-          primary={
-            isEn
-              ? panchangam.samvatsara.nameSanskrit
-              : getLocalizedSamvatsara(panchangam.samvatsara.index, language)
-          }
-          meta={isEn ? '60-Year Cycle' : DAILY_UI_LABELS.cycle60[language]}
-          englishSub={
-            showEnglishSub ? `${panchangam.samvatsara.nameSanskrit} · 60-Year Cycle` : undefined
-          }
-        />
+            {/* Core Panchangam Details */}
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.samvatsaram[language]}
+              labelEnSub={showEnglishSub ? 'Samvatsaram' : undefined}
+              primary={
+                isEn
+                  ? panchangam.samvatsara.nameSanskrit
+                  : getLocalizedSamvatsara(panchangam.samvatsara.index, language)
+              }
+              meta={isEn ? '60-Year Cycle' : DAILY_UI_LABELS.cycle60[language]}
+              englishSub={
+                showEnglishSub ? `${panchangam.samvatsara.nameSanskrit} · 60-Year Cycle` : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.ayanam[language]}
-          labelEnSub={showEnglishSub ? 'Ayanam' : undefined}
-          primary={
-            isEn
-              ? panchangam.ayanam.nameSanskrit
-              : getLocalizedAyanam(panchangam.ayanam.nameSanskrit, language)
-          }
-          meta={isEn ? ayanamEnDesc : ayanamLocalDesc}
-          englishSub={
-            showEnglishSub ? `${panchangam.ayanam.nameSanskrit} · ${ayanamEnDesc}` : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.ayanam[language]}
+              labelEnSub={showEnglishSub ? 'Ayanam' : undefined}
+              primary={
+                isEn
+                  ? panchangam.ayanam.nameSanskrit
+                  : getLocalizedAyanam(panchangam.ayanam.nameSanskrit, language)
+              }
+              meta={isEn ? ayanamEnDesc : ayanamLocalDesc}
+              englishSub={
+                showEnglishSub ? `${panchangam.ayanam.nameSanskrit} · ${ayanamEnDesc}` : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.rithu[language]}
-          labelEnSub={showEnglishSub ? 'Rithu' : undefined}
-          primary={
-            isEn
-              ? panchangam.rithu.nameSanskrit
-              : getLocalizedRithu(panchangam.rithu.nameSanskrit, language)
-          }
-          meta={isEn ? 'Solar Season' : DAILY_UI_LABELS.solarSeason[language]}
-          englishSub={
-            showEnglishSub ? `${panchangam.rithu.nameSanskrit} · Solar Season` : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.rithu[language]}
+              labelEnSub={showEnglishSub ? 'Rithu' : undefined}
+              primary={
+                isEn
+                  ? panchangam.rithu.nameSanskrit
+                  : getLocalizedRithu(panchangam.rithu.nameSanskrit, language)
+              }
+              meta={isEn ? 'Solar Season' : DAILY_UI_LABELS.solarSeason[language]}
+              englishSub={
+                showEnglishSub ? `${panchangam.rithu.nameSanskrit} · Solar Season` : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.maasam[language]}
-          labelEnSub={showEnglishSub ? 'Maasam' : undefined}
-          primary={
-            isEn
-              ? `${panchangam.solarMonth.nameSanskrit} · Day ${panchangam.solarMonth.dayOfMonth}`
-              : `${localizedSolarMonth.name} · ${SNAPSHOT_UI_LABELS.dayLabel[language]} ${panchangam.solarMonth.dayOfMonth}`
-          }
-          meta={
-            isEn
-              ? `Sun in ${panchangam.solarMonth.solarSignName}`
-              : `${DAILY_UI_LABELS.sunIn[language]} ${getLocalizedRashi(panchangam.positions.sunRashiIndex, language)}`
-          }
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.solarMonth.nameSanskrit} · Day ${panchangam.solarMonth.dayOfMonth} · Sun in ${panchangam.solarMonth.solarSignName}`
-              : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.maasam[language]}
+              labelEnSub={showEnglishSub ? 'Maasam' : undefined}
+              primary={
+                isEn
+                  ? `${panchangam.solarMonth.nameSanskrit} · Day ${panchangam.solarMonth.dayOfMonth}`
+                  : `${localizedSolarMonth.name} · ${SNAPSHOT_UI_LABELS.dayLabel[language]} ${panchangam.solarMonth.dayOfMonth}`
+              }
+              meta={
+                isEn
+                  ? `Sun in ${panchangam.solarMonth.solarSignName}`
+                  : `${DAILY_UI_LABELS.sunIn[language]} ${getLocalizedRashi(panchangam.positions.sunRashiIndex, language)}`
+              }
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.solarMonth.nameSanskrit} · Day ${panchangam.solarMonth.dayOfMonth} · Sun in ${panchangam.solarMonth.solarSignName}`
+                  : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.paksham[language]}
-          labelEnSub={showEnglishSub ? 'Paksham' : undefined}
-          primary={`${PAKSHA_LOCALIZED[panchangam.tithi.paksha][language]} (${PAKSHA_SUB_LOCALIZED[panchangam.tithi.paksha][language]})`}
-          meta={
-            isEn
-              ? `Tithi: ${panchangam.tithi.nameSanskrit} · until ${panchangam.tithi.endTime}${tithiNazhigai}`
-              : `${GLOBAL_UI_LABELS.tithi[language]}: ${getLocalizedTithiName(panchangam.tithi.index, language)} · ${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.tithi.endTime, language)}${tithiNazhigai}`
-          }
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.tithi.paksha} Paksha · ${panchangam.tithi.nameSanskrit} until ${panchangam.tithi.endTime}`
-              : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.paksham[language]}
+              labelEnSub={showEnglishSub ? 'Paksham' : undefined}
+              primary={`${PAKSHA_LOCALIZED[panchangam.tithi.paksha][language]} (${PAKSHA_SUB_LOCALIZED[panchangam.tithi.paksha][language]})`}
+              meta={
+                isEn
+                  ? `Tithi: ${panchangam.tithi.nameSanskrit} · until ${panchangam.tithi.endTime}${tithiNazhigai}`
+                  : `${GLOBAL_UI_LABELS.tithi[language]}: ${getLocalizedTithiName(panchangam.tithi.index, language)} · ${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.tithi.endTime, language)}${tithiNazhigai}`
+              }
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.tithi.paksha} Paksha · ${panchangam.tithi.nameSanskrit} until ${panchangam.tithi.endTime}`
+                  : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.nakshatra[language]}
-          labelEnSub={showEnglishSub ? 'Nakshathiram' : undefined}
-          primary={
-            isEn
-              ? panchangam.nakshatra.nameSanskrit
-              : getLocalizedNakshatra(panchangam.nakshatra.index, language)
-          }
-          meta={
-            isEn
-              ? `Pada ${panchangam.nakshatra.pada} · until ${panchangam.nakshatra.endTime}${nakshatraNazhigai}`
-              : `${SNAPSHOT_UI_LABELS.padaWord[language]} ${panchangam.nakshatra.pada} · ${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.nakshatra.endTime, language)}${nakshatraNazhigai}`
-          }
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.nakshatra.nameSanskrit} · Pada ${panchangam.nakshatra.pada} until ${panchangam.nakshatra.endTime}`
-              : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.nakshatra[language]}
+              labelEnSub={showEnglishSub ? 'Nakshathiram' : undefined}
+              primary={
+                isEn
+                  ? panchangam.nakshatra.nameSanskrit
+                  : getLocalizedNakshatra(panchangam.nakshatra.index, language)
+              }
+              meta={
+                isEn
+                  ? `Pada ${panchangam.nakshatra.pada} · until ${panchangam.nakshatra.endTime}${nakshatraNazhigai}`
+                  : `${SNAPSHOT_UI_LABELS.padaWord[language]} ${panchangam.nakshatra.pada} · ${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.nakshatra.endTime, language)}${nakshatraNazhigai}`
+              }
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.nakshatra.nameSanskrit} · Pada ${panchangam.nakshatra.pada} until ${panchangam.nakshatra.endTime}`
+                  : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.vara[language]}
-          labelEnSub={showEnglishSub ? 'Vaasaram' : undefined}
-          primary={
-            isEn
-              ? `${panchangam.dayOfWeekSanskrit} (${weekdayEn})`
-              : `${localizedVara.full} (${localizedVasara})`
-          }
-          englishSub={
-            showEnglishSub ? `${panchangam.dayOfWeekSanskrit} · ${weekdayEn}` : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.vara[language]}
+              labelEnSub={showEnglishSub ? 'Vaasaram' : undefined}
+              primary={
+                isEn
+                  ? `${panchangam.dayOfWeekSanskrit} (${weekdayEn})`
+                  : `${localizedVara.full} (${localizedVasara})`
+              }
+              englishSub={
+                showEnglishSub ? `${panchangam.dayOfWeekSanskrit} · ${weekdayEn}` : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.yoga[language]}
-          labelEnSub={showEnglishSub ? 'Yogam' : undefined}
-          primary={
-            isEn
-              ? panchangam.yoga.nameSanskrit
-              : getLocalizedYoga(panchangam.yoga.index, language)
-          }
-          meta={
-            isEn
-              ? `until ${panchangam.yoga.endTime}${yogaNazhigai}`
-              : `${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.yoga.endTime, language)}${yogaNazhigai}`
-          }
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.yoga.nameSanskrit} · until ${panchangam.yoga.endTime}`
-              : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.yoga[language]}
+              labelEnSub={showEnglishSub ? 'Yogam' : undefined}
+              primary={
+                isEn
+                  ? panchangam.yoga.nameSanskrit
+                  : getLocalizedYoga(panchangam.yoga.index, language)
+              }
+              meta={
+                isEn
+                  ? `until ${panchangam.yoga.endTime}${yogaNazhigai}`
+                  : `${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.yoga.endTime, language)}${yogaNazhigai}`
+              }
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.yoga.nameSanskrit} · until ${panchangam.yoga.endTime}`
+                  : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={GLOBAL_UI_LABELS.karana[language]}
-          labelEnSub={showEnglishSub ? 'Karanam' : undefined}
-          primary={
-            isEn
-              ? panchangam.karana.nameSanskrit
-              : getLocalizedKarana(panchangam.karana.index, language)
-          }
-          meta={
-            isEn
-              ? `until ${panchangam.karana.endTime}${karanaNazhigai}`
-              : `${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.karana.endTime, language)}${karanaNazhigai}`
-          }
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.karana.nameSanskrit} · until ${panchangam.karana.endTime}`
-              : undefined
-          }
-        />
+            <SnapshotRow
+              label={GLOBAL_UI_LABELS.karana[language]}
+              labelEnSub={showEnglishSub ? 'Karanam' : undefined}
+              primary={
+                isEn
+                  ? panchangam.karana.nameSanskrit
+                  : getLocalizedKarana(panchangam.karana.index, language)
+              }
+              meta={
+                isEn
+                  ? `until ${panchangam.karana.endTime}${karanaNazhigai}`
+                  : `${DAILY_UI_LABELS.until[language]} ${formatLocalizedClockTime(panchangam.karana.endTime, language)}${karanaNazhigai}`
+              }
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.karana.nameSanskrit} · until ${panchangam.karana.endTime}`
+                  : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={SNAPSHOT_UI_LABELS.suryaRashi[language]}
-          labelEnSub={showEnglishSub ? 'Surya Rashi' : undefined}
-          primary={
-            isEn
-              ? `${sunRashiSanskrit} (${panchangam.positions.sunDegreesInRashi.toFixed(1)}°)`
-              : `${getLocalizedRashi(panchangam.positions.sunRashiIndex, language)} (${panchangam.positions.sunDegreesInRashi.toFixed(1)}°)`
-          }
-          meta={
-            isEn
-              ? `Sidereal Sun · Ayanamsa ${panchangam.positions.ayanamsa.toFixed(2)}°`
-              : `${SNAPSHOT_UI_LABELS.siderealSun[language]} · ${DAILY_UI_LABELS.ayanamsa[language]} ${panchangam.positions.ayanamsa.toFixed(2)}°`
-          }
-          englishSub={
-            showEnglishSub
-              ? `${sunRashiSanskrit} (${panchangam.positions.sunDegreesInRashi.toFixed(1)}°) · Sidereal Sun`
-              : undefined
-          }
-        />
+            <SnapshotRow
+              label={SNAPSHOT_UI_LABELS.suryaRashi[language]}
+              labelEnSub={showEnglishSub ? 'Surya Rashi' : undefined}
+              primary={
+                isEn
+                  ? `${sunRashiSanskrit} (${panchangam.positions.sunDegreesInRashi.toFixed(1)}°)`
+                  : `${getLocalizedRashi(panchangam.positions.sunRashiIndex, language)} (${panchangam.positions.sunDegreesInRashi.toFixed(1)}°)`
+              }
+              meta={
+                isEn
+                  ? `Sidereal Sun · Ayanamsa ${panchangam.positions.ayanamsa.toFixed(2)}°`
+                  : `${SNAPSHOT_UI_LABELS.siderealSun[language]} · ${DAILY_UI_LABELS.ayanamsa[language]} ${panchangam.positions.ayanamsa.toFixed(2)}°`
+              }
+              englishSub={
+                showEnglishSub
+                  ? `${sunRashiSanskrit} (${panchangam.positions.sunDegreesInRashi.toFixed(1)}°) · Sidereal Sun`
+                  : undefined
+              }
+            />
 
-        <SnapshotRow
-          label={SNAPSHOT_UI_LABELS.chandraRashi[language]}
-          labelEnSub={showEnglishSub ? 'Chandra Rashi' : undefined}
-          primary={
-            isEn
-              ? `${moonRashiSanskrit} (${panchangam.positions.moonDegreesInRashi.toFixed(1)}°)`
-              : `${getLocalizedRashi(panchangam.positions.moonRashiIndex, language)} (${panchangam.positions.moonDegreesInRashi.toFixed(1)}°)`
-          }
-          meta={isEn ? 'Sidereal Moon' : SNAPSHOT_UI_LABELS.siderealMoon[language]}
-          englishSub={
-            showEnglishSub
-              ? `${moonRashiSanskrit} (${panchangam.positions.moonDegreesInRashi.toFixed(1)}°) · Sidereal Moon`
-              : undefined
-          }
-        />
+            <SnapshotRow
+              label={SNAPSHOT_UI_LABELS.chandraRashi[language]}
+              labelEnSub={showEnglishSub ? 'Chandra Rashi' : undefined}
+              primary={
+                isEn
+                  ? `${moonRashiSanskrit} (${panchangam.positions.moonDegreesInRashi.toFixed(1)}°)`
+                  : `${getLocalizedRashi(panchangam.positions.moonRashiIndex, language)} (${panchangam.positions.moonDegreesInRashi.toFixed(1)}°)`
+              }
+              meta={isEn ? 'Sidereal Moon' : SNAPSHOT_UI_LABELS.siderealMoon[language]}
+              englishSub={
+                showEnglishSub
+                  ? `${moonRashiSanskrit} (${panchangam.positions.moonDegreesInRashi.toFixed(1)}°) · Sidereal Moon`
+                  : undefined
+              }
+            />
 
-        {/* ROW 14: Sunrise & Sunset on a SINGLE row (Left label / Right time) */}
-        <div className="grid grid-cols-2 divide-x divide-[#EFE9E0] bg-white">
-          <div className="px-2.5 py-2 sm:px-5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
-            <div className="text-left min-w-0">
-              <span className="text-xs font-semibold text-[#3E3832] flex items-center gap-1 leading-tight">
-                <Sunrise className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                <span className="truncate">{SUN_MOON_LABELS.sunrise[language]}</span>
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-normal text-[#8C827A] pl-[18px] leading-tight">
-                  Sunrise
-                </span>
-              )}
-            </div>
-            <div className="text-right shrink-0">
-              <span className="block text-xs sm:text-sm font-bold font-mono tabular-nums text-[#1F1B18]">
-                {formatLocalizedClockTime(panchangam.times.sunrise, language)}
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-mono font-normal text-[#7A7168] tabular-nums">
-                  {panchangam.times.sunrise}
-                </span>
-              )}
-            </div>
-          </div>
+            {/* Sun & Moon Rise / Set Timings */}
+            <SnapshotRow
+              label={SUN_MOON_LABELS.sunrise[language]}
+              labelEnSub={showEnglishSub ? 'Sunrise' : undefined}
+              icon={<Sunrise className="w-4 h-4 text-amber-700 shrink-0" />}
+              primary={formatLocalizedClockTime(panchangam.times.sunrise, language)}
+              englishSub={showEnglishSub ? panchangam.times.sunrise : undefined}
+              monoPrimary
+            />
 
-          <div className="px-2.5 py-2 sm:px-5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
-            <div className="text-left min-w-0">
-              <span className="text-xs font-semibold text-[#3E3832] flex items-center gap-1 leading-tight">
-                <Sunset className="w-3.5 h-3.5 text-orange-700 shrink-0" />
-                <span className="truncate">{SUN_MOON_LABELS.sunset[language]}</span>
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-normal text-[#8C827A] pl-[18px] leading-tight">
-                  Sunset
-                </span>
-              )}
-            </div>
-            <div className="text-right shrink-0">
-              <span className="block text-xs sm:text-sm font-bold font-mono tabular-nums text-[#1F1B18]">
-                {formatLocalizedClockTime(panchangam.times.sunset, language)}
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-mono font-normal text-[#7A7168] tabular-nums">
-                  {panchangam.times.sunset}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+            <SnapshotRow
+              label={SUN_MOON_LABELS.sunset[language]}
+              labelEnSub={showEnglishSub ? 'Sunset' : undefined}
+              icon={<Sunset className="w-4 h-4 text-orange-700 shrink-0" />}
+              primary={formatLocalizedClockTime(panchangam.times.sunset, language)}
+              englishSub={showEnglishSub ? panchangam.times.sunset : undefined}
+              monoPrimary
+            />
 
-        {/* ROW 15: Moonrise & Moonset on a SINGLE row (Left label / Right time) */}
-        <div className="grid grid-cols-2 divide-x divide-[#EFE9E0] bg-white">
-          <div className="px-2.5 py-2 sm:px-5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
-            <div className="text-left min-w-0">
-              <span className="text-xs font-semibold text-[#3E3832] flex items-center gap-1 leading-tight">
-                <Moon className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
-                <span className="truncate">{SUN_MOON_LABELS.moonrise[language]}</span>
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-normal text-[#8C827A] pl-4.5 leading-tight">
-                  Moonrise
-                </span>
-              )}
-            </div>
-            <div className="text-right shrink-0 max-w-[56%]">
-              <span className="block text-xs sm:text-sm font-bold font-mono tabular-nums text-[#1F1B18] leading-tight">
-                {formatLocalizedClockTime(panchangam.times.moonrise, language)}
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-mono font-normal text-[#7A7168] tabular-nums leading-tight">
-                  {panchangam.times.moonrise}
-                </span>
-              )}
-            </div>
-          </div>
+            <SnapshotRow
+              label={SUN_MOON_LABELS.moonrise[language]}
+              labelEnSub={showEnglishSub ? 'Moonrise' : undefined}
+              icon={<Moon className="w-4 h-4 text-indigo-700 shrink-0" />}
+              primary={formatLocalizedClockTime(panchangam.times.moonrise, language)}
+              englishSub={showEnglishSub ? panchangam.times.moonrise : undefined}
+              monoPrimary
+            />
 
-          <div className="px-2.5 py-2 sm:px-5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
-            <div className="text-left min-w-0">
-              <span className="text-xs font-semibold text-[#3E3832] flex items-center gap-1 leading-tight">
-                <Moon className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                <span className="truncate">{SUN_MOON_LABELS.moonset[language]}</span>
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-normal text-[#8C827A] pl-4.5 leading-tight">
-                  Moonset
-                </span>
-              )}
-            </div>
-            <div className="text-right shrink-0 max-w-[56%]">
-              <span className="block text-xs sm:text-sm font-bold font-mono tabular-nums text-[#1F1B18] leading-tight">
-                {formatLocalizedClockTime(panchangam.times.moonset, language)}
-              </span>
-              {showEnglishSub && (
-                <span className="block text-[10px] font-mono font-normal text-[#7A7168] tabular-nums leading-tight">
-                  {panchangam.times.moonset}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+            <SnapshotRow
+              label={SUN_MOON_LABELS.moonset[language]}
+              labelEnSub={showEnglishSub ? 'Moonset' : undefined}
+              icon={<Moon className="w-4 h-4 text-slate-600 shrink-0" />}
+              primary={formatLocalizedClockTime(panchangam.times.moonset, language)}
+              englishSub={showEnglishSub ? panchangam.times.moonset : undefined}
+              monoPrimary
+            />
 
-        {/* ROWS 16–20: Muhurtham & Kalam Timings */}
-        <SnapshotRow
-          label={
-            isEn
-              ? MUHURTHAM_TERMS.brahmaMuhurtham.label
-              : MUHURTHAM_TERMS.brahmaMuhurtham.translations[language]
-          }
-          labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.brahmaMuhurtham.label : undefined}
-          primary={`${formatLocalizedClockTime(panchangam.muhurtham.brahmaMuhurtham.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.brahmaMuhurtham.end, language)}`}
-          meta={MUHURTHAM_DETAILS_LOCALIZED.brahmaMuhurtham.snapshotDesc[language]}
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.muhurtham.brahmaMuhurtham.start} – ${panchangam.muhurtham.brahmaMuhurtham.end} · ${MUHURTHAM_DETAILS_LOCALIZED.brahmaMuhurtham.snapshotDesc.en}`
-              : undefined
-          }
-          monoPrimary
-          tone="auspicious"
-        />
+            {/* Muhurtham & Kalam Timings */}
+            <SnapshotRow
+              label={
+                isEn
+                  ? MUHURTHAM_TERMS.brahmaMuhurtham.label
+                  : MUHURTHAM_TERMS.brahmaMuhurtham.translations[language]
+              }
+              labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.brahmaMuhurtham.label : undefined}
+              primary={`${formatLocalizedClockTime(panchangam.muhurtham.brahmaMuhurtham.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.brahmaMuhurtham.end, language)}`}
+              meta={MUHURTHAM_DETAILS_LOCALIZED.brahmaMuhurtham.snapshotDesc[language]}
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.muhurtham.brahmaMuhurtham.start} – ${panchangam.muhurtham.brahmaMuhurtham.end} · ${MUHURTHAM_DETAILS_LOCALIZED.brahmaMuhurtham.snapshotDesc.en}`
+                  : undefined
+              }
+              monoPrimary
+              tone="auspicious"
+            />
 
-        <SnapshotRow
-          label={
-            isEn
-              ? MUHURTHAM_TERMS.abhijitMuhurtham.label
-              : MUHURTHAM_TERMS.abhijitMuhurtham.translations[language]
-          }
-          labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.abhijitMuhurtham.label : undefined}
-          primary={`${formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.end, language)}`}
-          meta={MUHURTHAM_DETAILS_LOCALIZED.abhijitMuhurtham.snapshotDesc[language]}
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.muhurtham.abhijitMuhurtham.start} – ${panchangam.muhurtham.abhijitMuhurtham.end} · ${MUHURTHAM_DETAILS_LOCALIZED.abhijitMuhurtham.snapshotDesc.en}`
-              : undefined
-          }
-          monoPrimary
-          tone="auspicious"
-        />
+            <SnapshotRow
+              label={
+                isEn
+                  ? MUHURTHAM_TERMS.abhijitMuhurtham.label
+                  : MUHURTHAM_TERMS.abhijitMuhurtham.translations[language]
+              }
+              labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.abhijitMuhurtham.label : undefined}
+              primary={`${formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.end, language)}`}
+              meta={MUHURTHAM_DETAILS_LOCALIZED.abhijitMuhurtham.snapshotDesc[language]}
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.muhurtham.abhijitMuhurtham.start} – ${panchangam.muhurtham.abhijitMuhurtham.end} · ${MUHURTHAM_DETAILS_LOCALIZED.abhijitMuhurtham.snapshotDesc.en}`
+                  : undefined
+              }
+              monoPrimary
+              tone="auspicious"
+            />
 
-        <SnapshotRow
-          label={
-            isEn
-              ? MUHURTHAM_TERMS.rahuKalam.label
-              : MUHURTHAM_TERMS.rahuKalam.translations[language]
-          }
-          labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.rahuKalam.label : undefined}
-          primary={`${formatLocalizedClockTime(panchangam.muhurtham.rahuKalam.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.rahuKalam.end, language)}`}
-          meta={MUHURTHAM_DETAILS_LOCALIZED.rahuKalam.snapshotDesc[language]}
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.muhurtham.rahuKalam.start} – ${panchangam.muhurtham.rahuKalam.end} · ${MUHURTHAM_DETAILS_LOCALIZED.rahuKalam.snapshotDesc.en}`
-              : undefined
-          }
-          monoPrimary
-          tone="inauspicious"
-        />
+            <SnapshotRow
+              label={
+                isEn
+                  ? MUHURTHAM_TERMS.rahuKalam.label
+                  : MUHURTHAM_TERMS.rahuKalam.translations[language]
+              }
+              labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.rahuKalam.label : undefined}
+              primary={`${formatLocalizedClockTime(panchangam.muhurtham.rahuKalam.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.rahuKalam.end, language)}`}
+              meta={MUHURTHAM_DETAILS_LOCALIZED.rahuKalam.snapshotDesc[language]}
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.muhurtham.rahuKalam.start} – ${panchangam.muhurtham.rahuKalam.end} · ${MUHURTHAM_DETAILS_LOCALIZED.rahuKalam.snapshotDesc.en}`
+                  : undefined
+              }
+              monoPrimary
+              tone="inauspicious"
+            />
 
-        <SnapshotRow
-          label={
-            isEn
-              ? MUHURTHAM_TERMS.yamagandam.label
-              : MUHURTHAM_TERMS.yamagandam.translations[language]
-          }
-          labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.yamagandam.label : undefined}
-          primary={`${formatLocalizedClockTime(panchangam.muhurtham.yamaGandam.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.yamaGandam.end, language)}`}
-          meta={MUHURTHAM_DETAILS_LOCALIZED.yamagandam.snapshotDesc[language]}
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.muhurtham.yamaGandam.start} – ${panchangam.muhurtham.yamaGandam.end} · ${MUHURTHAM_DETAILS_LOCALIZED.yamagandam.snapshotDesc.en}`
-              : undefined
-          }
-          monoPrimary
-          tone="caution"
-        />
+            <SnapshotRow
+              label={
+                isEn
+                  ? MUHURTHAM_TERMS.yamagandam.label
+                  : MUHURTHAM_TERMS.yamagandam.translations[language]
+              }
+              labelEnSub={showEnglishSub ? MUHURTHAM_TERMS.yamagandam.label : undefined}
+              primary={`${formatLocalizedClockTime(panchangam.muhurtham.yamaGandam.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.yamaGandam.end, language)}`}
+              meta={MUHURTHAM_DETAILS_LOCALIZED.yamagandam.snapshotDesc[language]}
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.muhurtham.yamaGandam.start} – ${panchangam.muhurtham.yamaGandam.end} · ${MUHURTHAM_DETAILS_LOCALIZED.yamagandam.snapshotDesc.en}`
+                  : undefined
+              }
+              monoPrimary
+              tone="caution"
+            />
 
-        <SnapshotRow
-          label={
-            isEn
-              ? 'Gulikam'
-              : MUHURTHAM_TERMS.gulikaKalam.translations[language]
-          }
-          labelEnSub={showEnglishSub ? 'Gulika Kalam' : undefined}
-          primary={`${formatLocalizedClockTime(panchangam.muhurtham.gulikaKalam.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.gulikaKalam.end, language)}`}
-          meta={MUHURTHAM_DETAILS_LOCALIZED.gulikaKalam.snapshotDesc[language]}
-          englishSub={
-            showEnglishSub
-              ? `${panchangam.muhurtham.gulikaKalam.start} – ${panchangam.muhurtham.gulikaKalam.end} · ${MUHURTHAM_DETAILS_LOCALIZED.gulikaKalam.snapshotDesc.en}`
-              : undefined
-          }
-          monoPrimary
-        />
+            <SnapshotRow
+              label={
+                isEn
+                  ? 'Gulikam'
+                  : MUHURTHAM_TERMS.gulikaKalam.translations[language]
+              }
+              labelEnSub={showEnglishSub ? 'Gulika Kalam' : undefined}
+              primary={`${formatLocalizedClockTime(panchangam.muhurtham.gulikaKalam.start, language)} – ${formatLocalizedClockTime(panchangam.muhurtham.gulikaKalam.end, language)}`}
+              meta={MUHURTHAM_DETAILS_LOCALIZED.gulikaKalam.snapshotDesc[language]}
+              englishSub={
+                showEnglishSub
+                  ? `${panchangam.muhurtham.gulikaKalam.start} – ${panchangam.muhurtham.gulikaKalam.end} · ${MUHURTHAM_DETAILS_LOCALIZED.gulikaKalam.snapshotDesc.en}`
+                  : undefined
+              }
+              monoPrimary
+            />
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -586,6 +529,7 @@ export const TodaySnapshotView: React.FC<TodaySnapshotViewProps> = ({
 interface SnapshotRowProps {
   label: string;
   labelEnSub?: string;
+  icon?: React.ReactNode;
   primary: string;
   meta?: string;
   englishSub?: string;
@@ -596,46 +540,57 @@ interface SnapshotRowProps {
 const SnapshotRow: React.FC<SnapshotRowProps> = ({
   label,
   labelEnSub,
+  icon,
   primary,
   meta,
   englishSub,
   monoPrimary = false,
   tone = 'default',
 }) => {
-  const toneSurface =
-    tone === 'auspicious'
-      ? 'bg-emerald-50/35'
-      : tone === 'inauspicious'
-      ? 'bg-red-50/35'
-      : tone === 'caution'
-      ? 'bg-amber-50/35'
-      : 'bg-white';
-
-  const primaryColor =
+  const labelColor =
     tone === 'auspicious'
       ? 'text-emerald-950'
       : tone === 'inauspicious'
       ? 'text-red-950'
       : tone === 'caution'
       ? 'text-amber-950'
+      : 'text-[#26211D]';
+
+  const primaryColor =
+    tone === 'auspicious'
+      ? 'text-emerald-900'
+      : tone === 'inauspicious'
+      ? 'text-red-900'
+      : tone === 'caution'
+      ? 'text-amber-900'
       : 'text-[#1F1B18]';
 
   return (
-    <div
-      className={`px-2.5 py-2 sm:px-5 sm:py-2.5 ${toneSurface} flex items-center justify-between gap-2 sm:gap-4`}
-    >
-      <div className="text-left shrink-0 max-w-[44%]">
-        <span className="block text-xs sm:text-sm font-semibold text-[#3E3832] leading-tight">
-          {label}
+    <tr className="odd:bg-white even:bg-[#F7F2E9] hover:bg-[#F2EAE0] transition-colors">
+      <th
+        scope="row"
+        className="text-left align-middle px-3.5 py-2.5 sm:px-6 sm:py-3.5 w-[44%] sm:w-[42%] font-semibold"
+      >
+        <span
+          className={`text-[15px] sm:text-[17px] font-semibold leading-snug ${labelColor} ${
+            icon ? 'flex items-center gap-1.5' : 'block'
+          }`}
+        >
+          {icon}
+          <span>{label}</span>
         </span>
         {labelEnSub && labelEnSub !== label && (
-          <span className="block text-[10px] font-normal text-[#8C827A] leading-tight mt-0.5">
+          <span
+            className={`block text-xs font-normal text-[#7A7168] leading-snug mt-0.5 ${
+              icon ? 'pl-[22px]' : ''
+            }`}
+          >
             {labelEnSub}
           </span>
         )}
-      </div>
+      </th>
 
-      <div className="text-right min-w-0 flex-1">
+      <td className="text-right align-middle px-3.5 py-2.5 sm:px-6 sm:py-3.5">
         <div
           className={`text-sm sm:text-[15px] font-bold leading-snug tabular-nums ${primaryColor} ${
             monoPrimary ? 'font-mono' : ''
@@ -644,7 +599,7 @@ const SnapshotRow: React.FC<SnapshotRowProps> = ({
           {primary}
         </div>
         {meta && (
-          <div className="text-[11px] sm:text-xs font-medium text-[#3E3832] tabular-nums leading-snug">
+          <div className="text-xs font-medium text-[#3E3832] tabular-nums leading-snug mt-0.5">
             {meta}
           </div>
         )}
@@ -653,7 +608,7 @@ const SnapshotRow: React.FC<SnapshotRowProps> = ({
             {englishSub}
           </div>
         )}
-      </div>
-    </div>
+      </td>
+    </tr>
   );
 };
