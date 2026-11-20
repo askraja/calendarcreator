@@ -15,23 +15,28 @@ import { PanchangamMonthView } from './components/PanchangamMonthView';
 import { SamvatsaraPanchangamView } from './components/SamvatsaraPanchangamView';
 import { DmgInstallerModal } from './components/DmgInstallerModal';
 import { AboutModal } from './components/AboutModal';
+import { FirstLaunchSetupModal } from './components/FirstLaunchSetupModal';
+import { DEFAULT_LOCATION } from './utils/locations';
 import {
-  DEFAULT_LOCATION,
-  loadSavedDefaultLocation,
-  saveDefaultLocation,
-  loadDefaultLocationSticky,
-  saveDefaultLocationSticky,
-} from './utils/locations';
-import { LocationPreset } from './types/panchangam';
+  loadAppPreferences,
+  saveAppPreferences,
+  hydrateAppPreferencesFromBackups,
+} from './utils/appPreferences';
+import { initializeShraddhamStorage } from './utils/shraddhamSchedule';
+import { LocationPreset, SupportedLanguage } from './types/panchangam';
 import { LanguageProvider } from './context/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
-  const [isDefaultLocationSticky, setIsDefaultLocationSticky] = useState<boolean>(() =>
-    loadDefaultLocationSticky()
+  const [initialPrefs] = useState(() => loadAppPreferences());
+  const [isDefaultLocationSticky, setIsDefaultLocationSticky] = useState<boolean>(
+    () => initialPrefs.isDefaultLocationSticky
   );
   const [currentLocation, setCurrentLocation] = useState<LocationPreset>(
-    () => loadSavedDefaultLocation() || DEFAULT_LOCATION
+    () => initialPrefs.defaultLocation || DEFAULT_LOCATION
+  );
+  const [showFirstLaunchSetup, setShowFirstLaunchSetup] = useState<boolean>(
+    () => !initialPrefs.onboardingCompleted
   );
   const [activeTab, setActiveTab] = useState<string>('snapshot');
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
@@ -40,6 +45,20 @@ export default function App() {
   const [festivalsTabClickKey, setFestivalsTabClickKey] = useState<number>(0);
 
   useEffect(() => {
+    // Initialize & hydrate Shrardham schedule across upgrades immediately on launch
+    initializeShraddhamStorage();
+
+    // Hydrate saved app defaults (language, geolocation, onboarding state) from IndexedDB / Electron backups
+    hydrateAppPreferencesFromBackups((restored) => {
+      if (restored.defaultLocation) {
+        setCurrentLocation(restored.defaultLocation);
+      }
+      setIsDefaultLocationSticky(restored.isDefaultLocationSticky);
+      if (restored.onboardingCompleted) {
+        setShowFirstLaunchSetup(false);
+      }
+    });
+
     // Listen to native Electron menu 'About' trigger if available
     if (typeof window !== 'undefined' && (window as any).electronAPI?.onOpenAbout) {
       (window as any).electronAPI.onOpenAbout(() => {
@@ -51,14 +70,34 @@ export default function App() {
   const handleSelectLocation = (loc: LocationPreset) => {
     setCurrentLocation(loc);
     if (isDefaultLocationSticky) {
-      saveDefaultLocation(loc);
+      saveAppPreferences({
+        defaultLocation: loc,
+        isDefaultLocationSticky: true,
+      });
     }
   };
 
   const handleToggleDefaultLocation = (makeDefault: boolean, loc: LocationPreset) => {
-    saveDefaultLocationSticky(makeDefault);
     setIsDefaultLocationSticky(makeDefault);
-    saveDefaultLocation(makeDefault ? loc : null);
+    saveAppPreferences({
+      isDefaultLocationSticky: makeDefault,
+      defaultLocation: makeDefault ? loc : null,
+    });
+  };
+
+  const handleCompleteFirstLaunchSetup = (
+    selectedLanguage: SupportedLanguage,
+    selectedLoc: LocationPreset
+  ) => {
+    setCurrentLocation(selectedLoc);
+    setIsDefaultLocationSticky(true);
+    saveAppPreferences({
+      language: selectedLanguage,
+      defaultLocation: selectedLoc,
+      isDefaultLocationSticky: true,
+      onboardingCompleted: true,
+    });
+    setShowFirstLaunchSetup(false);
   };
 
   const handleSelectTab = (tab: string) => {
@@ -76,6 +115,13 @@ export default function App() {
   return (
     <LanguageProvider>
       <div className="min-h-screen bg-[#FAF7F2] text-[#2C2723] flex flex-col selection:bg-[#D97757]/20 selection:text-[#C15F3D]">
+        {/* First-Launch Language & Geolocator Default Setup */}
+        <FirstLaunchSetupModal
+          isOpen={showFirstLaunchSetup}
+          initialLocation={currentLocation}
+          onComplete={handleCompleteFirstLaunchSetup}
+        />
+
         {/* Native macOS Window Header & Location Preset Bar */}
         <WindowChrome
           currentLocation={currentLocation}

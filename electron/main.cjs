@@ -277,8 +277,8 @@ app.whenReady().then(() => {
   if (app.setAboutPanelOptions) {
     app.setAboutPanelOptions({
       applicationName: 'Sri Vaishnava Panchangam',
-      applicationVersion: '2.0.g',
-      version: '2.0.g',
+      applicationVersion: '2.1.g',
+      version: '2.1.g',
       copyright: 'Copyright © 2026 Raja Krishnasamy. All rights reserved.',
       authors: ['Raja Krishnasamy'],
       credits: 'Created & Developed by Raja Krishnasamy.\nSwiss Ephemeris / Moshier analytical ephemeris, Lahiri Ayanāṁsa, Sri Vaishnava Vadakalai & Thengalai Shastric traditions.',
@@ -336,6 +336,33 @@ ipcMain.handle('shraddham:save', (_event, payload) => {
   try {
     if (!payload || !Array.isArray(payload.items)) return false;
     const filePath = getShraddhamBackupFilePath();
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
+});
+
+function getAppPreferencesFilePath() {
+  return path.join(app.getPath('userData'), 'app-preferences.json');
+}
+
+ipcMain.handle('preferences:load', () => {
+  try {
+    const filePath = getAppPreferencesFilePath();
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle('preferences:save', (_event, payload) => {
+  try {
+    if (!payload || typeof payload !== 'object') return false;
+    const filePath = getAppPreferencesFilePath();
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf8');
     return true;

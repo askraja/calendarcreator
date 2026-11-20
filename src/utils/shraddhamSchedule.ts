@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { LocationPreset, SupportedLanguage } from '../types/panchangam';
 import { calculateDailyPanchangam } from './astronomy';
 import { findShraddhamDay, ShraddhamResult } from './tarpanamData';
+import { readBackupRecord, writeBackupRecord } from './persistentBackup';
 
 export interface ScheduledShraddhamItem {
   id: string;
@@ -32,14 +33,15 @@ interface ElectronBridge {
 }
 
 const SHRADDHAM_SCHEDULE_STORAGE_KEY = 'svp_shraddham_schedule_v1';
+const SHRADDHAM_BACKUP_RECORD_KEY = 'shraddham_schedule_v1';
 const SHRADDHAM_INSTALL_META_KEY = 'svp_shraddham_install_meta_v1';
 const LEGACY_SHRADDHAM_STORAGE_KEYS = ['svp_shraddham_schedule'];
 const SHRADDHAM_SCHEDULE_CHANGE_EVENT = 'svp-shraddham-schedule-changed';
 const CURRENT_SCHEMA_VERSION = 1;
-const CURRENT_APP_VERSION = '2.0.0';
+const CURRENT_APP_VERSION = '2.1.g';
 
 let storageInitialized = false;
-let electronHydrationStarted = false;
+let backupHydrationStarted = false;
 
 export const SHRAARDHAM_WORD_LOCALIZED: Record<SupportedLanguage, string> = {
   en: 'Shraardham',
@@ -182,46 +184,75 @@ function getElectronAPI(): ElectronBridge | undefined {
   return (window as unknown as { electronAPI?: ElectronBridge }).electronAPI;
 }
 
-function syncToElectronBackup(items: ScheduledShraddhamItem[]): void {
+function syncToDurableBackups(items: ScheduledShraddhamItem[]): void {
+  const payload = {
+    items,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    appVersion: CURRENT_APP_VERSION,
+    updatedAt: new Date().toISOString(),
+  };
+
+  // Mirror to IndexedDB (survives Android/iOS Capacitor WebView & PWA upgrades)
+  writeBackupRecord(SHRADDHAM_BACKUP_RECORD_KEY, payload).catch(() => {});
+
+  // Mirror to Electron userData JSON file (survives macOS/desktop upgrades)
   const api = getElectronAPI();
-  if (!api?.saveShraddhamSchedule) return;
-  api
-    .saveShraddhamSchedule({
-      items,
-      schemaVersion: CURRENT_SCHEMA_VERSION,
-      appVersion: CURRENT_APP_VERSION,
-    })
-    .catch(() => {});
+  if (api?.saveShraddhamSchedule) {
+    api.saveShraddhamSchedule(payload).catch(() => {});
+  }
 }
 
-function hydrateFromElectronIfUpgrade(): void {
-  if (electronHydrationStarted || typeof window === 'undefined' || !window.localStorage) return;
-  electronHydrationStarted = true;
+function hydrateFromDurableBackupsIfUpgrade(): void {
+  if (backupHydrationStarted || typeof window === 'undefined' || !window.localStorage) return;
+  backupHydrationStarted = true;
 
-  const api = getElectronAPI();
-  if (!api?.loadShraddhamSchedule) return;
+  (async () => {
+    try {
+      let backupItems: ScheduledShraddhamItem[] = [];
 
-  api
-    .loadShraddhamSchedule()
-    .then((diskData) => {
-      if (!diskData || !Array.isArray(diskData.items)) return;
-      const diskItems = deduplicateItems(
-        diskData.items
-          .map(normalizeScheduledItem)
-          .filter((item): item is ScheduledShraddhamItem => item !== null)
-      );
-      if (diskItems.length === 0) return;
+      // 1. Check Electron userData backup
+      const api = getElectronAPI();
+      if (api?.loadShraddhamSchedule) {
+        try {
+          const diskData = await api.loadShraddhamSchedule();
+          if (diskData && Array.isArray(diskData.items)) {
+            backupItems = deduplicateItems(
+              diskData.items
+                .map(normalizeScheduledItem)
+                .filter((item): item is ScheduledShraddhamItem => item !== null)
+            );
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      // 2. Check IndexedDB backup (Capacitor Android/iOS & Web)
+      if (backupItems.length === 0) {
+        const idbData = await readBackupRecord<{ items?: unknown[] }>(SHRADDHAM_BACKUP_RECORD_KEY);
+        if (idbData && Array.isArray(idbData.items)) {
+          backupItems = deduplicateItems(
+            idbData.items
+              .map(normalizeScheduledItem)
+              .filter((item): item is ScheduledShraddhamItem => item !== null)
+          );
+        }
+      }
+
+      if (backupItems.length === 0) return;
 
       const currentItems = parseScheduleArray(
         window.localStorage.getItem(SHRADDHAM_SCHEDULE_STORAGE_KEY)
       );
       if (currentItems.length === 0) {
-        // Carry over desktop userData items across upgrades where Chromium cache/path changed
-        window.localStorage.setItem(SHRADDHAM_SCHEDULE_STORAGE_KEY, JSON.stringify(diskItems));
+        // Carry over saved Shrardham dates across upgrades if WebView/Chromium storage was reset
+        window.localStorage.setItem(SHRADDHAM_SCHEDULE_STORAGE_KEY, JSON.stringify(backupItems));
         window.dispatchEvent(new CustomEvent(SHRADDHAM_SCHEDULE_CHANGE_EVENT));
       }
-    })
-    .catch(() => {});
+    } catch {
+      // ignore backup hydration errors safely
+    }
+  })();
 }
 
 /**
@@ -253,7 +284,7 @@ export function initializeShraddhamStorage(): void {
         installedAt: nowIso,
         updatedAt: nowIso,
       });
-      hydrateFromElectronIfUpgrade();
+      hydrateFromDurableBackupsIfUpgrade();
       return;
     }
 
@@ -288,9 +319,9 @@ export function initializeShraddhamStorage(): void {
     }
 
     if (preserved.length > 0) {
-      syncToElectronBackup(preserved);
+      syncToDurableBackups(preserved);
     } else {
-      hydrateFromElectronIfUpgrade();
+      hydrateFromDurableBackupsIfUpgrade();
     }
   } catch {
     // Ignore storage quota or sandbox restrictions safely
@@ -329,7 +360,7 @@ export function saveScheduledShraddhams(items: ScheduledShraddhamItem[]): void {
       upgradedFromVersion: existingMeta?.upgradedFromVersion,
     });
 
-    syncToElectronBackup(normalized);
+    syncToDurableBackups(normalized);
     window.dispatchEvent(new CustomEvent(SHRADDHAM_SCHEDULE_CHANGE_EVENT));
   } catch {
     // Ignore storage quota or sandbox restrictions safely

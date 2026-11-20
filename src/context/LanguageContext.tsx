@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {
+  loadAppPreferences,
+  saveAppPreferences,
+  APP_PREFERENCES_CHANGE_EVENT,
+  StoredAppPreferences,
+} from '../utils/appPreferences';
 
 export type SupportedLanguage = 'ta' | 'en' | 'sa' | 'te' | 'kn' | 'ml' | 'mr' | 'bn';
 
@@ -34,9 +40,36 @@ const LanguageContext = createContext<LanguageContextType>({
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Default is Tamil (so default display is English + Tamil)
-  const [language, setLanguage] = useState<SupportedLanguage>('ta');
-  const [showNazhigai, setShowNazhigai] = useState<boolean>(true);
+  const [language, setLanguageState] = useState<SupportedLanguage>(() => loadAppPreferences().language);
+  const [showNazhigai, setShowNazhigaiState] = useState<boolean>(() => loadAppPreferences().showNazhigai);
+
+  const setLanguage = useCallback((lang: SupportedLanguage) => {
+    setLanguageState(lang);
+    saveAppPreferences({ language: lang });
+  }, []);
+
+  const setShowNazhigai = useCallback((show: boolean) => {
+    setShowNazhigaiState(show);
+    saveAppPreferences({ showNazhigai: show });
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPrefsChanged = (event: Event) => {
+      const detail = (event as CustomEvent<StoredAppPreferences>).detail;
+      if (!detail) return;
+      if (detail.language) {
+        setLanguageState((prev) => (prev === detail.language ? prev : detail.language));
+      }
+      if (typeof detail.showNazhigai === 'boolean') {
+        setShowNazhigaiState((prev) => (prev === detail.showNazhigai ? prev : detail.showNazhigai));
+      }
+    };
+    window.addEventListener(APP_PREFERENCES_CHANGE_EVENT, onPrefsChanged);
+    return () => {
+      window.removeEventListener(APP_PREFERENCES_CHANGE_EVENT, onPrefsChanged);
+    };
+  }, []);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, showNazhigai, setShowNazhigai }}>
