@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { LocationPreset } from '../types/panchangam';
 import { SamvatsaraDataset, SamvatsaraMaasamGroup } from './samvatsaraData';
-import { formatLocalizedNazhigai } from './language';
+import { formatLocalizedNazhigai, getTransliteratedSanskritVasara } from './language';
 import { buildMultiYearSpecialsMap, getSpecialItemsForDay } from './specialObservances';
 
 function cleanRashiLabel(raw: string): string {
@@ -24,8 +24,8 @@ function buildRowDetailsText(
   const specials = getSpecialItemsForDay(specialsByDate, p, 'en');
 
   const parts = [
-    `Tithi: ${p.tithi.paksha} ${p.tithi.nameSanskrit} (${tithiNa}, till ${p.tithi.endTime})`,
-    `Nakshatram: ${p.nakshatra.nameSanskrit} (${nakNa}, till ${p.nakshatra.endTime})`,
+    `Nakshatram: ${nakNa} (till ${p.nakshatra.endTime})`,
+    `Tithi: ${tithiNa} (till ${p.tithi.endTime})`,
     `Yogam: ${p.yoga.nameSanskrit} (${yogaNa}, till ${p.yoga.endTime})`,
     `Karanam: ${p.karana.nameSanskrit} (${karanaNa}, till ${p.karana.endTime})`,
     `Surya Rashi: ${sunRashi}`,
@@ -172,8 +172,8 @@ export function buildSamvatsaraPdfDoc(
           styles: { fontStyle: 'bold', halign: 'center', valign: 'middle' },
         },
         `${row.panchangam.solarMonth.nameSanskrit} ${row.panchangam.solarMonth.dayOfMonth}`,
-        row.weekdayEn,
-        row.panchangam.dayOfWeekSanskrit,
+        `${row.panchangam.nakshatra.nameSanskrit} / ${row.panchangam.tithi.paksha} ${row.panchangam.tithi.nameSanskrit}`,
+        getTransliteratedSanskritVasara(row.dayOfWeek, 'en'),
       ]);
       bodyRows.push([
         {
@@ -203,13 +203,13 @@ export function buildSamvatsaraPdfDoc(
             styles: { valign: 'middle', halign: 'center' },
           },
           'Maasam Date',
-          'Day of Week',
+          'Nakshathiram / Tithi',
           'Vasaram',
         ],
         [
           {
             content:
-              'Tithi, Nakshatram, Yogam, Karanam, Surya & Chandra Rashi, Sunrise & Sunset, Muhurtham & Kalam, Special Today',
+              'Nakshathiram & Tithi Nazhigai, Yogam, Karanam, Surya & Chandra Rashi, Sunrise & Sunset, Muhurtham & Kalam, Special Today',
             colSpan: 3,
             styles: {
               fontSize: 5.4,
@@ -263,10 +263,10 @@ export function buildSamvatsaraPdfDoc(
             hookData.cell.styles.fillColor = [255, 255, 255];
           }
 
-          if (isSubRowOne && hookData.column.index === 1) {
+          if (isSubRowOne && (hookData.column.index === 1 || hookData.column.index === 2)) {
             hookData.cell.styles.fontStyle = 'bold';
           }
-          if (isSubRowOne && hookData.column.index === 2 && row && row.dayOfWeek === 0) {
+          if (isSubRowOne && hookData.column.index === 3 && row && row.dayOfWeek === 0) {
             hookData.cell.styles.textColor = [153, 27, 27];
             hookData.cell.styles.fontStyle = 'bold';
           }

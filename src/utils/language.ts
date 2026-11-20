@@ -622,6 +622,89 @@ export const getLocalizedVasaraSuffix = (lang: SupportedLanguage): string => {
   }
 };
 
+// Authentic Sanskrit Vaasaram names transliterated into each supported script
+export const SANSKRIT_VASARAS_TRANSLITERATED: Record<number, Record<SupportedLanguage, string>> = {
+  0: {
+    en: 'Bhanuvasara',
+    sa: 'भानुवासरः',
+    ta: 'பாநுவாஸரம்',
+    te: 'భానువాసరము',
+    kn: 'ಭಾನುವಾಸರ',
+    ml: 'ഭാനുവാസരം',
+    mr: 'भानुवासर',
+    bn: 'ভানুবাসর',
+  },
+  1: {
+    en: 'Induvasara',
+    sa: 'इन्दुवासरः',
+    ta: 'இந்துவாஸரம்',
+    te: 'ఇందువాసరము',
+    kn: 'ಇಂದುವಾಸರ',
+    ml: 'ഇന്ദുവാസരം',
+    mr: 'इंदुवासर',
+    bn: 'ইন্দুবাসর',
+  },
+  2: {
+    en: 'Bhaumavasara',
+    sa: 'भौमवासरः',
+    ta: 'பௌமவாஸரம்',
+    te: 'భౌమవాసరము',
+    kn: 'ಭೌಮವಾಸರ',
+    ml: 'ഭൗമവാസരം',
+    mr: 'भौमवासर',
+    bn: 'ভৌমবাসর',
+  },
+  3: {
+    en: 'Saumyavasara',
+    sa: 'सौम्यवासरः',
+    ta: 'ஸௌம்யவாஸரம்',
+    te: 'సౌమ్యవాసరము',
+    kn: 'ಸೌಮ್ಯವಾಸರ',
+    ml: 'സൗമ്യവാസരം',
+    mr: 'सौम्यवासर',
+    bn: 'সৌম্যবাসর',
+  },
+  4: {
+    en: 'Guruvasara',
+    sa: 'गुरुवासरः',
+    ta: 'குருவாஸரம்',
+    te: 'గురువాసరము',
+    kn: 'ಗುರುವಾಸರ',
+    ml: 'ഗുരുവാസരം',
+    mr: 'गुरुवासर',
+    bn: 'গুরুবাসর',
+  },
+  5: {
+    en: 'Bhriguvasara',
+    sa: 'भृगुवासरः',
+    ta: 'ப்ருகுவாஸரம்',
+    te: 'భృగువాసరము',
+    kn: 'ಭೃಗುವಾಸರ',
+    ml: 'ഭൃഗുവാസരം',
+    mr: 'भृगुवासर',
+    bn: 'ভৃগুবাসর',
+  },
+  6: {
+    en: 'Sthiravasara',
+    sa: 'स्थिरवासरः',
+    ta: 'ஸ்திரவாஸரம்',
+    te: 'స్థిరవాసరము',
+    kn: 'ಸ್ಥಿರವಾಸರ',
+    ml: 'സ്ഥിരവാസരം',
+    mr: 'स्थिरवासर',
+    bn: 'স্থিরবাসর',
+  },
+};
+
+export const getTransliteratedSanskritVasara = (
+  dayOfWeek: number,
+  lang: SupportedLanguage
+): string => {
+  const norm = ((dayOfWeek % 7) + 7) % 7;
+  const entry = SANSKRIT_VASARAS_TRANSLITERATED[norm];
+  return entry?.[lang] || entry?.en || 'Bhanuvasara';
+};
+
 export const getLocalizedSamvatsara = (index: number, lang: SupportedLanguage): string => {
   const normIdx = ((index % 60) + 60) % 60;
   const item = SAMVATSARAS_LOCALIZED[normIdx];

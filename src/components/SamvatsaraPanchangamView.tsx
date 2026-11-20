@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
 import { getSamvatsaraForDate } from '../utils/astronomy';
-import { buildMultiYearSpecialsMap, getSpecialItemsForDay } from '../utils/specialObservances';
+import { buildMultiYearSpecialsEntryMap, getStructuredSpecialItemsForDay } from '../utils/specialObservances';
 import { useShraddhamScheduleRevision } from '../utils/shraddhamSchedule';
 import { useLanguage, SupportedLanguage } from '../context/LanguageContext';
 import { getYearOptions } from '../utils/panchangamData';
@@ -22,9 +22,7 @@ import {
 } from '../utils/samvatsaraData';
 import { downloadSamvatsaraPdf } from '../utils/samvatsaraPdf';
 import {
-  getLocalizedVara,
-  getLocalizedVasara,
-  getLocalizedVasaraSuffix,
+  getTransliteratedSanskritVasara,
   getLocalizedSolarMonth,
   getLocalizedSamvatsara,
   getLocalizedAyanam,
@@ -34,8 +32,11 @@ import {
   getLocalizedYoga,
   getLocalizedKarana,
   getLocalizedRashi,
+  getLocalizedLocationName,
   formatLocalizedNazhigai,
+  formatLocalizedClockTime,
   MUHURTHAM_TERMS,
+  GLOBAL_UI_LABELS,
 } from '../utils/language';
 
 interface SamvatsaraPanchangamViewProps {
@@ -61,7 +62,7 @@ const VIEW_LABELS: Record<
     collapseAll: string;
     julianDate: string;
     maasamDate: string;
-    dayOfWeek: string;
+    nakshatramTithi: string;
     vasaram: string;
     details: string;
     till: string;
@@ -73,6 +74,9 @@ const VIEW_LABELS: Record<
     karanam: string;
     suryaRashi: string;
     chandraRashi: string;
+    calculatedFor: string;
+    maasamBadge: string;
+    todayBadge: string;
   }
 > = {
   en: {
@@ -89,10 +93,10 @@ const VIEW_LABELS: Record<
     collapseAll: 'Collapse All',
     julianDate: 'Julian Date (MM/DD)',
     maasamDate: 'Maasam Date',
-    dayOfWeek: 'Day of Week',
+    nakshatramTithi: 'Nakshathiram / Tithi',
     vasaram: 'Vasaram',
     details:
-      'Tithi, Nakshatram, Yogam, Karanam, Surya & Chandra Rashi, Sunrise & Sunset, Muhurtham & Kalam, Special Today',
+      'Nakshathiram & Tithi Nazhigai, Yogam, Karanam, Surya & Chandra Rashi, Sunrise & Sunset, Muhurtham & Kalam, Special Today',
     till: 'till',
     sunrise: 'Sunrise',
     sunset: 'Sunset',
@@ -102,6 +106,9 @@ const VIEW_LABELS: Record<
     karanam: 'Karanam',
     suryaRashi: 'Surya Rashi',
     chandraRashi: 'Chandra Rashi',
+    calculatedFor: 'Calculated for',
+    maasamBadge: 'Maasam',
+    todayBadge: 'Today',
   },
   ta: {
     title: 'ஸம்வத்ஸர பஞ்சாங்கம்',
@@ -115,12 +122,12 @@ const VIEW_LABELS: Record<
     jumpToMaasam: 'மாதத்திற்குச் செல்ல',
     expandAll: 'அனைத்தையும் விரி',
     collapseAll: 'அனைத்தையும் சுருக்கு',
-    julianDate: 'தேதி (MM/DD)',
+    julianDate: 'தேதி',
     maasamDate: 'மாதம் / தேதி',
-    dayOfWeek: 'கிழமை',
+    nakshatramTithi: 'நட்சத்திரம் / திதி',
     vasaram: 'வாஸரம்',
     details:
-      'திதி, நட்சத்திரம், யோகம், கரணம், சூரிய & சந்திர ராசி, உதயம் & அஸ்தமனம், முகூர்த்தம் & காலம், விசேஷங்கள்',
+      'நட்சத்திரம் & திதி நாழிகை, யோகம், கரணம், சூரிய & சந்திர ராசி, உதயம் & அஸ்தமனம், முகூர்த்தம் & காலம், விசேஷங்கள்',
     till: 'வரை',
     sunrise: 'உதயம்',
     sunset: 'அஸ்தமனம்',
@@ -130,6 +137,9 @@ const VIEW_LABELS: Record<
     karanam: 'கரணம்',
     suryaRashi: 'சூரிய ராசி',
     chandraRashi: 'சந்திர ராசி',
+    calculatedFor: 'கணிக்கப்பட்ட இடம்',
+    maasamBadge: 'மாதம்',
+    todayBadge: 'இன்று',
   },
   sa: {
     title: 'संवत्सर-पञ्चाङ्गम्',
@@ -143,12 +153,12 @@ const VIEW_LABELS: Record<
     jumpToMaasam: 'मास-चयनम्',
     expandAll: 'सर्वं विस्तारयतु',
     collapseAll: 'सर्वं संकोचयतु',
-    julianDate: 'दिनाङ्कः (MM/DD)',
+    julianDate: 'दिनाङ्कः',
     maasamDate: 'सौरमासः',
-    dayOfWeek: 'दिनम्',
+    nakshatramTithi: 'नक्षत्रम् / तिथिः',
     vasaram: 'वासरः',
     details:
-      'तिथिः, नक्षत्रम्, योगः, करणम्, सूर्य-चन्द्र-राशी, सूर्योदयः सूर्यास्तश्च, मुहूर्त-कालाः, विशेषाः',
+      'नक्षत्र-तिथि-नाडिकाः, योगः, करणम्, सूर्य-चन्द्र-राशी, सूर्योदयः सूर्यास्तश्च, मुहूर्त-कालाः, विशेषाः',
     till: 'पर्यन्तम्',
     sunrise: 'सूर्योदयः',
     sunset: 'सूर्यास्तः',
@@ -158,6 +168,9 @@ const VIEW_LABELS: Record<
     karanam: 'करणम्',
     suryaRashi: 'सूर्यराशिः',
     chandraRashi: 'चन्द्रराशिः',
+    calculatedFor: 'गणनास्थानम्',
+    maasamBadge: 'मासः',
+    todayBadge: 'अद्य',
   },
   te: {
     title: 'సంవత్సర పంచాంగము',
@@ -171,12 +184,12 @@ const VIEW_LABELS: Record<
     jumpToMaasam: 'మాసానికి వెళ్ళండి',
     expandAll: 'అన్నీ విస్తరించు',
     collapseAll: 'అన్నీ కుదించు',
-    julianDate: 'తేదీ (MM/DD)',
+    julianDate: 'తేదీ',
     maasamDate: 'మాసము / తేదీ',
-    dayOfWeek: 'వారము',
+    nakshatramTithi: 'నక్షత్రము / తిథి',
     vasaram: 'వాసరము',
     details:
-      'తిథి, నక్షత్రము, యోగము, కరణము, సూర్య & చంద్ర రాశులు, సూర్యోదయము & అస్తమయము, ముహూర్త & కాలములు, విశేషాలు',
+      'నక్షత్రము & తిథి నాడికలు, యోగము, కరణము, సూర్య & చంద్ర రాశులు, సూర్యోదయము & అస్తమయము, ముహూర్త & కాలములు, విశేషాలు',
     till: 'వరకు',
     sunrise: 'సూర్యోదయం',
     sunset: 'సూర్యాస్తమయం',
@@ -186,6 +199,9 @@ const VIEW_LABELS: Record<
     karanam: 'కరణము',
     suryaRashi: 'సూర్య రాశి',
     chandraRashi: 'చంద్ర రాశి',
+    calculatedFor: 'గణించిన ప్రదేశం',
+    maasamBadge: 'మాసము',
+    todayBadge: 'నేడు',
   },
   kn: {
     title: 'ಸಂವತ್ಸರ ಪಂಚಾಂಗ',
@@ -199,12 +215,12 @@ const VIEW_LABELS: Record<
     jumpToMaasam: 'ಮಾಸಕ್ಕೆ ಹೋಗಿ',
     expandAll: 'ಎಲ್ಲಾ ವಿಸ್ತರಿಸಿ',
     collapseAll: 'ಎಲ್ಲಾ ಕುಗ್ಗಿಸಿ',
-    julianDate: 'ದಿನಾಂಕ (MM/DD)',
+    julianDate: 'ದಿನಾಂಕ',
     maasamDate: 'ಮಾಸ / ದಿನಾಂಕ',
-    dayOfWeek: 'ವಾರ',
+    nakshatramTithi: 'ನಕ್ಷತ್ರ / ತಿಥಿ',
     vasaram: 'ವಾಸರ',
     details:
-      'ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ, ಸೂರ್ಯ & ಚಂದ್ರ ರಾಶಿ, ಸೂರ್ಯೋದಯ & ಸೂರ್ಯಾಸ್ತ, ಮುಹೂರ್ತ & ಕಾಲಗಳು, ವಿಶೇಷಗಳು',
+      'ನಕ್ಷತ್ರ & ತಿಥಿ ಗಳಿಗೆ, ಯೋಗ, ಕರಣ, ಸೂರ್ಯ & ಚಂದ್ರ ರಾಶಿ, ಸೂರ್ಯೋದಯ & ಸೂರ್ಯಾಸ್ತ, ಮುಹೂರ್ತ & ಕಾಲಗಳು, ವಿಶೇಷಗಳು',
     till: 'ವರೆಗೆ',
     sunrise: 'ಸೂರ್ಯೋದಯ',
     sunset: 'ಸೂರ್ಯಾಸ್ತ',
@@ -214,6 +230,9 @@ const VIEW_LABELS: Record<
     karanam: 'ಕರಣ',
     suryaRashi: 'ಸೂರ್ಯ ರಾಶಿ',
     chandraRashi: 'ಚಂದ್ರ ರಾಶಿ',
+    calculatedFor: 'ಲೆಕ್ಕಹಾಕಿದ ಸ್ಥಳ',
+    maasamBadge: 'ಮಾಸ',
+    todayBadge: 'ಇಂದು',
   },
   ml: {
     title: 'സംവത്സര പഞ്ചാംഗം',
@@ -227,12 +246,12 @@ const VIEW_LABELS: Record<
     jumpToMaasam: 'മാസത്തിലേക്ക് പോകുക',
     expandAll: 'എല്ലാം വികസിപ്പിക്കുക',
     collapseAll: 'എല്ലാം ചുരുക്കുക',
-    julianDate: 'തീയതി (MM/DD)',
+    julianDate: 'തീയതി',
     maasamDate: 'മാസം / തീയതി',
-    dayOfWeek: 'ആഴ്ച',
+    nakshatramTithi: 'നക്ഷത്രം / തിഥി',
     vasaram: 'വാസരം',
     details:
-      'തിഥി, നക്ഷത്രം, യോഗം, കരണം, സൂര്യ-ചന്ദ്ര രാശി, ഉദയാസ്തമയം, മുഹൂർത്തം & കാലങ്ങൾ, വിശേഷങ്ങൾ',
+      'നക്ഷത്രം & തിഥി നാഴിക, യോഗം, കരണം, സൂര്യ-ചന്ദ്ര രാശി, ഉദയാസ്തമയം, മുഹൂർത്തം & കാലങ്ങൾ, വിശേഷങ്ങൾ',
     till: 'വരെ',
     sunrise: 'സൂര്യോദയം',
     sunset: 'സൂര്യാസ്തമയം',
@@ -242,6 +261,9 @@ const VIEW_LABELS: Record<
     karanam: 'കരണം',
     suryaRashi: 'സൂര്യ രാശി',
     chandraRashi: 'ചന്ദ്ര രാശി',
+    calculatedFor: 'കണക്കാക്കിയ സ്ഥലം',
+    maasamBadge: 'മാസം',
+    todayBadge: 'ഇന്ന്',
   },
   mr: {
     title: 'संवत्सर पंचांग',
@@ -255,12 +277,12 @@ const VIEW_LABELS: Record<
     jumpToMaasam: 'मासावर जा',
     expandAll: 'सर्व उघडा',
     collapseAll: 'सर्व बंद करा',
-    julianDate: 'दिनांक (MM/DD)',
+    julianDate: 'दिनांक',
     maasamDate: 'मास / दिनांक',
-    dayOfWeek: 'वार',
+    nakshatramTithi: 'नक्षत्र / तिथी',
     vasaram: 'वासर',
     details:
-      'तिथी, नक्षत्र, योग, करण, सूर्य व चंद्र राशी, सूर्योदय व सूर्यास्त, मुहूर्त व काळ, विशेष',
+      'नक्षत्र व तिथी घटिका, योग, करण, सूर्य व चंद्र राशी, सूर्योदय व सूर्यास्त, मुहूर्त व काळ, विशेष',
     till: 'पर्यंत',
     sunrise: 'सूर्योदय',
     sunset: 'सूर्यास्त',
@@ -270,6 +292,9 @@ const VIEW_LABELS: Record<
     karanam: 'करण',
     suryaRashi: 'सूर्य राशी',
     chandraRashi: 'चंद्र राशी',
+    calculatedFor: 'गणना स्थान',
+    maasamBadge: 'मास',
+    todayBadge: 'आज',
   },
   bn: {
     title: 'সংবৎসর পঞ্জিকা',
@@ -283,12 +308,12 @@ const VIEW_LABELS: Record<
     jumpToMaasam: 'মাসে যান',
     expandAll: 'সব খুলুন',
     collapseAll: 'সব বন্ধ করুন',
-    julianDate: 'তারিখ (MM/DD)',
+    julianDate: 'তারিখ',
     maasamDate: 'মাস / তারিখ',
-    dayOfWeek: 'বার',
+    nakshatramTithi: 'নক্ষত্র / তিথি',
     vasaram: 'বাসর',
     details:
-      'তিথি, নক্ষত্র, যোগ, করণ, সূর্য ও চন্দ্র রাশি, সূর্যোদয় ও সূর্যাস্ত, মুহূর্ত ও কাল, বিশেষ দিন',
+      'নক্ষত্র ও তিথি দণ্ড, যোগ, করণ, সূর্য ও চন্দ্র রাশি, সূর্যোদয় ও সূর্যাস্ত, মুহূর্ত ও কাল, বিশেষ দিন',
     till: 'পর্যন্ত',
     sunrise: 'সূর্যোদয়',
     sunset: 'সূর্যাস্ত',
@@ -298,6 +323,9 @@ const VIEW_LABELS: Record<
     karanam: 'করণ',
     suryaRashi: 'সূর্য রাশি',
     chandraRashi: 'চন্দ্র রাশি',
+    calculatedFor: 'গণনাস্থল',
+    maasamBadge: 'মাস',
+    todayBadge: 'আজ',
   },
 };
 
@@ -308,7 +336,9 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
   onSelectDay,
 }) => {
   const { language } = useLanguage();
+  const isEn = language === 'en';
   const labels = VIEW_LABELS[language] || VIEW_LABELS.en;
+  const localizedLocation = getLocalizedLocationName(currentLocation, language);
   const today = new Date();
 
   const validSelectedDate =
@@ -328,7 +358,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
 
   const specialsByDate = useMemo(
     () =>
-      buildMultiYearSpecialsMap(
+      buildMultiYearSpecialsEntryMap(
         [dataset.startYear, dataset.endYear],
         currentLocation,
         language
@@ -396,10 +426,9 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
     dataset.samvatsaraIndex,
     language
   );
-  const samvatsaraDisplayTitle =
-    language === 'en'
-      ? `${dataset.samvatsaraSanskrit} Samvatsaram`
-      : `${dataset.samvatsaraSanskrit} (${localizedSamvatsaraName})`;
+  const samvatsaraDisplayTitle = isEn
+    ? `${dataset.samvatsaraSanskrit} Samvatsaram`
+    : `${localizedSamvatsaraName} ${labels.samvatsaramLabel}`;
 
   const allCollapsed =
     dataset.maasams.length > 0 &&
@@ -414,7 +443,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
             type="button"
             onClick={() => handleSelectSamvatsaraYear(samvatsaraStartYear - 1)}
             className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
-            title="Previous Samvatsaram"
+            title={labels.samvatsaramLabel}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -423,7 +452,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
             type="button"
             onClick={handleResetCurrentSamvatsaram}
             className="px-3 py-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-xs font-semibold text-[#2C2723] hover:text-[#C15F3D] transition-colors cursor-pointer flex items-center gap-1.5"
-            title="Jump to current Samvatsaram"
+            title={labels.currentSamvatsaram}
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#D97757]" />
             <span>{labels.currentSamvatsaram}</span>
@@ -433,7 +462,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
             type="button"
             onClick={() => handleSelectSamvatsaraYear(samvatsaraStartYear + 1)}
             className="p-1.5 rounded-lg border border-[#DDD5C9] hover:bg-[#F7F3EE] text-[#5C554E] hover:text-[#C15F3D] transition-colors cursor-pointer"
-            title="Next Samvatsaram"
+            title={labels.samvatsaramLabel}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -448,16 +477,16 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
               value={samvatsaraStartYear}
               onChange={(e) => handleSelectSamvatsaraYear(Number(e.target.value))}
               className="text-xs font-semibold text-[#2C2723] bg-transparent border-none cursor-pointer focus:outline-hidden"
-              title="Select Samvatsaram"
+              title={labels.samvatsaramLabel}
             >
               {yearOptions.map((yr) => {
                 const sInfo = getSamvatsaraForDate(yr, 5, 1);
                 const locName = getLocalizedSamvatsara(sInfo.index, language);
                 return (
                   <option key={yr} value={yr}>
-                    {language === 'en'
+                    {isEn
                       ? `${sInfo.nameSanskrit} (${yr}–${yr + 1})`
-                      : `${sInfo.nameSanskrit} / ${locName} (${yr}–${yr + 1})`}
+                      : `${locName} (${yr}–${yr + 1})`}
                   </option>
                 );
               })}
@@ -492,8 +521,8 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
           </button>
 
           <div className="text-right text-xs text-[#8C827A] hidden md:block">
-            Calculated for{' '}
-            <span className="font-semibold text-[#2C2723]">{currentLocation.name}</span>
+            {labels.calculatedFor}{' '}
+            <span className="font-semibold text-[#2C2723]">{localizedLocation}</span>
           </div>
         </div>
       </div>
@@ -518,7 +547,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
               {labels.maasamsCount} • {dataset.totalDays} {labels.daysCount}
             </div>
             <div className="text-xs text-[#8C827A] md:hidden">
-              <span className="font-semibold text-[#2C2723]">{currentLocation.name}</span>
+              <span className="font-semibold text-[#2C2723]">{localizedLocation}</span>
             </div>
           </div>
         </div>
@@ -546,12 +575,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                   }`}
                 >
                   <span className="font-bold text-[#C15F3D] mr-1">{m.maasamNumber}.</span>
-                  <span className="font-semibold">{m.nameSanskrit}</span>
-                  {language !== 'en' && (
-                    <span className="block text-[10px] text-[#7A7168] font-serif truncate pl-3.5">
-                      {localMaasam}
-                    </span>
-                  )}
+                  <span className="font-semibold">{isEn ? m.nameSanskrit : localMaasam}</span>
                 </button>
               );
             })}
@@ -567,24 +591,23 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
 
           const distinctAyanams = Array.from(
             new Set(
-              maasam.rows.map(
-                (r) =>
-                  `${r.panchangam.ayanam.nameSanskrit} (${getLocalizedAyanam(
-                    r.panchangam.ayanam.nameSanskrit as 'Uttarayana' | 'Dakshinayana',
-                    language
-                  )})`
+              maasam.rows.map((r) =>
+                isEn
+                  ? r.panchangam.ayanam.nameSanskrit
+                  : getLocalizedAyanam(
+                      r.panchangam.ayanam.nameSanskrit as 'Uttarayana' | 'Dakshinayana',
+                      language
+                    )
               )
             )
           ).join(' / ');
 
           const distinctRithus = Array.from(
             new Set(
-              maasam.rows.map(
-                (r) =>
-                  `${r.panchangam.rithu.nameSanskrit} (${getLocalizedRithu(
-                    r.panchangam.rithu.nameSanskrit,
-                    language
-                  )})`
+              maasam.rows.map((r) =>
+                isEn
+                  ? r.panchangam.rithu.nameSanskrit
+                  : getLocalizedRithu(r.panchangam.rithu.nameSanskrit, language)
               )
             )
           ).join(' / ');
@@ -603,15 +626,10 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
               >
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="px-2 py-0.5 rounded bg-[#C15F3D] text-white text-[10px] font-bold uppercase tracking-wider">
-                    Maasam {maasam.maasamNumber}/12
+                    {labels.maasamBadge} {maasam.maasamNumber}/12
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-[#2C2723]">
-                    {maasam.nameSanskrit}
-                    {language !== 'en' && (
-                      <span className="ml-2 font-serif text-[#A83D1B] font-semibold">
-                        ({maasamLocal})
-                      </span>
-                    )}
+                    {isEn ? maasam.nameSanskrit : maasamLocal}
                   </h3>
                   <span className="text-xs font-mono text-[#70675E]">
                     {maasam.firstDateStr} – {maasam.lastDateStr} ({maasam.rows.length}{' '}
@@ -621,10 +639,10 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
 
                 <div className="flex items-center gap-3 text-[11px] text-[#5C5248] ml-auto">
                   <span className="hidden sm:inline">
-                    <strong>Ayanam:</strong> {distinctAyanams}
+                    <strong>{GLOBAL_UI_LABELS.ayanam[language]}:</strong> {distinctAyanams}
                   </span>
                   <span className="hidden lg:inline">
-                    <strong>Rithu:</strong> {distinctRithus}
+                    <strong>{GLOBAL_UI_LABELS.rithu[language]}:</strong> {distinctRithus}
                   </span>
                   {isCollapsed ? (
                     <ChevronDown className="w-4 h-4 text-[#70675E] shrink-0" />
@@ -649,7 +667,7 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                           {labels.maasamDate}
                         </th>
                         <th className="py-1.5 sm:py-2 px-1.5 sm:px-3 border-r border-[#E2D9CC]">
-                          {labels.dayOfWeek}
+                          {labels.nakshatramTithi}
                         </th>
                         <th className="py-1.5 sm:py-2 px-1.5 sm:px-3">{labels.vasaram}</th>
                       </tr>
@@ -660,56 +678,40 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                       </tr>
                     </thead>
                     {maasam.rows.map(
-                      ({ dateObj, dayNum, mmdd, mmddyyyy, weekdayEn, dayOfWeek, panchangam }, idx) => {
+                      ({ dateObj, dayNum, mmdd, mmddyyyy, dayOfWeek, panchangam }, idx) => {
                         const isToday =
                           today.getFullYear() === dateObj.getFullYear() &&
                           today.getMonth() === dateObj.getMonth() &&
                           today.getDate() === dayNum;
                         const isSunday = dayOfWeek === 0;
 
-                        const tithiName =
-                          language === 'en'
-                            ? `${panchangam.tithi.paksha} ${panchangam.tithi.nameSanskrit}`
-                            : `${panchangam.tithi.paksha} ${panchangam.tithi.nameSanskrit} (${getLocalizedTithiName(
-                                panchangam.tithi.index,
-                                language
-                              )})`;
+                        const tithiName = isEn
+                          ? `${panchangam.tithi.paksha} ${panchangam.tithi.nameSanskrit}`
+                          : getLocalizedTithiName(panchangam.tithi.index, language);
                         const tithiNa = formatLocalizedNazhigai(
                           panchangam.tithi.endTimeNazhigai,
                           language
                         );
 
-                        const nakName =
-                          language === 'en'
-                            ? panchangam.nakshatra.nameSanskrit
-                            : `${panchangam.nakshatra.nameSanskrit} (${getLocalizedNakshatra(
-                                panchangam.nakshatra.index,
-                                language
-                              )})`;
+                        const nakName = isEn
+                          ? panchangam.nakshatra.nameSanskrit
+                          : getLocalizedNakshatra(panchangam.nakshatra.index, language);
                         const nakNa = formatLocalizedNazhigai(
                           panchangam.nakshatra.endTimeNazhigai,
                           language
                         );
 
-                        const yogaName =
-                          language === 'en'
-                            ? panchangam.yoga.nameSanskrit
-                            : `${panchangam.yoga.nameSanskrit} (${getLocalizedYoga(
-                                panchangam.yoga.index,
-                                language
-                              )})`;
+                        const yogaName = isEn
+                          ? panchangam.yoga.nameSanskrit
+                          : getLocalizedYoga(panchangam.yoga.index, language);
                         const yogaNa = formatLocalizedNazhigai(
                           panchangam.yoga.endTimeNazhigai,
                           language
                         );
 
-                        const karanaName =
-                          language === 'en'
-                            ? panchangam.karana.nameSanskrit
-                            : `${panchangam.karana.nameSanskrit} (${getLocalizedKarana(
-                                panchangam.karana.index,
-                                language
-                              )})`;
+                        const karanaName = isEn
+                          ? panchangam.karana.nameSanskrit
+                          : getLocalizedKarana(panchangam.karana.index, language);
                         const karanaNa = formatLocalizedNazhigai(
                           panchangam.karana.endTimeNazhigai,
                           language
@@ -723,29 +725,25 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                           /\s*\([^)]*\)/g,
                           ''
                         );
-                        const sunRashiDisplay =
-                          language === 'en'
-                            ? `${sunRashiClean} ${panchangam.positions.sunDegreesInRashi.toFixed(1)}°`
-                            : `${sunRashiClean} / ${getLocalizedRashi(
-                                panchangam.positions.sunRashiIndex,
-                                language
-                              )} ${panchangam.positions.sunDegreesInRashi.toFixed(1)}°`;
-                        const moonRashiDisplay =
-                          language === 'en'
-                            ? `${moonRashiClean} ${panchangam.positions.moonDegreesInRashi.toFixed(1)}°`
-                            : `${moonRashiClean} / ${getLocalizedRashi(
-                                panchangam.positions.moonRashiIndex,
-                                language
-                              )} ${panchangam.positions.moonDegreesInRashi.toFixed(1)}°`;
+                        const sunRashiDisplay = isEn
+                          ? `${sunRashiClean} ${panchangam.positions.sunDegreesInRashi.toFixed(1)}°`
+                          : `${getLocalizedRashi(
+                              panchangam.positions.sunRashiIndex,
+                              language
+                            )} ${panchangam.positions.sunDegreesInRashi.toFixed(1)}°`;
+                        const moonRashiDisplay = isEn
+                          ? `${moonRashiClean} ${panchangam.positions.moonDegreesInRashi.toFixed(1)}°`
+                          : `${getLocalizedRashi(
+                              panchangam.positions.moonRashiIndex,
+                              language
+                            )} ${panchangam.positions.moonDegreesInRashi.toFixed(1)}°`;
 
-                        const vasaraFull = `${getLocalizedVasara(dayOfWeek, language)} ${getLocalizedVasaraSuffix(
-                          language
-                        )}`;
-                        const specialItems = getSpecialItemsForDay(
+                        const vasaraDisplay = getTransliteratedSanskritVasara(dayOfWeek, language);
+                        const specialItems = getStructuredSpecialItemsForDay(
                           specialsByDate,
                           panchangam,
                           language
-                        );
+                        ).map((entry) => entry.primary);
                         const hasSpecial = specialItems.length > 0;
 
                         const dayBlockTone = isToday
@@ -763,9 +761,9 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                             key={mmddyyyy}
                             onClick={() => onSelectDay(dateObj)}
                             className={`cursor-pointer transition-colors text-xs ${dayBlockTone}`}
-                            title={`Open Daily Sankalpam for ${mmddyyyy}`}
+                            title={`${MUHURTHAM_TERMS.sankalpam.translations[language]} — ${mmddyyyy}`}
                           >
-                            {/* Sub-row 1: Julian Date (rowSpan=2) | Maasam Date | Day of Week | Vasaram */}
+                            {/* Sub-row 1: Julian Date (rowSpan=2) | Maasam Date | Nakshathiram / Tithi | Vasaram */}
                             <tr className="align-top">
                               <td
                                 rowSpan={2}
@@ -778,51 +776,40 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                                 <span className="block">{mmdd}</span>
                                 {isToday && (
                                   <span className="mt-0.5 sm:mt-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-sans font-bold uppercase bg-[#D97757] text-white">
-                                    Today
+                                    {labels.todayBadge}
                                   </span>
                                 )}
                               </td>
 
                               <td className="pt-1.5 pb-1 sm:pt-2 sm:pb-1.5 px-1.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
                                 <span className="font-semibold text-[#1F1B18] block">
-                                  {panchangam.solarMonth.nameSanskrit}{' '}
-                                  {panchangam.solarMonth.dayOfMonth}
+                                  {isEn
+                                    ? `${panchangam.solarMonth.nameSanskrit} ${panchangam.solarMonth.dayOfMonth}`
+                                    : `${maasamLocal} ${panchangam.solarMonth.dayOfMonth}`}
                                 </span>
-                                {language !== 'en' && (
-                                  <span className="text-[11px] font-serif text-[#A83D1B] block">
-                                    {maasamLocal} {panchangam.solarMonth.dayOfMonth}
-                                  </span>
-                                )}
                               </td>
 
                               <td className="pt-1.5 pb-1 sm:pt-2 sm:pb-1.5 px-1.5 sm:px-3 border-r border-b border-dashed border-[#ECE4D8] align-top">
+                                <span className="font-semibold text-[#1F1B18] block leading-snug">
+                                  {nakName}
+                                </span>
+                                <span className="text-[11px] font-medium text-[#5C5248] block leading-snug mt-0.5">
+                                  {tithiName}
+                                </span>
+                              </td>
+
+                              <td className="pt-1.5 pb-1 sm:pt-2 sm:pb-1.5 px-1.5 sm:px-3 border-b border-dashed border-[#ECE4D8] align-top">
                                 <span
                                   className={`font-semibold block ${
                                     isSunday ? 'text-[#991B1B]' : 'text-[#1F1B18]'
                                   }`}
                                 >
-                                  {weekdayEn}
+                                  {vasaraDisplay}
                                 </span>
-                                {language !== 'en' && (
-                                  <span className="text-[11px] font-serif text-[#5C5248] block">
-                                    {getLocalizedVara(dayOfWeek, language).full}
-                                  </span>
-                                )}
-                              </td>
-
-                              <td className="pt-1.5 pb-1 sm:pt-2 sm:pb-1.5 px-1.5 sm:px-3 border-b border-dashed border-[#ECE4D8] align-top">
-                                <span className="font-semibold text-[#1F1B18] block">
-                                  {panchangam.dayOfWeekSanskrit}
-                                </span>
-                                {language !== 'en' && (
-                                  <span className="text-[11px] font-serif text-[#A83D1B] block">
-                                    {vasaraFull}
-                                  </span>
-                                )}
                               </td>
                             </tr>
 
-                            {/* Sub-row 2: Panchangam, Rashis, Sunrise/Sunset, Muhurtham/Kalam & Special Today under Maasam Date, Day of Week & Vasaram */}
+                            {/* Sub-row 2: Nakshathiram & Tithi Nazhigais, Yogam, Karanam, Rashis, Sunrise/Sunset, Muhurtham/Kalam & Special Today */}
                             <tr>
                               <td
                                 colSpan={3}
@@ -830,23 +817,25 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                               >
                                 <div>
                                   <span className="font-semibold text-[#8B3216]">
-                                    {labels.tithi}:
-                                  </span>{' '}
-                                  {tithiName} ({tithiNa}, {labels.till} {panchangam.tithi.endTime}),{' '}
-                                  <span className="font-semibold text-[#8B3216]">
                                     {labels.nakshatram}:
                                   </span>{' '}
-                                  {nakName} ({nakNa}, {labels.till}{' '}
-                                  {panchangam.nakshatra.endTime}),{' '}
+                                  {nakNa} ({labels.till}{' '}
+                                  {formatLocalizedClockTime(panchangam.nakshatra.endTime, language)}),{' '}
+                                  <span className="font-semibold text-[#8B3216]">
+                                    {labels.tithi}:
+                                  </span>{' '}
+                                  {tithiNa} ({labels.till}{' '}
+                                  {formatLocalizedClockTime(panchangam.tithi.endTime, language)}),{' '}
                                   <span className="font-semibold text-[#8B3216]">
                                     {labels.yogam}:
                                   </span>{' '}
-                                  {yogaName} ({yogaNa}, {labels.till} {panchangam.yoga.endTime}),{' '}
+                                  {yogaName} ({yogaNa}, {labels.till}{' '}
+                                  {formatLocalizedClockTime(panchangam.yoga.endTime, language)}),{' '}
                                   <span className="font-semibold text-[#8B3216]">
                                     {labels.karanam}:
                                   </span>{' '}
                                   {karanaName} ({karanaNa}, {labels.till}{' '}
-                                  {panchangam.karana.endTime}),{' '}
+                                  {formatLocalizedClockTime(panchangam.karana.endTime, language)}),{' '}
                                   <span className="font-semibold text-[#8B3216]">
                                     {labels.suryaRashi}:
                                   </span>{' '}
@@ -858,38 +847,38 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
                                   <span className="font-semibold text-[#8B3216]">
                                     {labels.sunrise}:
                                   </span>{' '}
-                                  {panchangam.times.sunrise},{' '}
+                                  {formatLocalizedClockTime(panchangam.times.sunrise, language)},{' '}
                                   <span className="font-semibold text-[#8B3216]">
                                     {labels.sunset}:
                                   </span>{' '}
-                                  {panchangam.times.sunset}
+                                  {formatLocalizedClockTime(panchangam.times.sunset, language)}
                                 </div>
                                 <div className="mt-0.5">
                                   <span className="font-semibold text-[#3730A3]">
                                     {MUHURTHAM_TERMS.brahmaMuhurtham.translations[language]}:
                                   </span>{' '}
-                                  {panchangam.muhurtham.brahmaMuhurtham.start}–
-                                  {panchangam.muhurtham.brahmaMuhurtham.end},{' '}
+                                  {formatLocalizedClockTime(panchangam.muhurtham.brahmaMuhurtham.start, language)}–
+                                  {formatLocalizedClockTime(panchangam.muhurtham.brahmaMuhurtham.end, language)},{' '}
                                   <span className="font-semibold text-[#991B1B]">
                                     {MUHURTHAM_TERMS.rahuKalam.translations[language]}:
                                   </span>{' '}
-                                  {panchangam.muhurtham.rahuKalam.start}–
-                                  {panchangam.muhurtham.rahuKalam.end},{' '}
+                                  {formatLocalizedClockTime(panchangam.muhurtham.rahuKalam.start, language)}–
+                                  {formatLocalizedClockTime(panchangam.muhurtham.rahuKalam.end, language)},{' '}
                                   <span className="font-semibold text-[#92400E]">
                                     {MUHURTHAM_TERMS.yamagandam.translations[language]}:
                                   </span>{' '}
-                                  {panchangam.muhurtham.yamaGandam.start}–
-                                  {panchangam.muhurtham.yamaGandam.end},{' '}
+                                  {formatLocalizedClockTime(panchangam.muhurtham.yamaGandam.start, language)}–
+                                  {formatLocalizedClockTime(panchangam.muhurtham.yamaGandam.end, language)},{' '}
                                   <span className="font-semibold text-[#4A423B]">
                                     {MUHURTHAM_TERMS.gulikaKalam.translations[language]}:
                                   </span>{' '}
-                                  {panchangam.muhurtham.gulikaKalam.start}–
-                                  {panchangam.muhurtham.gulikaKalam.end},{' '}
+                                  {formatLocalizedClockTime(panchangam.muhurtham.gulikaKalam.start, language)}–
+                                  {formatLocalizedClockTime(panchangam.muhurtham.gulikaKalam.end, language)},{' '}
                                   <span className="font-semibold text-[#065F46]">
                                     {MUHURTHAM_TERMS.abhijitMuhurtham.translations[language]}:
                                   </span>{' '}
-                                  {panchangam.muhurtham.abhijitMuhurtham.start}–
-                                  {panchangam.muhurtham.abhijitMuhurtham.end}
+                                  {formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.start, language)}–
+                                  {formatLocalizedClockTime(panchangam.muhurtham.abhijitMuhurtham.end, language)}
                                   {specialItems.length > 0 && (
                                     <span className="inline-flex flex-wrap items-center gap-1 ml-1 align-baseline">
                                       {specialItems.map((item, sIdx) => (

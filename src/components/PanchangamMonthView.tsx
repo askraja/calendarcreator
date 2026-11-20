@@ -7,8 +7,7 @@ import { useShraddhamScheduleRevision } from '../utils/shraddhamSchedule';
 import { useLanguage, SupportedLanguage } from '../context/LanguageContext';
 import { getYearOptions, SOLAR_MONTHS } from '../utils/panchangamData';
 import {
-  getLocalizedVasara,
-  getLocalizedVasaraSuffix,
+  getTransliteratedSanskritVasara,
   getLocalizedSolarMonth,
   getLocalizedSamvatsara,
   getLocalizedAyanam,
@@ -780,9 +779,7 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                 language
               ).name;
 
-              const vasaraFull = `${getLocalizedVasara(dayOfWeek, language)} ${getLocalizedVasaraSuffix(
-                language
-              )}`;
+              const vasaraDisplay = getTransliteratedSanskritVasara(dayOfWeek, language);
               const specialItems = getStructuredSpecialItemsForDay(
                 specialsByDate,
                 panchangam,
@@ -848,7 +845,7 @@ export const PanchangamMonthView: React.FC<PanchangamMonthViewProps> = ({
                           isSunday ? 'text-[#991B1B]' : 'text-[#1F1B18]'
                         }`}
                       >
-                        {isEn ? panchangam.dayOfWeekSanskrit : vasaraFull}
+                        {vasaraDisplay}
                       </span>
                     </td>
                   </tr>
