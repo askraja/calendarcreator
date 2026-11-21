@@ -38,7 +38,7 @@ const SHRADDHAM_INSTALL_META_KEY = 'svp_shraddham_install_meta_v1';
 const LEGACY_SHRADDHAM_STORAGE_KEYS = ['svp_shraddham_schedule'];
 const SHRADDHAM_SCHEDULE_CHANGE_EVENT = 'svp-shraddham-schedule-changed';
 const CURRENT_SCHEMA_VERSION = 1;
-const CURRENT_APP_VERSION = '2.1.g';
+const CURRENT_APP_VERSION = '2.1.14';
 
 let storageInitialized = false;
 let backupHydrationStarted = false;

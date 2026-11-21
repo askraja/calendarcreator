@@ -1065,7 +1065,7 @@ export const getLocalizedSankalpamMeaning = (data: SankalpamElements, lang: Supp
 
   switch (lang) {
     case 'ta':
-      return `${samvatsara} என்னும் பெயர் கொண்ட புண்ணிய வருடத்தில், ${isUttara ? 'உத்தராயண புண்ணிய காலத்தில்' : 'தக்ஷிணாயண புண்ணிய காலத்தில்'}, ${rithu} பருவத்தில், ${month} மாதத்தில், ${isShukla ? 'வளர்பிறையாகிய சுக்ல பக்ஷத்தில்' : 'தேய்பிறையாகிய கிருஷ்ண பக்ஷத்தில்'}, புண்ணியமிக்க ${tithi} திதியாகிய இந்நாளில், ${vInfo.ta}க்கிழமையில், ${nakName} நட்சத்திரமும் கூடியுள்ள இந்த சுபவேளையில், மங்களகரமான ஸ்ரீ விஷ்ணு யோகம், விஷ்ணு கரணம், சுப யோகம் மற்றும் சுப கரணங்கள் பொருந்தியதும், இத்தகைய திவ்ய கல்யாண குண விசேஷங்கள் அனைத்தும் ஒருங்கே அமையப்பெற்ற இந்த மகா புண்ணிய சுப திதியில், எம்பெருமான் ஸ்ரீமந் நாராயணனின் திவ்ய திருவுள்ளப்படி (ஆணைப்படி), அந்த பரம புருஷனின் பரிபூரண பிரீதிக்காகவும் திருவுள்ள உகப்புக்காகவும் அடியேனால் சமர்ப்பிக்கப்படும் பிரார்த்தனை...`;
+      return `${samvatsara} என்னும் பெயர் கொண்ட புண்ணிய வருடத்தில், ${isUttara ? 'உத்தராயண புண்ணிய காலத்தில்' : 'தக்ஷிணாயண புண்ணிய காலத்தில்'}, ${rithu} பருவத்தில், ${month} மாதத்தில், ${isShukla ? 'வளர்பிறையாகிய சுக்ல பக்ஷத்தில்' : 'தேய்பிறையாகிய கிருஷ்ண பக்ஷத்தில்'}, புண்ணியமிக்க ${tithi} திதியாகிய இந்நாளில், ${vInfo.ta}க்கிழமையில், ${nakName} நக்ஷத்திரமும் கூடியுள்ள இந்த சுபவேளையில், மங்களகரமான ஸ்ரீ விஷ்ணு யோகம், விஷ்ணு கரணம், சுப யோகம் மற்றும் சுப கரணங்கள் பொருந்தியதும், இத்தகைய திவ்ய கல்யாண குண விசேஷங்கள் அனைத்தும் ஒருங்கே அமையப்பெற்ற இந்த மகா புண்ணிய சுப திதியில், எம்பெருமான் ஸ்ரீமந் நாராயணனின் திவ்ய திருவுள்ளப்படி (ஆணைப்படி), அந்த பரம புருஷனின் பரிபூரண பிரீதிக்காகவும் திருவுள்ள உகப்புக்காகவும் அடியேனால் சமர்ப்பிக்கப்படும் பிரார்த்தனை...`;
 
     case 'te':
       return `${samvatsara} అనే పేరుగల పవిత్ర సంవత్సరంలో, ${isUttara ? 'ఉత్తరాయణ పుణ్యకాలంలో' : 'దక్షిణాయన పుణ్యకాలంలో'}, ${rithu} ఋతువులో, ${month} మాసంలో, ${isShukla ? 'శుక్లపక్షంలో (శుద్ధ పక్షం)' : 'కృష్ణపక్షంలో (బహుళ పక్షం)'}, పవిత్రమైన ${tithi} తిథియైన ఈ శుభదినమున, ${vInfo.te}నాడు, ${nakName} నక్షత్రముతో కూడిన శుభవేళలో, మంగళకరమైన శ్రీ విష్ణు యోగము, విష్ణు కరణము, శుభ యోగము మరియు శుభ కరణములతో సమన్వితమై, ఇటువంటి సమస్త దివ్య కళ్యాణ విశేష గుణములతో కూడిన ఈ పరమ పవిత్రమైన శుభ తిథియందు, సర్వేశ్వరుడైన పరమాత్ముని దివ్య ఆజ్ఞానుసారము, శ్రీమన్నారాయణుని సంపూర్ణ ప్రీత్యర్థమై (కృపాకటాక్షముల కొరకు)...`;
@@ -1356,7 +1356,7 @@ export const FESTIVAL_CATEGORIES_LOCALIZED: Record<string, Record<SupportedLangu
 export const SNDG_SUBTABS_LOCALIZED: Record<string, Record<SupportedLanguage, string>> = {
   pontiffs: {
     en: 'Mutt & Ashramam Pontiffs',
-    ta: 'ஜீயர் திருநட்சத்திரங்கள்',
+    ta: 'ஜீயர் திருநக்ஷத்திரங்கள்',
     sa: 'यति-तिरुऋक्षाणि',
     te: 'జీయర్ తిరునక్షత్రములు',
     kn: 'ಜೀಯರ್ ತಿರುನಕ್ಷತ್ರಗಳು',
@@ -1553,7 +1553,7 @@ export const GLOBAL_UI_LABELS: Record<string, Record<SupportedLanguage, string>>
   },
   nakshatra: {
     en: 'Nakshatra (Star)',
-    ta: 'நட்சத்திரம்',
+    ta: 'நக்ஷத்திரம்',
     sa: 'नक्षत्रम्',
     te: 'నక్షత్రము',
     kn: 'ನಕ್ಷತ್ರ',
@@ -1793,7 +1793,7 @@ export const GLOBAL_UI_LABELS: Record<string, Record<SupportedLanguage, string>>
   },
   natalStarLabel: {
     en: 'Your Natal Nakshatra (Janma Star):',
-    ta: 'உங்கள் ஜன்ம நட்சத்திரம்:',
+    ta: 'உங்கள் ஜன்ம நக்ஷத்திரம்:',
     sa: 'भवतः जन्म-नक्षत्रम्:',
     te: 'మీ జన్మ నక్షత్రము:',
     kn: 'ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ:',
@@ -1813,7 +1813,7 @@ export const GLOBAL_UI_LABELS: Record<string, Record<SupportedLanguage, string>>
   },
   tarabalamLabel: {
     en: 'Tarabalam (Star Strength)',
-    ta: 'தாராபலம் (நட்சத்திர பலம்)',
+    ta: 'தாராபலம் (நக்ஷத்திர பலம்)',
     sa: 'ताराबलम्',
     te: 'తారాబలము',
     kn: 'ತಾರಾಬಲ',
@@ -1860,7 +1860,7 @@ export const formatBilingual = (en: string, local: string | undefined, lang: Sup
 export const VIEW_UI_LABELS: Record<string, Record<SupportedLanguage, string>> = {
   monthlyNote: {
     en: "Each day tile displays that day's own solar Maasam, Tithi, Nakshatra, Rahu Kalam, Yama Gandam & Abhijit (Auspicious) Muhurtham",
-    ta: "ஒவ்வொரு நாள் கட்டத்திலும் அந்தந்த நாளின் சூரிய மாதம், திதி, நட்சத்திரம், ராகு காலம், எமகண்டம் & அபிஜித் (சுப) முகூர்த்தம் காட்டப்படுகிறது",
+    ta: "ஒவ்வொரு நாள் கட்டத்திலும் அந்தந்த நாளின் சூரிய மாதம், திதி, நக்ஷத்திரம், ராகு காலம், எமகண்டம் & அபிஜித் (சுப) முகூர்த்தம் காட்டப்படுகிறது",
     sa: "प्रत्येक-दिने तद्दिनीय-सौरमासः, तिथिः, नक्षत्रं, राहुकालः, यमगण्डः तथा अभिजिन्मुहूर्तः प्रदर्श्यते",
     te: "ప్రతి దిన గడిలో ఆ రోజు యొక్క సౌర మాసము, తిథి, నక్షత్రము, రాహు కాలము, యమగండము & అభిజిత్ (శుభ) ముహూర్తము చూపబడును",
     kn: "ಪ್ರತಿಯೊಂದು ದಿನದ ಚೌಕದಲ್ಲಿ ಆ ದಿನದ ಸೌರ ಮಾಸ, ತಿಥಿ, ನಕ್ಷತ್ರ, ರಾಹು ಕಾಲ, ಯಮಗಂಡ ಮತ್ತು ಅಭಿಜಿತ್ (ಶುಭ) ಮುಹೂರ್ತ ತೋರಿಸಲಾಗುತ್ತದೆ",
@@ -1920,7 +1920,7 @@ export const VIEW_UI_LABELS: Record<string, Record<SupportedLanguage, string>> =
   },
   traditionalStar: {
     en: 'Traditional Avatara Star:',
-    ta: 'அவதார நட்சத்திரம் & மாதம்:',
+    ta: 'அவதார நக்ஷத்திரம் & மாதம்:',
     sa: 'अवतार-नक्षत्रं सौरमासश्च:',
     te: 'అవతార నక్షత్రము & మాసము:',
     kn: 'ಅವತಾರ ನಕ್ಷತ್ರ ಮತ್ತು ಮಾಸ:',
@@ -1930,7 +1930,7 @@ export const VIEW_UI_LABELS: Record<string, Record<SupportedLanguage, string>> =
   },
   thirunakshathiramDay: {
     en: 'Thirunakshathiram Day:',
-    ta: 'திருநட்சத்திர திருநாள்:',
+    ta: 'திருநக்ஷத்திர திருநாள்:',
     sa: 'तिरुऋक्ष-दिनम्:',
     te: 'తిరునక్షత్ర దినము:',
     kn: 'ತಿರುನಕ್ಷತ್ರ ದಿನ:',
@@ -1940,7 +1940,7 @@ export const VIEW_UI_LABELS: Record<string, Record<SupportedLanguage, string>> =
   },
   starAtSunrise: {
     en: 'Star at Sunrise:',
-    ta: 'சூரியோதய நட்சத்திரம்:',
+    ta: 'சூரியோதய நக்ஷத்திரம்:',
     sa: 'सूर्योदयकालीन-नक्षत्रम्:',
     te: 'సూర్యోదయ నక్షత్రము:',
     kn: 'ಸೂರ್ಯೋದಯ ನಕ್ಷತ್ರ:',
@@ -2889,7 +2889,7 @@ export const GHATI_NAZHIGAI_LABELS: Record<SupportedLanguage, GhatiNazhigaiLabel
     naUnit: 'நா',
     viUnit: 'வி',
     wholeDay: '60+ நா',
-    tooltip: 'திதி, நட்சத்திரம், யோகம், கரணம் & ஹோரையில் நாழிகை நேரங்களைக் காட்டுக',
+    tooltip: 'திதி, நக்ஷத்திரம், யோகம், கரணம் & ஹோரையில் நாழிகை நேரங்களைக் காட்டுக',
   },
   sa: {
     label: 'Ghati (घटी)',
@@ -3170,7 +3170,7 @@ export const SPECIAL_TODAY_LABELS = {
   } as Record<SupportedLanguage, string>,
   thirunakshatram: {
     en: 'Thirunakshatram',
-    ta: 'திருநட்சத்திரம்',
+    ta: 'திருநக்ஷத்திரம்',
     sa: 'तिरुऋक्षम्',
     te: 'తిరునక్షత్రము',
     kn: 'ತಿರುನಕ್ಷತ್ರ',

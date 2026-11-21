@@ -378,10 +378,10 @@ export const WindowChrome: React.FC<WindowChromeProps> = ({
           <button
             onClick={onOpenAbout}
             className="text-[11px] text-[#8C827A] hover:text-[#C15F3D] hover:underline transition-colors cursor-pointer flex items-center gap-1.5"
-            title="App Credits, Version 2.1.g & Copyright"
+            title="App Credits, Version 2.1.14 & Copyright"
           >
             <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#EDE6DC] text-[#70675E] border border-[#DDD5C9]">
-              v2.1.g
+              v2.1.14
             </span>
             <span>© Raja Krishnasamy</span>
           </button>

@@ -30,7 +30,7 @@ const APP_PREFERENCES_STORAGE_KEY = 'svp_app_preferences_v1';
 const APP_PREFERENCES_BACKUP_KEY = 'app_preferences_v1';
 export const APP_PREFERENCES_CHANGE_EVENT = 'svp-app-preferences-changed';
 const CURRENT_PREFS_SCHEMA_VERSION = 1;
-const CURRENT_APP_VERSION = '2.1.g';
+const CURRENT_APP_VERSION = '2.1.14';
 
 const VALID_LANGUAGES: SupportedLanguage[] = ['ta', 'en', 'sa', 'te', 'kn', 'ml', 'mr', 'bn'];
 

@@ -667,7 +667,7 @@ export function calculateVaishnavaFestivals(
     addFest({
       id: 'purattasi_thiruvonam',
       nameEnglish: 'Purattaasi Thiruvonam (Swami Desikan Jayanthi & Tirumala Rathotsavam)',
-      nameTamil: 'புரட்டாசி திருவோணம் (ஸ்ரீ நிகமாந்த தேசிகன் திருநட்சத்திரம் & திருவேங்கடமுடையான் ரதோற்சவம்)',
+      nameTamil: 'புரட்டாசி திருவோணம் (ஸ்ரீ நிகமாந்த தேசிகன் திருநக்ஷத்திரம் & திருவேங்கடமுடையான் ரதோற்சவம்)',
       category: 'Utsavam',
       secondaryCategories: ['Bhagavan', 'Acharya', 'Azhvar'],
       aliases: [
@@ -1154,7 +1154,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'poigai_azhvar',
       nameEn: 'Poigai Azhvar Thirunakshathiram (Mudhal Azhvar)',
-      nameTa: 'பொய்கையாழ்வார் திருநட்சத்திரம் (ஐப்பசி திருவோணம்)',
+      nameTa: 'பொய்கையாழ்வார் திருநக்ஷத்திரம் (ஐப்பசி திருவோணம்)',
       monthIdx: 6,
       nakIdx: 22,
       aliases: ['Poigai Azhvar', 'Poigai Alwar', 'Mudhal Thiruvandhadhi', 'Sangu Amsham'],
@@ -1166,7 +1166,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'boothathazhvar',
       nameEn: 'Boothathazhvar Thirunakshathiram',
-      nameTa: 'பூதத்தாழ்வார் திருநட்சத்திரம் (ஐப்பசி அவிட்டம்)',
+      nameTa: 'பூதத்தாழ்வார் திருநக்ஷத்திரம் (ஐப்பசி அவிட்டம்)',
       monthIdx: 6,
       nakIdx: 23,
       aliases: ['Boothathazhvar', 'Bhoothathalwar', 'Irandam Thiruvandhadhi', 'Gada Amsham'],
@@ -1178,7 +1178,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'peyazhvar',
       nameEn: 'Peyazhvar Thirunakshathiram',
-      nameTa: 'பேயாழ்வார் திருநட்சத்திரம் (ஐப்பசி சதயம்)',
+      nameTa: 'பேயாழ்வார் திருநக்ஷத்திரம் (ஐப்பசி சதயம்)',
       monthIdx: 6,
       nakIdx: 24,
       aliases: ['Peyazhvar', 'Peyalwar', 'Moondram Thiruvandhadhi', 'Khadga Amsham'],
@@ -1190,7 +1190,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'thirumalisai_azhvar',
       nameEn: 'Thirumalisai Azhvar Thirunakshathiram (Bhakthisarar)',
-      nameTa: 'திருமழிசையாழ்வார் திருநட்சத்திரம் (தை மகம்)',
+      nameTa: 'திருமழிசையாழ்வார் திருநக்ஷத்திரம் (தை மகம்)',
       monthIdx: 9,
       nakIdx: 10,
       aliases: ['Thirumalisai Azhvar', 'Thirumazhisai Alwar', 'Bhakthisarar', 'Chakra Amsham'],
@@ -1202,7 +1202,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'nammazhvar',
       nameEn: 'Swami Nammazhvar Thirunakshathiram (Sadagopan / Vaikasi Visakam)',
-      nameTa: 'நம்மாழ்வார் திருநட்சத்திரம் (வைகாசி விசாகம் / சடகோபன்)',
+      nameTa: 'நம்மாழ்வார் திருநக்ஷத்திரம் (வைகாசி விசாகம் / சடகோபன்)',
       monthIdx: 1,
       nakIdx: 16,
       aliases: ['Nammazhvar', 'Nammalwar', 'Sadagopan', 'Maramaran', 'Vaikasi Visakam', 'Thiruvaimozhi'],
@@ -1214,7 +1214,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'madhurakavi_azhvar',
       nameEn: 'Madhurakavi Azhvar Thirunakshathiram',
-      nameTa: 'மதுரகவியாழ்வார் திருநட்சத்திரம் (சித்திரை சித்திரை)',
+      nameTa: 'மதுரகவியாழ்வார் திருநக்ஷத்திரம் (சித்திரை சித்திரை)',
       monthIdx: 0,
       nakIdx: 14,
       aliases: ['Madhurakavi Azhvar', 'Madhurakavi Alwar', 'Kanninun Siruthambu', 'Acharya Bhakthi'],
@@ -1226,7 +1226,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'kulasekara_azhvar',
       nameEn: 'Kulasekara Azhvar Thirunakshathiram (Perumal Thirumozhi)',
-      nameTa: 'குலசேகராழ்வார் திருநட்சத்திரம் (மாசி புனர்பூசம்)',
+      nameTa: 'குலசேகராழ்வார் திருநக்ஷத்திரம் (மாசி புனர்பூசம்)',
       monthIdx: 10,
       nakIdx: 7,
       aliases: ['Kulasekara Azhvar', 'Kulasekara Alwar', 'Perumal Thirumozhi', 'Mukundamala', 'Chera King'],
@@ -1238,7 +1238,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'periyazhvar',
       nameEn: 'Periyazhvar Thirunakshathiram (Vishnuchithan / Pattarbiran)',
-      nameTa: 'பெரியாழ்வார் திருநட்சத்திரம் (ஆனி சுவாதி / விஷ்ணுசித்தர்)',
+      nameTa: 'பெரியாழ்வார் திருநக்ஷத்திரம் (ஆனி சுவாதி / விஷ்ணுசித்தர்)',
       monthIdx: 2,
       nakIdx: 15,
       aliases: ['Periyazhvar', 'Periyalwar', 'Vishnuchithan', 'Pattarbiran', 'Thiruppallandu', 'Garuda Amsham'],
@@ -1250,7 +1250,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'thondaradippodi_azhvar',
       nameEn: 'Thondaradippodi Azhvar Thirunakshathiram (Vipranarayanan)',
-      nameTa: 'தொண்டரடிப்பொடியாழ்வார் திருநட்சத்திரம் (மார்கழி கேட்டை)',
+      nameTa: 'தொண்டரடிப்பொடியாழ்வார் திருநக்ஷத்திரம் (மார்கழி கேட்டை)',
       monthIdx: 8,
       nakIdx: 18,
       aliases: ['Thondaradippodi Azhvar', 'Thondaradippodi Alwar', 'Vipranarayanan', 'Thiruppalliyelluchi', 'Thirumaalai'],
@@ -1262,7 +1262,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'thiruppaan_azhvar',
       nameEn: 'Thiruppaan Azhvar Thirunakshathiram (Munivahanar)',
-      nameTa: 'திருப்பாணாழ்வார் திருநட்சத்திரம் (கார்த்திகை ரோகிணி)',
+      nameTa: 'திருப்பாணாழ்வார் திருநக்ஷத்திரம் (கார்த்திகை ரோகிணி)',
       monthIdx: 7,
       nakIdx: 4,
       aliases: ['Thiruppaan Azhvar', 'Thiruppanalwar', 'Munivahanar', 'Amalanadhipiran', 'Srivatsa Amsham'],
@@ -1274,7 +1274,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'thirumangai_azhvar',
       nameEn: 'Thirumangai Azhvar Thirunakshathiram (Parakalan / Kaliyan)',
-      nameTa: 'திருமங்கையாழ்வார் திருநட்சத்திரம் (கார்த்திகை கார்த்திகை)',
+      nameTa: 'திருமங்கையாழ்வார் திருநக்ஷத்திரம் (கார்த்திகை கார்த்திகை)',
       monthIdx: 7,
       nakIdx: 3,
       aliases: ['Thirumangai Azhvar', 'Thirumangai Alwar', 'Parakalan', 'Kaliyan', 'Neelan', 'Periya Thirumozhi'],
@@ -1311,7 +1311,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'sri_ramanujar_jayanthi',
       nameEn: 'Bhagavad Sri Ramanujacharya Thirunakshathiram (Chithirai Thiruvadhirai / Emperumanar)',
-      nameTa: 'ஸ்ரீ எம்பெருமானார் ராமானுஜர் திருநட்சத்திரம் (சித்திரை திருவாதிரை)',
+      nameTa: 'ஸ்ரீ எம்பெருமானார் ராமானுஜர் திருநக்ஷத்திரம் (சித்திரை திருவாதிரை)',
       monthIdx: 0,
       nakIdx: 6,
       aliases: ['Sri Ramanujar', 'Ramanuja Jayanthi', 'Emperumanar', 'Udayavar', 'Yathirajar', 'Bhashyakarar', 'Chithirai Thiruvadhirai'],
@@ -1320,7 +1320,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'swami_manavala_mamunigal',
       nameEn: 'Swami Manavala Mamunigal Thirunakshathiram (Aippasi Moolam / Periya Jeeyar)',
-      nameTa: 'ஸ்ரீ மணவாள மாமுனிகள் திருநட்சத்திரம் (ஐப்பசி மூலம் / பெரிய ஜீயர்)',
+      nameTa: 'ஸ்ரீ மணவாள மாமுனிகள் திருநக்ஷத்திரம் (ஐப்பசி மூலம் / பெரிய ஜீயர்)',
       monthIdx: 6,
       nakIdx: 19,
       aliases: ['Manavala Mamunigal', 'Periya Jeeyar', 'Varavaramuni', 'Aippasi Moolam', 'Srirangam Thaniyan'],
@@ -1329,7 +1329,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'koorathazhwan',
       nameEn: 'Sri Koorathazhwan Thirunakshathiram (Thai Hastham / Sri Vatsanka Mishra)',
-      nameTa: 'ஸ்ரீ கூரத்தாழ்வான் திருநட்சத்திரம் (தை அஸ்தம்)',
+      nameTa: 'ஸ்ரீ கூரத்தாழ்வான் திருநக்ஷத்திரம் (தை அஸ்தம்)',
       monthIdx: 9,
       nakIdx: 13,
       aliases: ['Koorathazhwan', 'Koorathalwan', 'Sri Vatsanka Mishra', 'Thai Hastham', 'Pancha Sthavam'],
@@ -1338,7 +1338,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'mudaliandan',
       nameEn: 'Sri Mudaliandan Thirunakshathiram (Chithirai Punarpoosam / Dasarathi)',
-      nameTa: 'ஸ்ரீ முதலியாண்டான் திருநட்சத்திரம் (சித்திரை புனர்பூசம்)',
+      nameTa: 'ஸ்ரீ முதலியாண்டான் திருநக்ஷத்திரம் (சித்திரை புனர்பூசம்)',
       monthIdx: 0,
       nakIdx: 7,
       aliases: ['Mudaliandan', 'Dasarathi', 'Yathiraja Paduka', 'Chithirai Punarpoosam'],
@@ -1347,7 +1347,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'pillai_lokacharya',
       nameEn: 'Swami Pillai Lokacharya Thirunakshathiram (Aippasi Thiruvonam)',
-      nameTa: 'ஸ்ரீ பிள்ளை லோகாசாரியார் திருநட்சத்திரம் (ஐப்பசி திருவோணம்)',
+      nameTa: 'ஸ்ரீ பிள்ளை லோகாசாரியார் திருநக்ஷத்திரம் (ஐப்பசி திருவோணம்)',
       monthIdx: 6,
       nakIdx: 22,
       aliases: ['Pillai Lokacharya', 'Ashtadasa Rahasya', 'Mumukshuppadi', 'Sri Vachana Bhushanam'],
@@ -1356,7 +1356,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'nathamunigal',
       nameEn: 'Sri Nathamunigal Thirunakshathiram (Aani Anusham)',
-      nameTa: 'ஸ்ரீமந் நாதமுனிகள் திருநட்சத்திரம் (ஆனி அனுஷம்)',
+      nameTa: 'ஸ்ரீமந் நாதமுனிகள் திருநக்ஷத்திரம் (ஆனி அனுஷம்)',
       monthIdx: 2,
       nakIdx: 17,
       aliases: ['Nathamunigal', 'Nathamuni', 'Divya Prabandham Retrieval', 'Yoga Rahasya', 'Aani Anusham'],
@@ -1365,7 +1365,7 @@ export function calculateVaishnavaFestivals(
     {
       id: 'alavandar',
       nameEn: 'Sri Yamunacharya / Alavandar Thirunakshathiram (Aadi Uthiradam)',
-      nameTa: 'ஸ்ரீ ஆளவந்தார் திருநட்சத்திரம் (ஆடி உத்திராடம் / யமுனாசார்யர்)',
+      nameTa: 'ஸ்ரீ ஆளவந்தார் திருநக்ஷத்திரம் (ஆடி உத்திராடம் / யமுனாசார்யர்)',
       monthIdx: 3,
       nakIdx: 21,
       aliases: ['Alavandar', 'Yamunacharya', 'Stotra Ratna', 'Chathusloki', 'Aadi Uthiradam'],
