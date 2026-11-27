@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,6 +8,10 @@ import {
   Loader2,
   RotateCcw,
   CalendarRange,
+  CalendarPlus,
+  ExternalLink,
+  CheckCircle2,
+  X,
   Sparkles,
 } from 'lucide-react';
 import { LocationPreset } from '../types/panchangam';
@@ -21,6 +25,14 @@ import {
   getSamvatsaraStartYearForDate,
 } from '../utils/samvatsaraData';
 import { downloadSamvatsaraPdf } from '../utils/samvatsaraPdf';
+import {
+  CalendarExportScope,
+  CalendarExportTarget,
+  GOOGLE_CALENDAR_IMPORT_URL,
+  buildGoogleCalendarSingleDayUrl,
+  countSamvatsaraSpecialDays,
+  downloadSamvatsaraIcs,
+} from '../utils/samvatsaraCalendarExport';
 import {
   getTransliteratedSanskritVasara,
   getLocalizedSolarMonth,
@@ -55,6 +67,26 @@ const VIEW_LABELS: Record<
     exportPdf: string;
     exportingPdf: string;
     exportPdfTitle: string;
+    exportCalendar: string;
+    exportCalendarTitle: string;
+    exportCalendarDisabledTitle: string;
+    calendarModalTitle: string;
+    calendarTargetLabel: string;
+    calendarGoogle: string;
+    calendarGoogleDefault: string;
+    calendarApple: string;
+    calendarOutlook: string;
+    calendarScopeLabel: string;
+    calendarScopeAll: string;
+    calendarScopeSpecials: string;
+    calendarExportBtnGoogle: string;
+    calendarExportBtnIcs: string;
+    calendarExportedMsg: string;
+    calendarOpenGoogleImport: string;
+    calendarGoogleSteps: string;
+    calendarIcsSteps: string;
+    calendarQuickAddToday: string;
+    close: string;
     maasamsCount: string;
     daysCount: string;
     jumpToMaasam: string;
@@ -86,6 +118,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'Export PDF',
     exportingPdf: 'Generating PDF...',
     exportPdfTitle: 'Download full Samvatsara Panchangam as PDF (1 page per Maasam)',
+    exportCalendar: 'Export Calendar',
+    exportCalendarTitle: 'Export Samvatsara Panchangam to Google Calendar (or .ics)',
+    exportCalendarDisabledTitle:
+      'Calendar export is enabled only for the current or next Samvatsaram',
+    calendarModalTitle: 'Export Samvatsaram to Calendar',
+    calendarTargetLabel: 'Destination Calendar',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'Default',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / Other (.ics)',
+    calendarScopeLabel: 'Events to Export',
+    calendarScopeAll: 'Full Samvatsaram (All Days)',
+    calendarScopeSpecials: 'Special Observances & Festivals Only',
+    calendarExportBtnGoogle: 'Export for Google Calendar (.ics)',
+    calendarExportBtnIcs: 'Download Calendar File (.ics)',
+    calendarExportedMsg: 'Calendar file downloaded',
+    calendarOpenGoogleImport: 'Open Google Calendar Import',
+    calendarGoogleSteps:
+      'In Google Calendar Settings → Import & export, select the downloaded .ics file, choose your destination calendar, and click Import.',
+    calendarIcsSteps:
+      'Double-click or open the downloaded .ics file to import all Panchangam entries into your calendar app.',
+    calendarQuickAddToday: "Quick-add Today's Panchangam to Google Calendar",
+    close: 'Close',
     maasamsCount: '12 Maasams',
     daysCount: 'Days',
     jumpToMaasam: 'Jump to Maasam',
@@ -117,6 +172,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'PDF பதிவிறக்கம்',
     exportingPdf: 'PDF உருவாகிறது...',
     exportPdfTitle: 'முழு ஸம்வத்ஸர பஞ்சாங்கத்தை PDF ஆக பதிவிறக்கவும் (மாதத்திற்கு 1 பக்கம்)',
+    exportCalendar: 'காலெண்டர் ஏற்றுமதி',
+    exportCalendarTitle: 'ஸம்வத்ஸர பஞ்சாங்கத்தை Google Calendar-க்கு ஏற்றுமதி செய் (.ics)',
+    exportCalendarDisabledTitle:
+      'நடப்பு அல்லது அடுத்த ஸம்வத்ஸரத்திற்கு மட்டுமே காலெண்டர் ஏற்றுமதி இயங்கும்',
+    calendarModalTitle: 'ஸம்வத்ஸரத்தை காலெண்டருக்கு ஏற்றுமதி செய்',
+    calendarTargetLabel: 'காலெண்டர் தேர்வு',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'இயல்புநிலை',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / பிற (.ics)',
+    calendarScopeLabel: 'ஏற்றுமதி செய்யும் நாட்கள்',
+    calendarScopeAll: 'முழு ஸம்வத்ஸரம் (அனைத்து நாட்கள்)',
+    calendarScopeSpecials: 'விசேஷ தினங்கள் & பண்டிகைகள் மட்டும்',
+    calendarExportBtnGoogle: 'Google Calendar-க்கு பதிவிறக்கு (.ics)',
+    calendarExportBtnIcs: 'காலெண்டர் கோப்பு பதிவிறக்கு (.ics)',
+    calendarExportedMsg: 'காலெண்டர் கோப்பு பதிவிறக்கப்பட்டது',
+    calendarOpenGoogleImport: 'Google Calendar இறக்குமதியைத் திற',
+    calendarGoogleSteps:
+      'Google Calendar Settings → Import & export-இல் பதிவிறக்கிய .ics கோப்பைத் தேர்ந்தெடுத்து உங்கள் காலெண்டரில் Import செய்யவும்.',
+    calendarIcsSteps:
+      'பதிவிறக்கிய .ics கோப்பைத் திறந்து உங்கள் காலெண்டர் செயலியில் இணைக்கவும்.',
+    calendarQuickAddToday: 'இன்றைய பஞ்சாங்கத்தை மட்டும் Google Calendar-இல் சேர்',
+    close: 'மூடு',
     maasamsCount: '12 மாதங்கள்',
     daysCount: 'நாட்கள்',
     jumpToMaasam: 'மாதத்திற்குச் செல்ல',
@@ -148,6 +226,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'PDF निर्यातः',
     exportingPdf: 'PDF निर्मीयते...',
     exportPdfTitle: 'सम्पूर्णं संवत्सर-पञ्चाङ्गं PDF रूपेण प्राप्तुम् (प्रतिमासम् १ पृष्ठम्)',
+    exportCalendar: 'दिनदर्शिका-निर्यातः',
+    exportCalendarTitle: 'संवत्सर-पञ्चाङ्गं Google Calendar मध्ये निर्यातयतु (.ics)',
+    exportCalendarDisabledTitle:
+      'वर्तमान-अग्रिम-संवत्सरयोः कृते एव दिनदर्शिका-निर्यातः सक्रियः',
+    calendarModalTitle: 'संवत्सर-दिनदर्शिका-निर्यातः',
+    calendarTargetLabel: 'लक्ष्य-दिनदर्शिका',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'प्रमुखम्',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / अन्यत् (.ics)',
+    calendarScopeLabel: 'निर्यात-दिनानि',
+    calendarScopeAll: 'सम्पूर्ण-संवत्सरः (सर्वदिनानि)',
+    calendarScopeSpecials: 'विशेषदिनानि उत्सवाश्च केवलम्',
+    calendarExportBtnGoogle: 'Google Calendar कृते प्राप्तुम् (.ics)',
+    calendarExportBtnIcs: 'दिनदर्शिका-सञ्चिका (.ics)',
+    calendarExportedMsg: 'दिनदर्शिका-सञ्चिका प्राप्ता',
+    calendarOpenGoogleImport: 'Google Calendar आयातपृष्ठं उद्घाटयतु',
+    calendarGoogleSteps:
+      'Google Calendar Settings → Import & export मध्ये प्राप्तां .ics सञ्चिकां चित्वा Import नुदतु।',
+    calendarIcsSteps:
+      'प्राप्तां .ics सञ्चिकां उद्घाट्य स्वदिनदर्शिकायां योजयतु।',
+    calendarQuickAddToday: 'अद्यतन-पञ्चाङ्गं Google Calendar मध्ये योजयतु',
+    close: 'पिदधातु',
     maasamsCount: '१२ मासाः',
     daysCount: 'दिनानि',
     jumpToMaasam: 'मास-चयनम्',
@@ -179,6 +280,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'PDF డౌన్‌లోడ్',
     exportingPdf: 'PDF తయారవుతోంది...',
     exportPdfTitle: 'పూర్తి సంవత్సర పంచాంగాన్ని PDFగా డౌన్‌లోడ్ చేయండి (మాసానికి 1 పేజీ)',
+    exportCalendar: 'క్యాలెండర్ ఎగుమతి',
+    exportCalendarTitle: 'సంవత్సర పంచాంగాన్ని Google Calendarకు ఎగుమతి చేయండి (.ics)',
+    exportCalendarDisabledTitle:
+      'ప్రస్తుత లేదా తదుపరి సంవత్సరానికి మాత్రమే క్యాలెండర్ ఎగుమతి అందుబాటులో ఉంటుంది',
+    calendarModalTitle: 'సంవత్సరాన్ని క్యాలెండర్‌కు ఎగుమతి చేయండి',
+    calendarTargetLabel: 'క్యాలెండర్ ఎంపిక',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'డిఫాల్ట్',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / ఇతర (.ics)',
+    calendarScopeLabel: 'ఎగుమతి చేయాల్సిన రోజులు',
+    calendarScopeAll: 'పూర్తి సంవత్సరం (అన్ని రోజులు)',
+    calendarScopeSpecials: 'విశేష దినాలు & పండుగలు మాత్రమే',
+    calendarExportBtnGoogle: 'Google Calendar కోసం డౌన్‌లోడ్ (.ics)',
+    calendarExportBtnIcs: 'క్యాలెండర్ ఫైల్ డౌన్‌లోడ్ (.ics)',
+    calendarExportedMsg: 'క్యాలెండర్ ఫైల్ డౌన్‌లోడ్ అయింది',
+    calendarOpenGoogleImport: 'Google Calendar ఇంపోర్ట్ తెరవండి',
+    calendarGoogleSteps:
+      'Google Calendar Settings → Import & exportలో డౌన్‌లోడ్ చేసిన .ics ఫైల్‌ను ఎంచుకుని Import క్లిక్ చేయండి.',
+    calendarIcsSteps:
+      'డౌన్‌లోడ్ చేసిన .ics ఫైల్‌ను తెరిచి మీ క్యాలెండర్ యాప్‌లో జోడించండి.',
+    calendarQuickAddToday: 'నేటి పంచాంగాన్ని Google Calendarలో జోడించండి',
+    close: 'మూసివేయి',
     maasamsCount: '12 మాసాలు',
     daysCount: 'రోజులు',
     jumpToMaasam: 'మాసానికి వెళ్ళండి',
@@ -210,6 +334,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'PDF ಡೌನ್‌ಲೋಡ್',
     exportingPdf: 'PDF ರಚಿಸಲಾಗುತ್ತಿದೆ...',
     exportPdfTitle: 'ಪೂರ್ಣ ಸಂವತ್ಸರ ಪಂಚಾಂಗವನ್ನು PDF ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (ಮಾಸಕ್ಕೆ 1 ಪುಟ)',
+    exportCalendar: 'ಕ್ಯಾಲೆಂಡರ್ ರಫ್ತು',
+    exportCalendarTitle: 'ಸಂವತ್ಸರ ಪಂಚಾಂಗವನ್ನು Google Calendarಗೆ ರಫ್ತು ಮಾಡಿ (.ics)',
+    exportCalendarDisabledTitle:
+      'ಪ್ರಸ್ತುತ ಅಥವಾ ಮುಂದಿನ ಸಂವತ್ಸರಕ್ಕೆ ಮಾತ್ರ ಕ್ಯಾಲೆಂಡರ್ ರಫ್ತು ಲಭ್ಯವಿದೆ',
+    calendarModalTitle: 'ಸಂವತ್ಸರವನ್ನು ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ರಫ್ತು ಮಾಡಿ',
+    calendarTargetLabel: 'ಕ್ಯಾಲೆಂಡರ್ ಆಯ್ಕೆ',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'ಡೀಫಾಲ್ಟ್',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / ಇತರೆ (.ics)',
+    calendarScopeLabel: 'ರಫ್ತು ಮಾಡುವ ದಿನಗಳು',
+    calendarScopeAll: 'ಪೂರ್ಣ ಸಂವತ್ಸರ (ಎಲ್ಲಾ ದಿನಗಳು)',
+    calendarScopeSpecials: 'ವಿಶೇಷ ದಿನಗಳು & ಹಬ್ಬಗಳು ಮಾತ್ರ',
+    calendarExportBtnGoogle: 'Google Calendarಗಾಗಿ ಡೌನ್‌ಲೋಡ್ (.ics)',
+    calendarExportBtnIcs: 'ಕ್ಯಾಲೆಂಡರ್ ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ (.ics)',
+    calendarExportedMsg: 'ಕ್ಯಾಲೆಂಡರ್ ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ',
+    calendarOpenGoogleImport: 'Google Calendar ಆಮದು ತೆರೆಯಿರಿ',
+    calendarGoogleSteps:
+      'Google Calendar Settings → Import & exportನಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ .ics ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ Import ಕ್ಲಿಕ್ ಮಾಡಿ.',
+    calendarIcsSteps:
+      'ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ .ics ಫೈಲ್ ತೆರೆದು ನಿಮ್ಮ ಕ್ಯಾಲೆಂಡರ್ ಆ್ಯಪ್‌ಗೆ ಸೇರಿಸಿ.',
+    calendarQuickAddToday: 'ಇಂದಿನ ಪಂಚಾಂಗವನ್ನು Google Calendarಗೆ ಸೇರಿಸಿ',
+    close: 'ಮುಚ್ಚಿ',
     maasamsCount: '12 ಮಾಸಗಳು',
     daysCount: 'ದಿನಗಳು',
     jumpToMaasam: 'ಮಾಸಕ್ಕೆ ಹೋಗಿ',
@@ -241,6 +388,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'PDF ഡൗൺലോഡ്',
     exportingPdf: 'PDF തയ്യാറാക്കുന്നു...',
     exportPdfTitle: 'മുഴുവൻ സംവത്സര പഞ്ചാംഗവും PDF ആയി ഡൗൺലോഡ് ചെയ്യുക (മാസത്തിന് 1 പേജ്)',
+    exportCalendar: 'കലണ്ടർ എക്സ്പോർട്ട്',
+    exportCalendarTitle: 'സംവത്സര പഞ്ചാംഗം Google Calendar-ലേക്ക് എക്സ്പോർട്ട് ചെയ്യുക (.ics)',
+    exportCalendarDisabledTitle:
+      'നിലവിലെ അല്ലെങ്കിൽ അടുത്ത സംവത്സരത്തിന് മാത്രമേ കലണ്ടർ എക്സ്പോർട്ട് ലഭ്യമാകൂ',
+    calendarModalTitle: 'സംവത്സരം കലണ്ടറിലേക്ക് എക്സ്പോർട്ട് ചെയ്യുക',
+    calendarTargetLabel: 'കലണ്ടർ തിരഞ്ഞെടുക്കുക',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'ഡിഫോൾട്ട്',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / മറ്റുള്ളവ (.ics)',
+    calendarScopeLabel: 'ഉൾപ്പെടുത്തേണ്ട ദിവസങ്ങൾ',
+    calendarScopeAll: 'മുഴുവൻ സംവത്സരം (എല്ലാ ദിവസങ്ങളും)',
+    calendarScopeSpecials: 'വിശേഷ ദിവസങ്ങളും ഉത്സവങ്ങളും മാത്രം',
+    calendarExportBtnGoogle: 'Google Calendar-നായി ഡൗൺലോഡ് (.ics)',
+    calendarExportBtnIcs: 'കലണ്ടർ ഫയൽ ഡൗൺലോഡ് (.ics)',
+    calendarExportedMsg: 'കലണ്ടർ ഫയൽ ഡൗൺലോഡ് ചെയ്തു',
+    calendarOpenGoogleImport: 'Google Calendar ഇംപോർട്ട് തുറക്കുക',
+    calendarGoogleSteps:
+      'Google Calendar Settings → Import & export-ൽ ഡൗൺലോഡ് ചെയ്ത .ics ഫയൽ തിരഞ്ഞെടുത്ത് Import ക്ലിക്ക് ചെയ്യുക.',
+    calendarIcsSteps:
+      'ഡൗൺലോഡ് ചെയ്ത .ics ഫയൽ തുറന്ന് നിങ്ങളുടെ കലണ്ടർ ആപ്പിൽ ചേർക്കുക.',
+    calendarQuickAddToday: 'ഇന്നത്തെ പഞ്ചാംഗം Google Calendar-ൽ ചേർക്കുക',
+    close: 'അടയ്ക്കുക',
     maasamsCount: '12 മാസങ്ങൾ',
     daysCount: 'ദിവസങ്ങൾ',
     jumpToMaasam: 'മാസത്തിലേക്ക് പോകുക',
@@ -272,6 +442,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'PDF डाउनलोड',
     exportingPdf: 'PDF तयार होत आहे...',
     exportPdfTitle: 'संपूर्ण संवत्सर पंचांग PDF म्हणून डाउनलोड करा (प्रत्येक मासासाठी १ पृष्ठ)',
+    exportCalendar: 'कॅलेंडर निर्यात',
+    exportCalendarTitle: 'संवत्सर पंचांग Google Calendar वर निर्यात करा (.ics)',
+    exportCalendarDisabledTitle:
+      'कॅलेंडर निर्यात फक्त चालू किंवा पुढील संवत्सरासाठी उपलब्ध आहे',
+    calendarModalTitle: 'संवत्सर कॅलेंडरवर निर्यात करा',
+    calendarTargetLabel: 'कॅलेंडर निवडा',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'डिफॉल्ट',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / इतर (.ics)',
+    calendarScopeLabel: 'निर्यात करायचे दिवस',
+    calendarScopeAll: 'संपूर्ण संवत्सर (सर्व दिवस)',
+    calendarScopeSpecials: 'फक्त विशेष दिवस आणि सण',
+    calendarExportBtnGoogle: 'Google Calendar साठी डाउनलोड (.ics)',
+    calendarExportBtnIcs: 'कॅलेंडर फाइल डाउनलोड (.ics)',
+    calendarExportedMsg: 'कॅलेंडर फाइल डाउनलोड झाली',
+    calendarOpenGoogleImport: 'Google Calendar इंपोर्ट उघडा',
+    calendarGoogleSteps:
+      'Google Calendar Settings → Import & export मध्ये डाउनलोड केलेली .ics फाइल निवडून Import वर क्लिक करा.',
+    calendarIcsSteps:
+      'डाउनलोड केलेली .ics फाइल उघडून तुमच्या कॅलेंडर ॲपमध्ये जोडा.',
+    calendarQuickAddToday: 'आजचे पंचांग Google Calendar मध्ये जोडा',
+    close: 'बंद करा',
     maasamsCount: '१२ मास',
     daysCount: 'दिवस',
     jumpToMaasam: 'मासावर जा',
@@ -303,6 +496,29 @@ const VIEW_LABELS: Record<
     exportPdf: 'PDF ডাউনলোড',
     exportingPdf: 'PDF তৈরি হচ্ছে...',
     exportPdfTitle: 'সম্পূর্ণ সংবৎসর পঞ্জিকা PDF হিসেবে ডাউনলোড করুন (প্রতি মাসের জন্য ১ পৃষ্ঠা)',
+    exportCalendar: 'ক্যালেন্ডার এক্সপোর্ট',
+    exportCalendarTitle: 'সংবৎসর পঞ্জিকা Google Calendar-এ এক্সপোর্ট করুন (.ics)',
+    exportCalendarDisabledTitle:
+      'ক্যালেন্ডার এক্সপোর্ট কেবল বর্তমান বা পরবর্তী সংবৎসরের জন্য সক্রিয়',
+    calendarModalTitle: 'সংবৎসর ক্যালেন্ডারে এক্সপোর্ট করুন',
+    calendarTargetLabel: 'ক্যালেন্ডার নির্বাচন',
+    calendarGoogle: 'Google Calendar',
+    calendarGoogleDefault: 'ডিফল্ট',
+    calendarApple: 'Apple Calendar',
+    calendarOutlook: 'Outlook / অন্যান্য (.ics)',
+    calendarScopeLabel: 'এক্সপোর্ট করার দিন',
+    calendarScopeAll: 'সম্পূর্ণ সংবৎসর (সব দিন)',
+    calendarScopeSpecials: 'শুধুমাত্র বিশেষ দিন ও উৎসব',
+    calendarExportBtnGoogle: 'Google Calendar-এর জন্য ডাউনলোড (.ics)',
+    calendarExportBtnIcs: 'ক্যালেন্ডার ফাইল ডাউনলোড (.ics)',
+    calendarExportedMsg: 'ক্যালেন্ডার ফাইল ডাউনলোড হয়েছে',
+    calendarOpenGoogleImport: 'Google Calendar ইমপোর্ট খুলুন',
+    calendarGoogleSteps:
+      'Google Calendar Settings → Import & export-এ ডাউনলোড করা .ics ফাইলটি নির্বাচন করে Import ক্লিক করুন।',
+    calendarIcsSteps:
+      'ডাউনলোড করা .ics ফাইলটি খুলে আপনার ক্যালেন্ডার অ্যাপে যুক্ত করুন।',
+    calendarQuickAddToday: 'আজকের পঞ্জিকা Google Calendar-এ যুক্ত করুন',
+    close: 'বন্ধ করুন',
     maasamsCount: '১২ মাস',
     daysCount: 'দিন',
     jumpToMaasam: 'মাসে যান',
@@ -366,8 +582,56 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
     [dataset.startYear, dataset.endYear, currentLocation, language, shraddhamRev]
   );
 
+  const currentSamvatsaraStartYear = useMemo(
+    () =>
+      getSamvatsaraStartYearForDate(
+        new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+        currentLocation
+      ),
+    [today.getFullYear(), today.getMonth(), today.getDate(), currentLocation]
+  );
+
+  const isCalendarExportAllowed =
+    samvatsaraStartYear === currentSamvatsaraStartYear ||
+    samvatsaraStartYear === currentSamvatsaraStartYear + 1;
+
+  const specialDaysCount = useMemo(
+    () => countSamvatsaraSpecialDays(dataset, language, specialsByDate),
+    [dataset, language, specialsByDate]
+  );
+
+  const todayRow = useMemo(() => {
+    for (const maasam of dataset.maasams) {
+      for (const row of maasam.rows) {
+        if (
+          row.dateObj.getFullYear() === today.getFullYear() &&
+          row.dateObj.getMonth() === today.getMonth() &&
+          row.dayNum === today.getDate()
+        ) {
+          return row;
+        }
+      }
+    }
+    return null;
+  }, [dataset, today.getFullYear(), today.getMonth(), today.getDate()]);
+
   const [collapsedMaasams, setCollapsedMaasams] = useState<Record<number, boolean>>({});
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
+  const [isCalendarModalOpen, setIsCalendarModalOpen] = useState<boolean>(false);
+  const [calendarTarget, setCalendarTarget] = useState<CalendarExportTarget>('google');
+  const [calendarScope, setCalendarScope] = useState<CalendarExportScope>('all');
+  const [exportedCalendarResult, setExportedCalendarResult] = useState<{
+    fileName: string;
+    eventCount: number;
+    target: CalendarExportTarget;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isCalendarExportAllowed && isCalendarModalOpen) {
+      setIsCalendarModalOpen(false);
+    }
+    setExportedCalendarResult(null);
+  }, [samvatsaraStartYear, isCalendarExportAllowed, isCalendarModalOpen]);
 
   const handleSelectSamvatsaraYear = (targetStartYear: number) => {
     const safeYr =
@@ -420,6 +684,40 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
       }
     }, 25);
   };
+
+  const handleOpenCalendarModal = () => {
+    if (!isCalendarExportAllowed) return;
+    setCalendarTarget('google');
+    setExportedCalendarResult(null);
+    setIsCalendarModalOpen(true);
+  };
+
+  const handleRunCalendarExport = () => {
+    if (!isCalendarExportAllowed) return;
+    const result = downloadSamvatsaraIcs(
+      dataset,
+      currentLocation,
+      language,
+      specialsByDate,
+      calendarScope
+    );
+    setExportedCalendarResult({
+      fileName: result.fileName,
+      eventCount: result.eventCount,
+      target: calendarTarget,
+    });
+  };
+
+  const googleQuickAddTodayUrl = useMemo(() => {
+    if (!todayRow) return null;
+    return buildGoogleCalendarSingleDayUrl(
+      dataset,
+      todayRow,
+      currentLocation,
+      language,
+      specialsByDate
+    );
+  }, [dataset, todayRow, currentLocation, language, specialsByDate]);
 
   const yearOptions = getYearOptions(samvatsaraStartYear);
   const localizedSamvatsaraName = getLocalizedSamvatsara(
@@ -502,6 +800,26 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
             className="px-2.5 py-1.5 rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#F7F3EE] text-xs font-medium text-[#5C554E] hover:text-[#2C2723] transition-colors cursor-pointer"
           >
             {allCollapsed ? labels.expandAll : labels.collapseAll}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenCalendarModal}
+            disabled={!isCalendarExportAllowed}
+            title={
+              isCalendarExportAllowed
+                ? labels.exportCalendarTitle
+                : labels.exportCalendarDisabledTitle
+            }
+            aria-label={
+              isCalendarExportAllowed
+                ? labels.exportCalendarTitle
+                : labels.exportCalendarDisabledTitle
+            }
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2C6E49] bg-[#2C6E49] hover:bg-[#22573A] disabled:bg-[#D8D1C7] disabled:border-[#CFC7BC] disabled:text-[#7D746B] disabled:cursor-not-allowed text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+          >
+            <CalendarPlus className="w-4 h-4 shrink-0" />
+            <span>{labels.exportCalendar}</span>
           </button>
 
           <button
@@ -906,6 +1224,244 @@ export const SamvatsaraPanchangamView: React.FC<SamvatsaraPanchangamViewProps> =
           );
         })}
       </div>
+      {/* Export to Calendar Modal (defaults to Google Calendar) */}
+      {isCalendarModalOpen && isCalendarExportAllowed && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-4"
+          onClick={() => setIsCalendarModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="samvatsara-calendar-export-title"
+        >
+          <div
+            className="w-full max-w-md rounded-xl bg-white border border-[#E2D6C8] shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="bg-linear-to-r from-[#FAF3ED] via-[#FDFBF8] to-[#FAF3ED] px-4 py-3 border-b border-[#E8DFD3] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <CalendarPlus className="w-4 h-4 text-[#2C6E49] shrink-0" />
+                <div className="min-w-0">
+                  <h3
+                    id="samvatsara-calendar-export-title"
+                    className="text-sm font-bold text-[#2C2723] truncate"
+                  >
+                    {labels.calendarModalTitle}
+                  </h3>
+                  <p className="text-[11px] text-[#70675E] truncate">
+                    {samvatsaraDisplayTitle} ({dataset.startYear}–{dataset.endYear}) •{' '}
+                    {localizedLocation}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCalendarModalOpen(false)}
+                className="p-1 rounded-md text-[#70675E] hover:text-[#2C2723] hover:bg-[#EFE7DC] transition-colors cursor-pointer"
+                aria-label={labels.close}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-4 space-y-4">
+              {/* Target Calendar Selector (defaults to Google Calendar) */}
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C5248] block mb-2">
+                  {labels.calendarTargetLabel}
+                </span>
+                <div className="grid grid-cols-1 gap-2">
+                  {(
+                    [
+                      {
+                        id: 'google' as CalendarExportTarget,
+                        label: labels.calendarGoogle,
+                        badge: labels.calendarGoogleDefault,
+                      },
+                      {
+                        id: 'apple' as CalendarExportTarget,
+                        label: labels.calendarApple,
+                        badge: '.ics',
+                      },
+                      {
+                        id: 'outlook' as CalendarExportTarget,
+                        label: labels.calendarOutlook,
+                        badge: '.ics',
+                      },
+                    ]
+                  ).map((opt) => {
+                    const selected = calendarTarget === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setCalendarTarget(opt.id);
+                          setExportedCalendarResult(null);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-xs font-semibold transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#EFF8F1] border-[#2C6E49] text-[#14532D]'
+                            : 'bg-white border-[#DDD5C9] text-[#2C2723] hover:bg-[#FAF7F2]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span
+                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                              selected
+                                ? 'border-[#2C6E49] bg-[#2C6E49]'
+                                : 'border-[#B8AEA2] bg-white'
+                            }`}
+                          >
+                            {selected && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                            )}
+                          </span>
+                          <span>{opt.label}</span>
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                            opt.id === 'google'
+                              ? 'bg-[#D4EEDC] text-[#1B5E20]'
+                              : 'bg-[#F3EEE6] text-[#70675E]'
+                          }`}
+                        >
+                          {opt.badge}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Scope Selector */}
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C5248] block mb-2">
+                  {labels.calendarScopeLabel}
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCalendarScope('all');
+                      setExportedCalendarResult(null);
+                    }}
+                    className={`px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                      calendarScope === 'all'
+                        ? 'bg-[#FFF5EC] border-[#C15F3D] text-[#8B3216]'
+                        : 'bg-white border-[#DDD5C9] text-[#2C2723] hover:bg-[#FAF7F2]'
+                    }`}
+                  >
+                    <span className="text-xs font-semibold block">
+                      {labels.calendarScopeAll}
+                    </span>
+                    <span className="text-[11px] text-[#70675E] block mt-0.5">
+                      {dataset.totalDays} {labels.daysCount}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCalendarScope('specials');
+                      setExportedCalendarResult(null);
+                    }}
+                    className={`px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                      calendarScope === 'specials'
+                        ? 'bg-[#FFF5EC] border-[#C15F3D] text-[#8B3216]'
+                        : 'bg-white border-[#DDD5C9] text-[#2C2723] hover:bg-[#FAF7F2]'
+                    }`}
+                  >
+                    <span className="text-xs font-semibold block">
+                      {labels.calendarScopeSpecials}
+                    </span>
+                    <span className="text-[11px] text-[#70675E] block mt-0.5">
+                      {specialDaysCount} {labels.daysCount}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Primary Export Action */}
+              <div className="pt-1 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={handleRunCalendarExport}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#2C6E49] hover:bg-[#22573A] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                >
+                  <CalendarPlus className="w-4 h-4 shrink-0" />
+                  <span>
+                    {calendarTarget === 'google'
+                      ? labels.calendarExportBtnGoogle
+                      : labels.calendarExportBtnIcs}
+                  </span>
+                </button>
+
+                {/* Post-export confirmation & Google Calendar import handoff */}
+                {exportedCalendarResult && (
+                  <div className="rounded-lg border border-[#A7D7B8] bg-[#EFF8F1] p-3 space-y-2 text-xs text-[#14532D]">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#1B5E20] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <p className="font-bold">
+                          {labels.calendarExportedMsg} ({exportedCalendarResult.eventCount}{' '}
+                          {labels.daysCount})
+                        </p>
+                        <p className="text-[11px] font-mono text-[#2C5E3B] break-all mt-0.5">
+                          {exportedCalendarResult.fileName}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-[#224B2E]">
+                      {exportedCalendarResult.target === 'google'
+                        ? labels.calendarGoogleSteps
+                        : labels.calendarIcsSteps}
+                    </p>
+                    {exportedCalendarResult.target === 'google' && (
+                      <a
+                        href={GOOGLE_CALENDAR_IMPORT_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1B5E20] hover:bg-[#144718] text-white text-xs font-semibold transition-colors"
+                      >
+                        <span>{labels.calendarOpenGoogleImport}</span>
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {/* Direct Google Calendar Import + Today Quick-Add helper links */}
+                {calendarTarget === 'google' && !exportedCalendarResult && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#5C5248]">
+                    <a
+                      href={GOOGLE_CALENDAR_IMPORT_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#2C6E49] hover:underline"
+                    >
+                      <span>{labels.calendarOpenGoogleImport}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                    {googleQuickAddTodayUrl && (
+                      <a
+                        href={googleQuickAddTodayUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#C15F3D] hover:underline"
+                      >
+                        <span>{labels.calendarQuickAddToday}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

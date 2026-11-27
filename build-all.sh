@@ -4,11 +4,11 @@
 # Sri Vaishnava Panchangam — Master All-in-One Multiplatform Builder
 #
 # Generates and collects all production distribution packages into:
-#   /Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput
+#   <GeminiPanch>/DoNotDelete/buildoutput
 #
 # Targets built:
 #   1. Android App Bundle (.aab) with auto-incremented versionCode & versionName,
-#      signed with pachangamkey.jks and verified with Google Play SHA1 fingerprint.
+#      signed with your keystore in <GeminiPanch>/DoNotDelete and verified with Google Play SHA1.
 #   2. macOS Intel x64 (.dmg)
 #   3. macOS Apple Silicon arm64 (.dmg)
 #   4. macOS Universal 2 (.dmg)
@@ -36,29 +36,23 @@ RESET="\033[0m"
 
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
-echo "    🕉️  Sri Vaishnava Panchangam — Master Release Builder (App Version 2.0.g)"
+echo "    🕉️  Sri Vaishnava Panchangam — Master Release Builder (App Version 2.1.14)"
 echo "    Target: Android AAB + macOS DMGs (x64, arm64, universal)"
 echo "            + MAS Transporter PKGs (universal, arm64)"
 echo "========================================================================"
 echo -e "${RESET}"
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
 
-# Destination directory requested by user
-OUTPUT_DIR="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput"
+# Portable destination directory under <GeminiPanch>/DoNotDelete/buildoutput
+OUTPUT_DIR="$BUILD_OUTPUT_DIR"
+CUSTOM_OUT_DIR=""
 
-# Keystore configuration (prioritizing panchkeyv3.jks)
-KEYSTORE_BASE="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete"
-if [ -f "$KEYSTORE_BASE/panchkeyv3.jks" ]; then
-    KEYSTORE_PATH="$KEYSTORE_BASE/panchkeyv3.jks"
-elif [ -f "$KEYSTORE_BASE/panchangamkey.jks" ]; then
-    KEYSTORE_PATH="$KEYSTORE_BASE/panchangamkey.jks"
-elif [ -f "$KEYSTORE_BASE/pachangamkey.jks" ]; then
-    KEYSTORE_PATH="$KEYSTORE_BASE/pachangamkey.jks"
-else
-    KEYSTORE_PATH="$KEYSTORE_BASE/panchkeyv3.jks"
-fi
+# Keystore configuration resolved dynamically from <GeminiPanch>/DoNotDelete
+KEYSTORE_PATH="$(resolve_android_keystore)"
 
 KEYSTORE_PASS="nimqu3-nygvur-seXgot"
 KEY_ALIAS="key0"
@@ -77,7 +71,7 @@ while [[ "$#" -gt 0 ]]; do
         --only-mac) ONLY_MAC=true; shift ;;
         --code) MANUAL_CODE="$2"; shift 2 ;;
         --name) MANUAL_NAME="$2"; shift 2 ;;
-        --out-dir) OUTPUT_DIR="$2"; shift 2 ;;
+        --out-dir) CUSTOM_OUT_DIR="$2"; shift 2 ;;
         --help|-h)
             echo "Usage: ./build-all.sh [options]"
             echo ""
@@ -98,9 +92,15 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+if [ -n "$CUSTOM_OUT_DIR" ]; then
+    OUTPUT_DIR="$(resolve_user_path "$CUSTOM_OUT_DIR")"
+    BUILD_OUTPUT_DIR="$OUTPUT_DIR"
+    export BUILD_OUTPUT_DIR
+fi
+
 # Ensure output directory exists
 mkdir -p "$OUTPUT_DIR"
-echo -e "📁 Output directory: ${BOLD}$OUTPUT_DIR${RESET}\n"
+print_resolved_dirs
 
 # Ensure Entitlement files exist in build/
 mkdir -p build
@@ -163,15 +163,11 @@ if [ ! -s "build/entitlements.mac.plist" ]; then
 EOF
 fi
 
-# Ensure node_modules exists, otherwise install dependencies
-if [ ! -d "node_modules" ] || ! npx --no-install vite --version &>/dev/null; then
-    echo -e "${YELLOW}📦 node_modules / vite not found. Installing project dependencies (npm install)...${RESET}"
-    npm install
-fi
+# Ensure node_modules exists, otherwise install dependencies portably
+ensure_npm_dependencies
 
-if [ ! -d "node_modules/electron" ]; then
-    echo -e "${YELLOW}📦 Installing electron dependency for macOS packaging...${RESET}"
-    npm install --save-dev electron@34.2.0 electron-builder@25.1.8
+if [ "$ONLY_ANDROID" = false ]; then
+    ensure_electron_dependencies
 fi
 
 # Ensure all multi-platform icons (ICNS, ICO, PNG) are created & verified
@@ -249,6 +245,10 @@ if [ "$ONLY_MAC" = false ]; then
     echo -e "${CORAL}${BOLD}[1/6] Building Android Signed App Bundle (.aab)${RESET}"
     echo -e "${CORAL}${BOLD}========================================================================${RESET}"
 
+    # Ensure Java & Android SDK are configured on this machine
+    ensure_java_env
+    ensure_android_sdk
+
     # Step 0: Validate Keystore with Google Play SHA1
     echo -e "${BLUE}🔍 Inspecting and validating release keystore against Google Play expected key...${RESET}"
     node scripts/inspect-keystores.cjs
@@ -290,7 +290,7 @@ if [ "$ONLY_MAC" = false ]; then
         if [ -f "$VERSION_FILE" ]; then
             SAVED_NAME=$(grep -E '^VERSION_NAME=' "$VERSION_FILE" | cut -d '=' -f 2 | tr -d '[:space:]' || true)
         fi
-        NEXT_NAME="${SAVED_NAME:-2.0.g}"
+        NEXT_NAME="${SAVED_NAME:-2.1.14}"
     fi
 
     echo "VERSION_CODE=$NEXT_CODE" > "$VERSION_FILE"
@@ -299,10 +299,12 @@ if [ "$ONLY_MAC" = false ]; then
     echo -e "🚀 Version Code: ${BOLD}$NEXT_CODE${RESET} | Version Name: ${BOLD}$NEXT_NAME${RESET}"
 
     # Sync Capacitor Android
+    ensure_capacitor_android
     if [ ! -d "android" ]; then
         npx cap add android
     fi
     npx cap sync android
+    write_android_local_properties
 
     # Copy release keystore to android/app/release-key.jks to eliminate path spaces
     mkdir -p "$ROOT_DIR/android/app"

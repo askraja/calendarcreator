@@ -1,12 +1,74 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { spawnSync } = require('child_process');
+
+const { resolveGeminiPanchPaths } = require('./resolve-gemini-panch.cjs');
 
 const EXPECTED_SHA1 = "57:19:A1:5A:77:DF:17:7B:BB:5C:F9:B3:65:30:F8:13:70:63:40:B7".toUpperCase().trim();
 const WRONG_DEBUG_SHA1 = "FD:E8:A4:2C:DF:15:04:66:2E:C4:FB:32:B5:4C:2B:33:FF:68:63:6A".toUpperCase().trim();
 
-// Specific keystore requested by user
-const PRIMARY_KEYSTORE = "/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/panchkeyv3.jks";
+const { rootDir, homeDir, geminiPanchDir, doNotDeleteDir } = resolveGeminiPanchPaths();
+
+function isWorkingKeytool(binPath) {
+  try {
+    const res = spawnSync(binPath, ['-help'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    if (res.error) return false;
+    const combined = `${res.stdout || ''}\n${res.stderr || ''}`;
+    if (combined.includes('Unable to locate a Java Runtime')) return false;
+    return res.status === 0 || combined.includes('Key and Certificate Management Tool') || combined.includes('-list');
+  } catch (e) {
+    return false;
+  }
+}
+
+function resolveKeytoolBinary() {
+  const candidates = [];
+  if (process.env.JAVA_HOME) {
+    candidates.push(path.join(process.env.JAVA_HOME, 'bin', 'keytool'));
+  }
+  candidates.push('keytool');
+
+  const jdkHomes = [
+    '/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home',
+    '/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home',
+    '/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home',
+    '/usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home',
+    '/usr/local/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home',
+    '/usr/local/opt/openjdk/libexec/openjdk.jdk/Contents/Home',
+    '/Applications/Android Studio.app/Contents/jbr/Contents/Home',
+    path.join(homeDir, 'Applications', 'Android Studio.app', 'Contents', 'jbr', 'Contents', 'Home')
+  ];
+
+  // Also scan /Library/Java/JavaVirtualMachines on macOS
+  const jvmBase = '/Library/Java/JavaVirtualMachines';
+  if (fs.existsSync(jvmBase)) {
+    try {
+      for (const entry of fs.readdirSync(jvmBase)) {
+        jdkHomes.push(path.join(jvmBase, entry, 'Contents', 'Home'));
+      }
+    } catch (e) {}
+  }
+
+  for (const h of jdkHomes) {
+    const kt = path.join(h, 'bin', 'keytool');
+    if (fs.existsSync(kt)) candidates.push(kt);
+  }
+
+  for (const bin of candidates) {
+    if (isWorkingKeytool(bin)) {
+      return bin;
+    }
+  }
+  return null;
+}
+
+const KEYTOOL_BIN = resolveKeytoolBinary();
+
+// Primary keystore inside <GeminiPanch>/DoNotDelete
+const PREFERRED_KEYSTORE_NAMES = ["panchkeyv3.jks", "panchangamkey.jks", "pachangamkey.jks"];
+const PRIMARY_KEYSTORE =
+  PREFERRED_KEYSTORE_NAMES.map(name => path.join(doNotDeleteDir, name)).find(p => fs.existsSync(p)) ||
+  path.join(doNotDeleteDir, "panchkeyv3.jks");
 
 // Parse CLI flags
 const args = process.argv.slice(2);
@@ -17,19 +79,20 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--force' || args[i] === '--allow-mismatch') {
     allowMismatch = true;
   } else if (!args[i].startsWith('-') && !customKeystore) {
-    customKeystore = args[i];
+    customKeystore = path.resolve(args[i]);
   }
 }
 
 const candidateDirs = [
-  "/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete",
-  "/Users/rkrishnasamy/Personal Files/coding/GeminiPanch",
-  path.resolve(__dirname, '..'),
-  path.resolve(__dirname, '../android'),
-  path.resolve(process.env.HOME || '', '.android')
+  doNotDeleteDir,
+  geminiPanchDir,
+  rootDir,
+  path.join(rootDir, 'android'),
+  path.resolve(homeDir, '.android')
 ];
 
 const passwords = [
+  ...(process.env.KEYSTORE_PASS ? [process.env.KEYSTORE_PASS] : []),
   "nimqu3-nygvur-seXgot",
   "android",
   "panchangam",
@@ -39,9 +102,21 @@ const passwords = [
 
 console.log("========================================================================");
 console.log("   🔍 Android Keystore Diagnostic & Matching Tool");
-console.log("   Primary Keystore Target: " + PRIMARY_KEYSTORE);
+console.log("   GeminiPanch Base Dir:     " + geminiPanchDir);
+console.log("   DoNotDelete Directory:    " + doNotDeleteDir);
+console.log("   Primary Keystore Target:  " + PRIMARY_KEYSTORE);
 console.log("   Google Play Expected SHA1: " + EXPECTED_SHA1);
+console.log("   Keytool Binary:           " + (KEYTOOL_BIN || "NOT FOUND (Java JDK missing)"));
 console.log("========================================================================\n");
+
+if (!KEYTOOL_BIN) {
+  console.error("❌ CRITICAL: No working Java 'keytool' runtime was found on this machine.");
+  console.error("   On macOS, /usr/bin/keytool is a stub that fails until a JDK (17 or 21) is installed.");
+  console.error("   Install OpenJDK 17 via Homebrew:");
+  console.error("     brew install openjdk@17");
+  console.error("     sudo ln -sfn /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-17.jdk");
+  process.exit(1);
+}
 
 function findKeystoreFiles() {
   const found = [];
@@ -95,10 +170,21 @@ const report = [];
 
 for (const filePath of files) {
   let inspected = false;
+  let lastError = "";
+  let fileSize = -1;
+  try {
+    fileSize = fs.statSync(filePath).size;
+  } catch (e) {}
+
   for (const pass of passwords) {
-    try {
-      const cmd = `keytool -list -v -keystore "${filePath}" -storepass "${pass}"`;
-      const output = execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const res = spawnSync(
+      KEYTOOL_BIN,
+      ['-J-Duser.language=en', '-list', '-v', '-keystore', filePath, '-storepass', pass],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+    );
+
+    if (res.status === 0 && res.stdout) {
+      const output = res.stdout;
       inspected = true;
 
       // Parse aliases and certificate fingerprints
@@ -139,12 +225,24 @@ for (const filePath of files) {
         report.push({ file: filePath, alias, sha1, sha256, pass, status });
       }
       break;
-    } catch (err) {
-      // password failed or invalid keystore format
+    } else if (!lastError) {
+      const errText = ((res.stderr || '') + '\n' + (res.stdout || '')).trim();
+      const firstLine = errText.split('\n').find(l => l.trim().length > 0) || (res.error ? res.error.message : '');
+      lastError = firstLine;
     }
   }
   if (!inspected) {
-    report.push({ file: filePath, alias: "N/A", sha1: "N/A", sha256: "N/A", pass: "Unknown", status: "⚠️ Password invalid or cannot read" });
+    const detail = fileSize === 0
+      ? "File is 0 bytes (empty or not yet downloaded from cloud sync)"
+      : (lastError || "Password invalid or cannot read");
+    report.push({
+      file: filePath,
+      alias: "N/A",
+      sha1: "N/A",
+      sha256: "N/A",
+      pass: "Unknown",
+      status: `⚠️ ${detail}`
+    });
   }
 }
 
@@ -162,7 +260,6 @@ for (const r of report) {
 }
 console.log("\n------------------------------------------------------------------------");
 
-const rootDir = path.resolve(__dirname, '..');
 const appDir = path.join(rootDir, 'android/app');
 
 function finalizeConfig(chosenKeystore, chosenAlias, chosenPass, chosenSha1) {

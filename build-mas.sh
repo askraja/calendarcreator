@@ -23,11 +23,13 @@ RESET="\033[0m"
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
 echo "    🍏 Sri Vaishnava Panchangam — Mac App Store Builder"
-echo "           App Version: 2.0.g (Bundle: 2.0.0) | Mac App Store (.pkg)"
+echo "           App Version: 2.1.14 (Bundle: 2.0.0) | Mac App Store (.pkg)"
 echo "========================================================================"
 echo -e "${RESET}"
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
 
 ARCH="universal"
@@ -41,6 +43,10 @@ while [[ "$#" -gt 0 ]]; do
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
+
+print_resolved_dirs
+ensure_npm_dependencies
+ensure_electron_dependencies
 
 # 1. Compile Web Distribution
 echo -e "${BLUE}[1/4] Compiling web distribution...${RESET}"
@@ -145,13 +151,23 @@ if [ -n "$MAS_APP" ] && [ -d "$MAS_APP" ]; then
     bash "$ROOT_DIR/scripts/package-mas-pkg.sh" "$MAS_APP" "$OUTPUT_PKG" "$INSTALLER_ID" || true
 fi
 
+PKG_FILE=$(find release -maxdepth 1 -name "*.pkg" | head -n 1)
+if [ -n "$PKG_FILE" ] && [ -f "$PKG_FILE" ]; then
+    mkdir -p "$BUILD_OUTPUT_DIR" 2>/dev/null || true
+    cp -f "$PKG_FILE" "$BUILD_OUTPUT_DIR/SriVaishnavaPanchangam-MAS-${ARCH}.pkg" 2>/dev/null || true
+    cp -f "$PKG_FILE" "$BUILD_OUTPUT_DIR/" 2>/dev/null || true
+fi
+
 echo -e "${GREEN}${BOLD}"
 echo "========================================================================"
-echo "    🎉 Mac App Store Package Compiled in release/!"
+echo "    🎉 Mac App Store Package Compiled!"
 echo "========================================================================"
 echo -e "${RESET}"
+echo -e "📁 Local release folder: ${BOLD}$ROOT_DIR/release/${RESET}"
+echo -e "📁 Build output folder:  ${BOLD}$BUILD_OUTPUT_DIR${RESET}"
+echo ""
 echo "To upload to App Store Connect:"
 echo "  1. Download the Apple 'Transporter' app from the Mac App Store"
-echo "  2. Drag and drop the generated .pkg file from release/"
+echo "  2. Drag and drop the generated .pkg file from $BUILD_OUTPUT_DIR/"
 echo "  3. Click 'Deliver'"
 echo "========================================================================"

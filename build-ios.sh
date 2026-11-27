@@ -30,11 +30,13 @@ RESET="\033[0m"
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
 echo "    🍎 Sri Vaishnava Panchangam — Apple iOS & iPadOS App Store Pipeline"
-echo "           App Version: 2.0.g (Bundle: 2.0.0) | Universal iPhone & iPad"
+echo "           App Version: 2.1.14 (Bundle: 2.0.0) | Universal iPhone & iPad"
 echo "========================================================================"
 echo -e "${RESET}"
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
 
 OPEN_XCODE=false
@@ -56,12 +58,15 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+print_resolved_dirs
+
 # 1. Environment Verification
 echo -e "${BLUE}[1/6] Checking Apple build environment...${RESET}"
 if [[ "$OSTYPE" != "darwin"* ]]; then
     echo -e "${YELLOW}⚠️  Note: Full iOS/iPadOS compilation requires macOS with Xcode.${RESET}"
     echo "   (Pre-flight asset compilation and project sync will continue normally)."
 fi
+ensure_npm_dependencies
 
 # 2. Compile Web Assets
 echo -e "${BLUE}[2/6] Compiling production web bundle (Vite)...${RESET}"
@@ -73,6 +78,7 @@ node scripts/generate-apple-store-assets.cjs
 
 # 4. Initialize / Sync Capacitor iOS Platform
 echo -e "${BLUE}[4/6] Initializing & syncing Capacitor iOS platform...${RESET}"
+ensure_capacitor_ios
 if [ ! -d "ios" ]; then
     echo "Creating iOS platform project (Universal iPhone + iPad)..."
     npx cap add ios
@@ -127,7 +133,13 @@ if [ "$BUILD_ARCHIVE" = true ]; then
         CODE_SIGNING_ALLOWED=YES
     
     cd "$ROOT_DIR"
+    mkdir -p "$BUILD_OUTPUT_DIR" 2>/dev/null || true
+    if [ -d "$ARCHIVE_PATH" ]; then
+        rm -rf "$BUILD_OUTPUT_DIR/SriVaishnavaPanchangam.xcarchive" 2>/dev/null || true
+        cp -R "$ARCHIVE_PATH" "$BUILD_OUTPUT_DIR/SriVaishnavaPanchangam.xcarchive" 2>/dev/null || true
+    fi
     echo -e "${GREEN}✓ Production archive created at: $ARCHIVE_PATH${RESET}"
+    echo -e "${GREEN}✓ Also copied to: $BUILD_OUTPUT_DIR/SriVaishnavaPanchangam.xcarchive${RESET}"
     echo "You can now open this archive in Xcode Organizer (Window -> Organizer) to Distribute App."
 elif [ "$OPEN_XCODE" = true ]; then
     echo -e "${BLUE}[6/6] Opening project in Xcode...${RESET}"

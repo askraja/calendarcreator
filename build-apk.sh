@@ -64,56 +64,48 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
+
+if [ -n "$CUSTOM_KEYSTORE" ]; then
+    CUSTOM_KEYSTORE="$(resolve_user_path "$CUSTOM_KEYSTORE")"
+fi
+
+print_resolved_dirs
 
 # 1. Verify Java Environment
 echo -e "${BLUE}[1/6] Verifying Java development environment...${RESET}"
-if ! command -v java &> /dev/null; then
-    echo -e "${CORAL}❌ Java (JDK 17 or 21) is required to compile Android apps via CLI.${RESET}"
-    echo "To install via Homebrew on macOS, run:"
-    echo "  brew install openjdk@17"
-    echo "  sudo ln -sfn /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-17.jdk"
-    exit 1
-fi
+ensure_java_env
 echo -e "✓ Java runtime: ${BOLD}$(java -version 2>&1 | head -n 1)${RESET}"
 
-# 2. Check Android SDK on macOS
+# 2. Check Android SDK (macOS & Linux)
 echo -e "\n${BLUE}[2/6] Detecting Android SDK...${RESET}"
-if [ -z "$ANDROID_HOME" ] && [ -z "$ANDROID_SDK_ROOT" ]; then
-    DEFAULT_SDK="$HOME/Library/Android/sdk"
-    BREW_SDK="/opt/homebrew/share/android-commandlinetools"
-    if [ -d "$DEFAULT_SDK" ]; then
-        export ANDROID_HOME="$DEFAULT_SDK"
-        export ANDROID_SDK_ROOT="$DEFAULT_SDK"
-        echo "✓ Auto-detected Android SDK at standard macOS location: $ANDROID_HOME"
-    elif [ -d "$BREW_SDK" ]; then
-        export ANDROID_HOME="$BREW_SDK"
-        export ANDROID_SDK_ROOT="$BREW_SDK"
-        echo "✓ Auto-detected Homebrew Android SDK at: $ANDROID_HOME"
-    fi
-fi
+ensure_android_sdk
 
-if [ -n "$ANDROID_HOME" ]; then
+if [ -n "${ANDROID_HOME:-}" ]; then
     echo -e "✓ ANDROID_HOME: ${BOLD}$ANDROID_HOME${RESET}"
-    export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin"
 else
     echo -e "${YELLOW}⚠️  Warning: ANDROID_HOME environment variable is not set.${RESET}"
     echo "If gradle fails, ensure Android SDK is installed or set: export ANDROID_HOME=~/Library/Android/sdk"
 fi
 
-# 3. Compile Web Assets & Master Icons
+# 3. Ensure Node Dependencies & Compile Web Assets & Master Icons
 echo -e "\n${BLUE}[3/6] Compiling Vite web application & master iconsets...${RESET}"
+ensure_npm_dependencies
 npm run build
 
 # 4. Ensure Capacitor Android platform is present
 echo -e "\n${BLUE}[4/6] Synchronizing Capacitor Android native platform...${RESET}"
+ensure_capacitor_android
 if [ ! -d "android" ]; then
     echo "Initializing Android native platform for the first time..."
     npx cap add android
 fi
 
 npx cap sync android
+write_android_local_properties
 
 # 5. Inject & Map Complete Android Adaptive Icons & Version Metadata
 echo -e "\n${BLUE}[5/6] Managing Android version code & mapping adaptive icons...${RESET}"
@@ -143,7 +135,7 @@ else
     if [ -f "$VERSION_FILE" ]; then
         SAVED_NAME=$(grep -E '^VERSION_NAME=' "$VERSION_FILE" | cut -d '=' -f 2 | tr -d '[:space:]' || true)
     fi
-    NEXT_NAME="${SAVED_NAME:-2.0.g}"
+    NEXT_NAME="${SAVED_NAME:-2.1.14}"
 fi
 
 echo "VERSION_CODE=$NEXT_CODE" > "$VERSION_FILE"
@@ -153,13 +145,14 @@ echo -e "   ${GREEN}✓ Android Target App Version: VersionCode ${BOLD}${NEXT_CO
 # Patch android/app/build.gradle with versionCode and versionName
 APP_BUILD_GRADLE="$ROOT_DIR/android/app/build.gradle"
 if [ -f "$APP_BUILD_GRADLE" ]; then
-    node -e "
-    const fs = require('fs');
-    let content = fs.readFileSync('$APP_BUILD_GRADLE', 'utf8');
-    content = content.replace(/versionCode\s+[^\n]+/g, 'versionCode $NEXT_CODE');
-    content = content.replace(/versionName\s+[^\n]+/g, 'versionName \"$NEXT_NAME\"');
-    fs.writeFileSync('$APP_BUILD_GRADLE', content, 'utf8');
-    " 2>/dev/null || true
+    node -e '
+    const fs = require("fs");
+    const [p, code, name] = process.argv.slice(1);
+    let content = fs.readFileSync(p, "utf8");
+    content = content.replace(/versionCode\s+[^\n]+/g, `versionCode ${code}`);
+    content = content.replace(/versionName\s+[^\n]+/g, `versionName "${name}"`);
+    fs.writeFileSync(p, content, "utf8");
+    ' "$APP_BUILD_GRADLE" "$NEXT_CODE" "$NEXT_NAME" 2>/dev/null || true
 fi
 
 node scripts/generate-android-icons.cjs
@@ -210,9 +203,9 @@ if [ -f "$ROOT_DIR/android/$BUILT_APK" ]; then
 
     if [ "$BUILD_MODE" == "release" ] && [ "$SIGN_RELEASE" = true ] && [ -f "$ROOT_DIR/android-keystore-config.json" ]; then
         KEY_CONFIG="$ROOT_DIR/android-keystore-config.json"
-        KS_PATH=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$KEY_CONFIG')).keystorePath)")
-        KS_ALIAS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$KEY_CONFIG')).alias)")
-        KS_PASS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$KEY_CONFIG')).password)")
+        KS_PATH=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).keystorePath)' "$KEY_CONFIG")
+        KS_ALIAS=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).alias)' "$KEY_CONFIG")
+        KS_PASS=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).password)' "$KEY_CONFIG")
 
         echo -e "\n${BLUE}Aligning and signing release APK...${RESET}"
         echo "   Keystore: $KS_PATH (Alias: $KS_ALIAS)"
@@ -253,7 +246,7 @@ if [ -f "$ROOT_DIR/android/$BUILT_APK" ]; then
     fi
 
     APK_SIZE=$(ls -lh "$DEST_APK" | awk '{print $5}')
-    DEST_OUT_DIR="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput"
+    DEST_OUT_DIR="$BUILD_OUTPUT_DIR"
     mkdir -p "$DEST_OUT_DIR" 2>/dev/null || true
     cp -f "$DEST_APK" "$DEST_OUT_DIR/" 2>/dev/null || true
 

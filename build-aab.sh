@@ -29,7 +29,9 @@ echo "           Package: com.askraja.shrivaishnavapanchangam"
 echo "========================================================================"
 echo -e "${RESET}"
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
 
 EXPECTED_SHA1="57:19:A1:5A:77:DF:17:7B:BB:5C:F9:B3:65:30:F8:13:70:63:40:B7"
@@ -77,16 +79,27 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+if [ -n "$CUSTOM_KEYSTORE" ]; then
+    CUSTOM_KEYSTORE="$(resolve_user_path "$CUSTOM_KEYSTORE")"
+fi
+
+print_resolved_dirs
+
+# Ensure Java, Android SDK, and Node dependencies are ready on any machine
+ensure_java_env
+ensure_android_sdk
+ensure_npm_dependencies
+
 # Step 0: Find & Validate Exact Keystore Matching Google Play SHA1
 echo -e "${BLUE}[0/6] Validating release signing keystore with Google Play SHA1...${RESET}"
-INSPECT_CMD="node scripts/inspect-keystores.cjs"
+INSPECT_ARGS=()
 if [ -n "$CUSTOM_KEYSTORE" ]; then
-    INSPECT_CMD="$INSPECT_CMD \"$CUSTOM_KEYSTORE\""
+    INSPECT_ARGS+=("$CUSTOM_KEYSTORE")
 fi
 if [ -n "$FORCE_FLAG" ]; then
-    INSPECT_CMD="$INSPECT_CMD $FORCE_FLAG"
+    INSPECT_ARGS+=("$FORCE_FLAG")
 fi
-eval "$INSPECT_CMD"
+node "$ROOT_DIR/scripts/inspect-keystores.cjs" "${INSPECT_ARGS[@]}"
 
 if [ ! -f "android-keystore-config.json" ]; then
     echo -e "${CORAL}❌ Error: Keystore validation failed. Halting.${RESET}"
@@ -126,7 +139,7 @@ else
     if [ -f "$VERSION_FILE" ]; then
         SAVED_NAME=$(grep -E '^VERSION_NAME=' "$VERSION_FILE" | cut -d '=' -f 2 | tr -d '[:space:]' || true)
     fi
-    NEXT_NAME="${SAVED_NAME:-2.0.g}"
+    NEXT_NAME="${SAVED_NAME:-2.1.14}"
 fi
 
 echo "VERSION_CODE=$NEXT_CODE" > "$VERSION_FILE"
@@ -140,10 +153,12 @@ npm run build
 
 # Step 3: Sync Capacitor Android
 echo -e "${BLUE}[3/6] Syncing Capacitor Android...${RESET}"
+ensure_capacitor_android
 if [ ! -d "android" ]; then
     npx cap add android
 fi
 npx cap sync android
+write_android_local_properties
 
 # Ensure local release-key.jks copy exists in android/app to eliminate space path bugs
 mkdir -p "$ROOT_DIR/android/app"
@@ -270,12 +285,11 @@ cp "$FRESH_AAB" "$DEST_AAB"
 cp "$FRESH_AAB" "$VERSIONED_AAB"
 FILE_SIZE=$(du -h "$DEST_AAB" | cut -f1)
 
-# Also copy to buildoutput directory if it exists
-OUTPUT_DIR="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput"
-if [ -d "$OUTPUT_DIR" ]; then
-    cp -f "$DEST_AAB" "$OUTPUT_DIR/SriVaishnavaPanchangam-v${NEXT_CODE}-release.aab"
-    cp -f "$DEST_AAB" "$OUTPUT_DIR/SriVaishnavaPanchangam-release.aab"
-fi
+# Also copy to portable GeminiPanch/DoNotDelete/buildoutput directory
+OUTPUT_DIR="$BUILD_OUTPUT_DIR"
+mkdir -p "$OUTPUT_DIR"
+cp -f "$DEST_AAB" "$OUTPUT_DIR/SriVaishnavaPanchangam-v${NEXT_CODE}-release.aab"
+cp -f "$DEST_AAB" "$OUTPUT_DIR/SriVaishnavaPanchangam-release.aab"
 
 echo ""
 echo -e "${GREEN}${BOLD}========================================================================"
@@ -283,6 +297,7 @@ echo "    🎉 SUCCESS: 100% Verified Google Play Store App Bundle Ready!"
 echo "========================================================================"
 echo -e "${RESET}"
 echo -e "📦 Bundle Path:      ${BOLD}$DEST_AAB${RESET}"
+echo -e "📁 Output Copy:      ${BOLD}$OUTPUT_DIR/SriVaishnavaPanchangam-v${NEXT_CODE}-release.aab${RESET}"
 echo -e "🔢 Version Code:     ${BOLD}$NEXT_CODE${RESET}"
 echo -e "🏷️  Version Name:     ${BOLD}$NEXT_NAME${RESET}"
 echo -e "📊 Bundle Size:      ${BOLD}$FILE_SIZE${RESET}"
@@ -291,5 +306,5 @@ echo -e "🔏 Keystore Alias:   ${BOLD}$KEY_ALIAS${RESET}"
 echo -e "🛡️  Certificate SHA1: ${GREEN}${BOLD}$BUNDLE_SHA1_CLEAN${RESET} (✓ MATCHES GOOGLE PLAY)"
 echo ""
 echo -e "${GREEN}Upload this file to Google Play Console:${RESET}"
-echo "  👉 $DEST_AAB"
+echo "  👉 $OUTPUT_DIR/SriVaishnavaPanchangam-release.aab"
 echo "========================================================================"

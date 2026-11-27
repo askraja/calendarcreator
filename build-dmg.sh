@@ -28,7 +28,7 @@ RESET="\033[0m"
 echo -e "${CORAL}${BOLD}"
 echo "========================================================================"
 echo "    🕉️  Sri Vaishnava Panchangam — macOS .dmg Build Pipeline"
-echo "        App Version: 2.0.g (Bundle: 2.0.0) | Swiss Ephemeris Engine"
+echo "        App Version: 2.1.14 (Bundle: 2.0.0) | Swiss Ephemeris Engine"
 echo "========================================================================"
 echo -e "${RESET}"
 
@@ -67,8 +67,12 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
+
+print_resolved_dirs
 
 # 1. Verify macOS Host Environment
 echo -e "${BLUE}[1/6] Verifying host environment...${RESET}"
@@ -121,8 +125,8 @@ fi
 # Ensure all dependencies and electron build tools are present
 if [ ! -d "node_modules" ] || [ ! -d "node_modules/electron" ] || [ ! -d "node_modules/electron-builder" ]; then
     echo "Installing project dependencies and Electron packaging toolset..."
-    npm install
-    npm install --save-dev electron electron-builder @electron/asar
+    ensure_npm_dependencies
+    ensure_electron_dependencies "true"
 else
     echo "✓ Node modules and packaging toolset present."
 fi
@@ -254,7 +258,10 @@ DMG_FILE=$(find release -name "*.dmg" -maxdepth 1 2>/dev/null | head -n 1)
 
 if [ -n "$DMG_FILE" ] && [ -f "$DMG_FILE" ]; then
     DMG_SIZE=$(ls -lh "$DMG_FILE" | awk '{print $5}')
+    mkdir -p "$BUILD_OUTPUT_DIR" 2>/dev/null || true
+    cp -f "$DMG_FILE" "$BUILD_OUTPUT_DIR/" 2>/dev/null || true
     echo -e "📁 Output DMG: ${BOLD}$DMG_FILE${RESET} (${DMG_SIZE})"
+    echo -e "📁 Also saved: ${BOLD}$BUILD_OUTPUT_DIR/$(basename "$DMG_FILE")${RESET}"
     echo ""
     echo -e "${BOLD}To Install and Run:${RESET}"
     echo "1. Double-click the .dmg file to mount it."

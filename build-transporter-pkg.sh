@@ -30,7 +30,9 @@ echo "           Target: Mac App Store (.pkg) for Transporter Delivery"
 echo "========================================================================"
 echo -e "${RESET}"
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
 
 ARCH="universal"
@@ -78,6 +80,10 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+print_resolved_dirs
+ensure_npm_dependencies
+ensure_electron_dependencies
+
 # Step 0: Manage Version
 if [ "$VERSION_MODE" = "bump" ]; then
     VERSION_INFO=$(node "$ROOT_DIR/scripts/manage-version.cjs" --bump "${BUMP_TYPE:-patch}" ${BUILD_NUM:+--build "$BUILD_NUM"})
@@ -90,7 +96,7 @@ fi
 APP_VERSION=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("package.json")).version)')
 BUILD_VERSION=$(node -e 'try { console.log(JSON.parse(require("fs").readFileSync("mac-version.json")).buildNumber || "1") } catch(e) { console.log("1") }')
 
-echo -e "   App Version:  ${BOLD}2.0.g${RESET} (Bundle: ${BOLD}${APP_VERSION}${RESET})"
+echo -e "   App Version:  ${BOLD}2.1.14${RESET} (Bundle: ${BOLD}${APP_VERSION}${RESET})"
 echo -e "   Build Number: ${BOLD}${BUILD_VERSION}${RESET}"
 echo -e "   Architecture: ${BOLD}${ARCH}${RESET}\n"
 
@@ -264,7 +270,7 @@ if [ -n "$MAS_APP" ] && [ -d "$MAS_APP" ]; then
 fi
 
 PKG_FILE=$(find release -maxdepth 1 -name "*.pkg" | head -n 1)
-DEST_OUT_DIR="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput"
+DEST_OUT_DIR="$BUILD_OUTPUT_DIR"
 mkdir -p "$DEST_OUT_DIR" 2>/dev/null || true
 
 if [ -n "$PKG_FILE" ] && [ -f "$PKG_FILE" ]; then

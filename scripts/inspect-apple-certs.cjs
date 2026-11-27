@@ -2,8 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const rootDir = path.resolve(__dirname, '..');
-const homeDir = process.env.HOME || '';
+const { resolveGeminiPanchPaths } = require('./resolve-gemini-panch.cjs');
+
+const { rootDir, homeDir, geminiPanchDir, doNotDeleteDir } = resolveGeminiPanchPaths();
 const buildDir = path.join(rootDir, 'build');
 fs.mkdirSync(buildDir, { recursive: true });
 
@@ -71,8 +72,8 @@ console.log("\n2. Scanning for Apple Provisioning Profiles (.provisionprofile):"
 console.log("------------------------------------------------------------------------");
 
 const candidateSearchPaths = [
-  "/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete",
-  "/Users/rkrishnasamy/Personal Files/coding/GeminiPanch",
+  doNotDeleteDir,
+  geminiPanchDir,
   path.join(homeDir, 'Downloads'),
   path.join(homeDir, 'Desktop'),
   path.join(homeDir, 'Library/MobileDevice/Provisioning Profiles'),
@@ -272,7 +273,7 @@ if (hasProvisioningProfile) {
   console.log(`  3. Select App ID: '${TARGET_APP_ID}'.`);
   console.log("  4. Select certificate 'Raja Krishnasamy (27SZ369KTP)' and click Generate.");
   console.log("  5. Save the downloaded .provisionprofile to:");
-  console.log("     /Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/embedded.provisionprofile");
+  console.log(`     ${path.join(doNotDeleteDir, 'embedded.provisionprofile')}`);
   console.log("     (or drop it directly into the project's build/ folder)");
   console.log("------------------------------------------------------------------------");
 }

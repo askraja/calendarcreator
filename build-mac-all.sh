@@ -13,7 +13,7 @@
 #    - Mac App Store Apple Silicon arm64 (.pkg) for Transporter upload
 # 4. Prevents disk busy / Exit code 16 errors using hdiutil shim & unmount logic.
 # 5. Places all built packages into:
-#    /Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput
+#    <GeminiPanch>/DoNotDelete/buildoutput
 # ==============================================================================
 
 set -e
@@ -34,11 +34,14 @@ echo "        Targets: DMGs (x64, arm64, universal) + PKGs (universal, arm64)"
 echo "========================================================================"
 echo -e "${RESET}"
 
+ORIG_PWD="$(pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT_DIR/scripts/resolve-gemini-panch.sh"
 cd "$ROOT_DIR"
 
-# Destination directory requested by user
-OUTPUT_DIR="/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete/buildoutput"
+# Portable destination directory under <GeminiPanch>/DoNotDelete/buildoutput
+OUTPUT_DIR="$BUILD_OUTPUT_DIR"
+CUSTOM_OUT_DIR=""
 
 # Command line options
 VERSION_MODE="none"
@@ -97,7 +100,7 @@ while [[ "$#" -gt 0 ]]; do
             shift
             ;;
         --out-dir)
-            OUTPUT_DIR="$2"
+            CUSTOM_OUT_DIR="$2"
             shift 2
             ;;
         --help|-h)
@@ -127,8 +130,14 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+if [ -n "$CUSTOM_OUT_DIR" ]; then
+    OUTPUT_DIR="$(resolve_user_path "$CUSTOM_OUT_DIR")"
+    BUILD_OUTPUT_DIR="$OUTPUT_DIR"
+    export BUILD_OUTPUT_DIR
+fi
+
 mkdir -p "$OUTPUT_DIR"
-echo -e "📁 Output directory: ${BOLD}$OUTPUT_DIR${RESET}\n"
+print_resolved_dirs
 
 # ==============================================================================
 # Phase 1: Environment & Dependency Installation
@@ -150,14 +159,11 @@ echo -e "✓ Node runtime: ${BOLD}$(node -v)${RESET} | npm: ${BOLD}$(npm -v)${RE
 # Install project dependencies if node_modules is missing or --install is set
 if [ ! -d "node_modules" ] || [ "$FORCE_INSTALL" = true ] || ! npx --no-install vite --version &>/dev/null; then
     echo -e "${YELLOW}📦 Installing project dependencies (npm install)...${RESET}"
-    npm install
+    npm_install_portable
 fi
 
 # Ensure electron and electron-builder are present
-if [ ! -d "node_modules/electron" ] || [ ! -d "node_modules/electron-builder" ]; then
-    echo -e "${YELLOW}📦 Installing electron & electron-builder...${RESET}"
-    npm install --save-dev electron@34.2.0 electron-builder@25.1.8
-fi
+ensure_electron_dependencies
 
 echo -e "${GREEN}✓ All Node & packaging dependencies are installed and ready.${RESET}\n"
 
@@ -181,7 +187,7 @@ VERSION_INFO=$(eval "$VERSION_CMD")
 APP_VERSION=$(node -e "console.log(JSON.parse(process.argv[1]).version)" "$VERSION_INFO")
 APP_BUILD_NUM=$(node -e "console.log(JSON.parse(process.argv[1]).buildNumber)" "$VERSION_INFO")
 
-echo -e "🚀 App Version:         ${BOLD}${CYAN}2.0.g${RESET} (Bundle: ${BOLD}${CYAN}$APP_VERSION${RESET})"
+echo -e "🚀 App Version:         ${BOLD}${CYAN}2.1.14${RESET} (Bundle: ${BOLD}${CYAN}$APP_VERSION${RESET})"
 echo -e "🔢 Active Build Number: ${BOLD}${CYAN}$APP_BUILD_NUM${RESET}\n"
 
 # ==============================================================================
@@ -230,7 +236,8 @@ if [ ! -f "build/embedded.provisionprofile" ]; then
     for profile in \
         "$ROOT_DIR"/*.provisionprofile \
         "$ROOT_DIR/build"/*.provisionprofile \
-        "/Users/rkrishnasamy/Personal Files/coding/GeminiPanch/DoNotDelete"/*.provisionprofile \
+        "$DO_NOT_DELETE_DIR"/*.provisionprofile \
+        "$GEMINI_PANCH_DIR"/*.provisionprofile \
         "$HOME/Downloads"/*.provisionprofile \
         "$HOME/Library/MobileDevice/Provisioning Profiles"/*.provisionprofile; do
         if [ -f "$profile" ]; then
